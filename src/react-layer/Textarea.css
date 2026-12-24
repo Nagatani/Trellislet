@@ -1,0 +1,61 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-textarea__wrap {
+    display: flex;
+    width: 100%;
+  }
+
+  .tl-textarea {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0.5rem 0.625rem;
+    border: var(--tl-border-width) solid var(--tl-border-strong);
+    border-radius: var(--tl-radius-md);
+    background: var(--tl-surface);
+    color: var(--tl-text);
+    font-family: var(--tl-font);
+    font-size: var(--tl-text-md);
+    line-height: 1.6;
+    resize: vertical;
+  }
+
+  .tl-textarea[data-size='sm'] {
+    padding: 0.375rem 0.5rem;
+    font-size: var(--tl-text-sm);
+  }
+
+  .tl-textarea[data-size='lg'] {
+    padding: 0.625rem 0.875rem;
+    font-size: var(--tl-text-lg);
+  }
+
+  .tl-textarea[data-auto-resize] {
+    max-height: calc(var(--_max-rows) * 1.6em + 1.25rem);
+    resize: none;
+  }
+
+  .tl-textarea[data-variant='filled'] {
+    background: var(--tl-surface-sunken);
+  }
+
+  .tl-textarea::placeholder {
+    color: var(--tl-text-muted);
+    opacity: 1;
+  }
+
+  .tl-textarea[aria-invalid='true'] {
+    border-color: var(--tl-danger);
+  }
+
+  .tl-textarea:focus {
+    border-color: var(--tl-focus);
+    outline: var(--tl-focus-width) solid var(--tl-focus);
+    outline-offset: -1px;
+  }
+
+  .tl-textarea:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}

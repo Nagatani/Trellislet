@@ -1,0 +1,129 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-modal {
+    position: fixed;
+    inset: 0;
+    z-index: var(--tl-z-overlay);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: var(--tl-space-4);
+    color: var(--tl-text);
+    font-family: var(--tl-font);
+    font-size: var(--tl-text-md);
+    line-height: 1.6;
+  }
+
+  .tl-modal[data-state='closing'] {
+    pointer-events: none;
+  }
+
+  .tl-modal__overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--tl-overlay);
+    animation: tl-modal-fade var(--tl-duration) both;
+  }
+
+  .tl-modal__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 32rem;
+    max-height: 100%;
+    border: var(--tl-border-width) solid var(--tl-border);
+    border-radius: var(--tl-radius-lg);
+    outline: 0;
+    background: var(--tl-surface-raised);
+    box-shadow: var(--tl-shadow-lg);
+    animation: tl-modal-rise var(--tl-duration) var(--tl-ease) both;
+  }
+
+  .tl-modal[data-size='sm'] .tl-modal__panel {
+    max-width: 24rem;
+  }
+
+  .tl-modal[data-size='lg'] .tl-modal__panel {
+    max-width: 48rem;
+  }
+
+  .tl-modal[data-variant='alert'] .tl-modal__panel {
+    border-top: 4px solid var(--tl-danger);
+  }
+
+  .tl-modal[data-state='closing'] .tl-modal__overlay {
+    animation: tl-modal-fade-out var(--tl-duration) both;
+  }
+
+  .tl-modal[data-state='closing'] .tl-modal__panel {
+    animation: tl-modal-sink var(--tl-duration) both;
+  }
+
+  .tl-modal__header {
+    padding: var(--tl-space-5) var(--tl-space-5) 0;
+  }
+
+  .tl-modal__title {
+    margin: 0;
+    padding-inline-end: 2.5rem;
+    color: inherit;
+    font-size: 1.125rem;
+    font-weight: var(--tl-weight-bold);
+    line-height: 1.4;
+  }
+
+  .tl-modal__description {
+    margin: var(--tl-space-1) 0 0;
+    color: var(--tl-text-muted);
+  }
+
+  .tl-modal__body {
+    flex: 1;
+    min-height: 0;
+    padding: var(--tl-space-4) var(--tl-space-5);
+    overflow-y: auto;
+  }
+
+  .tl-modal__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--tl-space-2);
+    padding: var(--tl-space-4) var(--tl-space-5) var(--tl-space-5);
+  }
+
+  .tl-modal__close {
+    position: absolute;
+    top: var(--tl-space-4);
+    right: var(--tl-space-4);
+  }
+
+  @keyframes tl-modal-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes tl-modal-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes tl-modal-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @keyframes tl-modal-sink {
+    to {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
