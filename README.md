@@ -7,9 +7,11 @@
 - **3 テーマ × ライト / ダーク**を属性だけで切り替え
 - ランタイム依存なし（React 版が必要とするのは React 19 だけ）
 
+**ショーケース：https://nagatani.github.io/Trellislet/**
+
 設計の考え方は [DESIGN.md](DESIGN.md) にあります。
 
-## ショーケースを開く
+## 手元でショーケースを開く
 
 Node.js 24.15 以上が必要です。
 
@@ -247,6 +249,8 @@ apply();
 2. `src/components/index.ts` に加える
 3. `src/docs/registry.tsx` にページの定義を加える
 4. `npm run generate && npm test`
+
+`main` に入った変更は、テストとビルドを通ると GitHub Pages に自動で公開されます。
 
 ## ライセンス
 
