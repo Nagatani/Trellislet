@@ -14,7 +14,7 @@ export function render(node: ReactNode) {
 export function cleanup() {
   for (const { root } of mounted) act(() => root.unmount());
   mounted = [];
-  document.body.replaceChildren();
+  if (typeof document !== 'undefined') document.body.replaceChildren();
 }
 
 /** HTML を差し込み、先頭の要素を返す。 */

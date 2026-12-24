@@ -1,0 +1,194 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Button,
+  CommandPalette,
+  Drawer,
+  IconButton,
+  Select,
+  Tabs,
+  ToastProvider,
+  Tooltip,
+  type CommandItem,
+} from '../components';
+import { GridIcon, MenuIcon, MoonIcon, SearchIcon, SettingsIcon, SunIcon } from '../components/lib/icons';
+import { ComponentPage } from './pages/ComponentPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { HomePage } from './pages/HomePage';
+import { SettingsPage } from './pages/SettingsPage';
+import { CATEGORIES, ENTRIES } from './registry';
+import { FORMATS, navigate, THEMES, useRoute, useSettings, type Theme } from './state';
+import type { Format } from './lib/files';
+
+const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
+
+function Logo() {
+  return (
+    <a className="dx-logo" href="#/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <path d="M3 9 9 3M3 21 21 3M15 21l6-6M3 15l6 6M3 3l18 18M15 3l6 6" />
+      </svg>
+      Trellislet
+    </a>
+  );
+}
+
+function Nav({ route, onNavigate }: { route: string; onNavigate?: () => void }) {
+  const link = (to: string, label: string, sub?: string) => (
+    <li key={to}>
+      <a className="dx-nav-link" href={`#/${to}`} aria-current={route === to ? 'page' : undefined} onClick={onNavigate}>
+        {label}
+        {sub && <small>{sub}</small>}
+      </a>
+    </li>
+  );
+  return (
+    <nav aria-label="ドキュメント">
+      <ul className="dx-nav">
+        {link('', 'はじめに')}
+        {link('templates/settings', '設定画面の例')}
+        {link('templates/dashboard', 'ダッシュボードの例')}
+      </ul>
+      {CATEGORIES.map((category) => (
+        <section key={category}>
+          <h2 className="dx-nav-title">{category}</h2>
+          <ul className="dx-nav">
+            {ENTRIES.filter((entry) => entry.category === category).map((entry) =>
+              link(`components/${entry.id}`, entry.name, entry.jp),
+            )}
+          </ul>
+        </section>
+      ))}
+    </nav>
+  );
+}
+
+export function App() {
+  const route = useRoute();
+  const { theme, mode, format, set } = useSettings();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const firstRender = useRef(true);
+
+  const entry = ENTRIES.find(({ id }) => route === `components/${id}`);
+  const title = entry?.name ?? { 'templates/settings': '設定画面の例', 'templates/dashboard': 'ダッシュボードの例' }[route];
+
+  useEffect(() => {
+    document.title = title ? `${title} — Trellislet` : 'Trellislet';
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    // ページを移ったら、読み上げとキーボード操作の起点も本文の先頭へ移す
+    window.scrollTo(0, 0);
+    mainRef.current?.focus({ preventScroll: true });
+  }, [route, title]);
+
+  const commands = useMemo<CommandItem[]>(
+    () => [
+      ...ENTRIES.map((item) => ({
+        id: item.id,
+        label: item.name,
+        hint: item.jp,
+        group: item.category,
+        keywords: `${item.jp} ${item.id}`,
+        onSelect: () => navigate(`components/${item.id}`),
+      })),
+      { id: 'settings', label: '設定画面の例', group: 'テンプレート', icon: <SettingsIcon />, keywords: 'settings', onSelect: () => navigate('templates/settings') },
+      { id: 'dashboard', label: 'ダッシュボードの例', group: 'テンプレート', icon: <GridIcon />, keywords: 'dashboard', onSelect: () => navigate('templates/dashboard') },
+      ...THEMES.map((item) => ({
+        id: `theme-${item.value}`,
+        label: `テーマを ${item.label} にする`,
+        group: '表示',
+        keywords: 'theme',
+        onSelect: () => set({ theme: item.value }),
+      })),
+      {
+        id: 'mode',
+        label: mode === 'dark' ? 'ライトモードにする' : 'ダークモードにする',
+        group: '表示',
+        icon: mode === 'dark' ? <SunIcon /> : <MoonIcon />,
+        keywords: 'dark light mode',
+        onSelect: () => set({ mode: mode === 'dark' ? 'light' : 'dark' }),
+      },
+    ],
+    [mode, set],
+  );
+
+  const modeLabel = mode === 'dark' ? 'ライトモードにする' : 'ダークモードにする';
+  return (
+    <ToastProvider>
+      <button type="button" className="dx-skip" onClick={() => mainRef.current?.focus()}>
+        本文へ移動
+      </button>
+      <div className="dx-shell">
+        <aside className="dx-sidebar">
+          <Logo />
+          <Nav route={route} />
+        </aside>
+        <div className="dx-page">
+          <header className="dx-topbar">
+            <span className="dx-menu-button">
+              <IconButton label="メニューを開く" icon={<MenuIcon />} onClick={() => setMenuOpen(true)} />
+            </span>
+            <div className="dx-format">
+              <Tabs
+                label="表示する形式"
+                variant="pill"
+                size="sm"
+                items={FORMATS}
+                value={format}
+                onValueChange={(value) => set({ format: value as Format })}
+                showPanel={false}
+              />
+            </div>
+            <div className="dx-topbar-end">
+              <Button size="sm" variant="outline" leadingIcon={<SearchIcon />} onClick={() => setPaletteOpen(true)}>
+                <span className="dx-search-label">検索</span>
+                <kbd className="dx-kbd">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+              </Button>
+              <div className="dx-theme">
+                <Select
+                  aria-label="テーマ"
+                  size="sm"
+                  options={THEMES}
+                  value={theme}
+                  onValueChange={(value) => set({ theme: value as Theme })}
+                />
+              </div>
+              <Tooltip content={modeLabel} placement="bottom">
+                <IconButton
+                  size="sm"
+                  label={modeLabel}
+                  icon={mode === 'dark' ? <SunIcon /> : <MoonIcon />}
+                  onClick={() => set({ mode: mode === 'dark' ? 'light' : 'dark' })}
+                />
+              </Tooltip>
+            </div>
+          </header>
+          <main ref={mainRef} className="dx-main" tabIndex={-1}>
+            {entry ? (
+              <ComponentPage key={entry.id} entry={entry} />
+            ) : route === 'templates/settings' ? (
+              <SettingsPage />
+            ) : route === 'templates/dashboard' ? (
+              <DashboardPage />
+            ) : (
+              <HomePage />
+            )}
+          </main>
+        </div>
+      </div>
+      <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} side="left" size="sm" title="Trellislet">
+        <Nav route={route} onNavigate={() => setMenuOpen(false)} />
+      </Drawer>
+      <CommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        commands={commands}
+        label="ドキュメントを検索"
+        placeholder="部品名や操作で検索"
+      />
+    </ToastProvider>
+  );
+}
