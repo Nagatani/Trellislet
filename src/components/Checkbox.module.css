@@ -1,0 +1,126 @@
+.root {
+  --_box: 1.125rem;
+
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.625rem;
+  box-sizing: border-box;
+  color: var(--tl-text);
+  font-family: var(--tl-font);
+  font-size: var(--tl-text-md);
+  line-height: 1.5;
+}
+
+.root[data-size='sm'] {
+  --_box: 1rem;
+
+  font-size: var(--tl-text-sm);
+}
+
+.root[data-size='lg'] {
+  --_box: 1.375rem;
+
+  font-size: var(--tl-text-lg);
+}
+
+.root[data-variant='card'] {
+  padding: var(--tl-space-3) var(--tl-space-4);
+  border: var(--tl-border-width) solid var(--tl-border-strong);
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-surface);
+}
+
+.root[data-variant='card']:has(.input:checked) {
+  border-color: var(--tl-accent);
+  background: var(--tl-accent-soft);
+}
+
+.root:has(.input:disabled) {
+  opacity: 0.5;
+}
+
+.box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--_box);
+  height: 1.5em;
+}
+
+.input {
+  box-sizing: border-box;
+  width: var(--_box);
+  height: var(--_box);
+  margin: 0;
+  border: var(--tl-border-width) solid var(--tl-border-strong);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-surface);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color var(--tl-duration-fast);
+}
+
+.input:checked,
+.input:indeterminate {
+  border-color: var(--tl-border-filled);
+  background: var(--tl-accent);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--tl-danger);
+}
+
+.input:focus-visible {
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: 2px;
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+.check,
+.dash {
+  position: absolute;
+  color: var(--tl-on-accent);
+  font-size: calc(var(--_box) * 0.78);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.input:checked:not(:indeterminate) ~ .check,
+.input:indeterminate ~ .dash {
+  opacity: 1;
+}
+
+.label {
+  cursor: pointer;
+}
+
+/* 枠付きでは、ラベルの押せる領域を枠全体に広げる */
+.root[data-variant='card'] .label::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.root:has(.input:disabled) .label {
+  cursor: not-allowed;
+}
+
+.description,
+.error {
+  grid-column: 2;
+  font-size: var(--tl-text-sm);
+}
+
+.description {
+  color: var(--tl-text-muted);
+}
+
+.error {
+  color: var(--tl-danger-text);
+  font-weight: var(--tl-weight-medium);
+}

@@ -1,0 +1,143 @@
+.root {
+  --_height: 1.375rem;
+  --_width: 2.375rem;
+
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.625rem;
+  box-sizing: border-box;
+  color: var(--tl-text);
+  font-family: var(--tl-font);
+  font-size: var(--tl-text-md);
+  line-height: 1.5;
+}
+
+.root[data-size='sm'] {
+  --_height: 1.125rem;
+  --_width: 1.875rem;
+
+  font-size: var(--tl-text-sm);
+}
+
+.root[data-size='lg'] {
+  --_height: 1.75rem;
+  --_width: 3.125rem;
+
+  font-size: var(--tl-text-lg);
+}
+
+.root[data-variant='card'] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  width: 100%;
+  padding: var(--tl-space-3) var(--tl-space-4);
+  border: var(--tl-border-width) solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-surface);
+}
+
+.root:has(.input:disabled) {
+  opacity: 0.5;
+}
+
+.track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: var(--_width);
+  height: 1.5em;
+}
+
+.root[data-variant='card'] .track {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--_height);
+  margin: 0;
+  border: var(--tl-border-width) solid var(--tl-border-strong);
+  border-radius: var(--tl-radius-full);
+  background: var(--tl-surface-sunken);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color var(--tl-duration);
+}
+
+.input:checked {
+  border-color: var(--tl-border-filled);
+  background: var(--tl-accent);
+}
+
+.input:focus-visible {
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: 2px;
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+.input[aria-busy='true'] {
+  cursor: progress;
+}
+
+.thumb {
+  --_thumb: calc(var(--_height) - 0.5rem);
+
+  position: absolute;
+  left: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--_thumb);
+  height: var(--_thumb);
+  border-radius: var(--tl-radius-full);
+  background: var(--tl-border-strong);
+  color: var(--tl-surface);
+  font-size: calc(var(--_thumb) * 0.9);
+  pointer-events: none;
+  transition:
+    transform var(--tl-duration) var(--tl-ease),
+    background-color var(--tl-duration);
+}
+
+.input:checked ~ .thumb {
+  background: var(--tl-on-accent);
+  color: var(--tl-accent);
+  transform: translateX(calc(var(--_width) - var(--_height)));
+}
+
+.label {
+  cursor: pointer;
+}
+
+.root[data-variant='card'] .label {
+  grid-row: 1;
+  grid-column: 1;
+  font-weight: var(--tl-weight-medium);
+}
+
+.root[data-variant='card'] .label::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.root:has(.input:disabled) .label {
+  cursor: not-allowed;
+}
+
+.description {
+  grid-column: 2;
+  color: var(--tl-text-muted);
+  font-size: var(--tl-text-sm);
+}
+
+.root[data-variant='card'] .description {
+  grid-column: 1;
+}

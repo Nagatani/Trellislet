@@ -58,6 +58,7 @@
   --tl-weight-medium: 500;
   --tl-weight-bold: 600;
   --tl-press: 0px;
+  --tl-border-filled: transparent;
 }
 
 :where(:root, [data-theme='minimal'], [data-mode='light']) {
@@ -160,6 +161,7 @@
   --tl-weight-medium: 600;
   --tl-weight-bold: 700;
   --tl-press: 0px;
+  --tl-border-filled: transparent;
 
   color-scheme: light;
   --tl-bg: #edf3f3;
@@ -271,6 +273,7 @@
   --tl-text-muted: #3d4245;
   --tl-border: #000000;
   --tl-border-strong: #000000;
+  --tl-border-filled: #000000;
   --tl-overlay: rgb(0 0 0 / 0.6);
   --tl-focus: #0037ff;
   --tl-inverse: #000000;
@@ -316,6 +319,7 @@
   --tl-text-muted: #c3c8cb;
   --tl-border: #ffffff;
   --tl-border-strong: #ffffff;
+  --tl-border-filled: #ffffff;
   --tl-overlay: rgb(0 0 0 / 0.75);
   --tl-focus: #5cd6ff;
   --tl-inverse: #ffffff;
