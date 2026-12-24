@@ -5,6 +5,17 @@
   "description": "外部 UI ライブラリに依存しない、コピペで使える UI コンポーネント集（React / @layer CSS / Web Components）",
   "license": "MIT",
   "type": "module",
+  "sideEffects": ["**/*.css", "./src/web-components/*.ts", "./src/docs/main.tsx"],
+  "exports": {
+    "./tokens.css": "./src/theme/tokens.css",
+    "./react": "./src/components/index.ts",
+    "./react/*": "./src/components/*.tsx",
+    "./react-layer": "./src/react-layer/index.ts",
+    "./react-layer/*": "./src/react-layer/*.tsx",
+    "./web-components": "./src/web-components/index.ts",
+    "./web-components/*": "./src/web-components/*.ts",
+    "./package.json": "./package.json"
+  },
   "engines": {
     "node": "^24.15.0 || >=26.0.0"
   },
