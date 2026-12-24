@@ -1,0 +1,64 @@
+.root {
+  --_cell: 2.5rem;
+
+  display: grid;
+  gap: 0.375rem;
+  justify-items: start;
+  color: var(--tl-text);
+  font-family: var(--tl-font);
+  font-size: var(--tl-text-sm);
+  line-height: 1.5;
+}
+
+.root[data-size='sm'] {
+  --_cell: 2rem;
+}
+
+.root[data-size='lg'] {
+  --_cell: 3.25rem;
+}
+
+.label {
+  font-weight: var(--tl-weight-medium);
+}
+
+.cells {
+  display: flex;
+  gap: var(--tl-space-2);
+}
+
+.cell {
+  box-sizing: border-box;
+  width: var(--_cell);
+  min-width: 0;
+  height: calc(var(--_cell) * 1.15);
+  margin: 0;
+  padding: 0;
+  border: var(--tl-border-width) solid var(--tl-border-strong);
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-surface);
+  color: inherit;
+  font-family: var(--tl-font-mono);
+  font-size: calc(var(--_cell) * 0.5);
+  text-align: center;
+}
+
+.cell:focus {
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: 1px;
+}
+
+.cell[aria-invalid='true'] {
+  border-color: var(--tl-danger);
+}
+
+.cell:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error {
+  margin: 0;
+  color: var(--tl-danger-text);
+  font-weight: var(--tl-weight-medium);
+}

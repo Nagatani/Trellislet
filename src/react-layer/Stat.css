@@ -1,0 +1,93 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-stat {
+    display: grid;
+    gap: var(--tl-space-1);
+    align-content: start;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--tl-space-4);
+    border: var(--tl-border-width) solid var(--tl-border);
+    border-radius: var(--tl-radius-md);
+    background: var(--tl-surface);
+    color: var(--tl-text);
+    font-family: var(--tl-font);
+    font-size: var(--tl-text-md);
+    line-height: 1.5;
+  }
+
+  .tl-stat[data-size='sm'] {
+    padding: var(--tl-space-3);
+    font-size: var(--tl-text-sm);
+  }
+
+  .tl-stat[data-size='lg'] {
+    padding: var(--tl-space-5);
+    font-size: var(--tl-text-lg);
+  }
+
+  .tl-stat[data-variant='plain'] {
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .tl-stat[data-variant='band'] {
+    border-top: 4px solid var(--tl-accent);
+  }
+
+  .tl-stat__label,
+  .tl-stat__value,
+  .tl-stat__detail {
+    margin: 0;
+  }
+
+  .tl-stat__label {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    color: var(--tl-text-muted);
+    font-size: 0.9375em;
+  }
+
+  .tl-stat__value {
+    font-family: var(--tl-font-heading);
+    font-size: 2em;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--tl-weight-bold);
+    line-height: 1.25;
+  }
+
+  .tl-stat__unit {
+    margin-inline-start: 0.25em;
+    font-size: 0.5em;
+    font-weight: var(--tl-weight-medium);
+  }
+
+  .tl-stat__detail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 0.75em;
+    font-size: 0.875em;
+  }
+
+  .tl-stat__change {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--tl-weight-medium);
+  }
+
+  .tl-stat__change[data-tone='positive'] {
+    color: var(--tl-success-text);
+  }
+
+  .tl-stat__change[data-tone='negative'] {
+    color: var(--tl-danger-text);
+  }
+
+  .tl-stat__note {
+    color: var(--tl-text-muted);
+  }
+}

@@ -1,0 +1,108 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-tree-view {
+    --_indent: 1.25em;
+
+    color: var(--tl-text);
+    font-family: var(--tl-font);
+    font-size: var(--tl-text-md);
+    line-height: 1.4;
+  }
+
+  .tl-tree-view[data-size='sm'] {
+    font-size: var(--tl-text-sm);
+  }
+
+  .tl-tree-view[data-size='lg'] {
+    font-size: var(--tl-text-lg);
+  }
+
+  .tl-tree-view__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.375em;
+    padding: 0.3em 0.5em 0.3em 0.25em;
+    border-radius: var(--tl-radius-sm);
+    cursor: pointer;
+  }
+
+  .tl-tree-view__item:hover {
+    background: var(--tl-surface-sunken);
+  }
+
+  .tl-tree-view__item[aria-selected='true'] {
+    background: var(--tl-accent-soft);
+    color: var(--tl-accent-text);
+    font-weight: var(--tl-weight-medium);
+  }
+
+  .tl-tree-view__item:focus-visible {
+    outline: var(--tl-focus-width) solid var(--tl-focus);
+    outline-offset: -2px;
+  }
+
+  .tl-tree-view__item[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .tl-tree-view__guide {
+    flex: none;
+    align-self: stretch;
+    width: calc(var(--_level) * var(--_indent));
+    margin-block: -0.3em;
+    margin-inline-end: -0.375em;
+  }
+
+  .tl-tree-view[data-guides] .tl-tree-view__guide {
+    background: repeating-linear-gradient(
+      to right,
+      transparent 0 calc(0.6em - 1px),
+      var(--tl-border) calc(0.6em - 1px) 0.6em,
+      transparent 0.6em var(--_indent)
+    );
+  }
+
+  .tl-tree-view__toggle {
+    display: inline-flex;
+    flex: none;
+    justify-content: center;
+    width: 1.2em;
+    color: var(--tl-text-muted);
+  }
+
+  .tl-tree-view__toggle > svg {
+    transition: transform var(--tl-duration-fast);
+  }
+
+  .tl-tree-view__toggle[data-open] > svg {
+    transform: rotate(90deg);
+  }
+
+  .tl-tree-view__icon {
+    display: inline-flex;
+    flex: none;
+    font-size: 1.1em;
+  }
+
+  .tl-tree-view__label {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tl-tree-view__meta {
+    flex: none;
+    color: var(--tl-text-muted);
+    font-size: 0.875em;
+    font-variant-numeric: tabular-nums;
+    font-weight: 400;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tl-tree-view__toggle > svg {
+      transition: none;
+    }
+  }
+}

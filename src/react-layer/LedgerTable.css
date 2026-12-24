@@ -1,0 +1,120 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-ledger-table {
+    --_line: var(--tl-border-width) solid var(--tl-border);
+
+    color: var(--tl-text);
+    font-family: var(--tl-font);
+    font-size: var(--tl-text-md);
+    line-height: 1.5;
+  }
+
+  .tl-ledger-table[data-size='sm'] {
+    font-size: var(--tl-text-sm);
+  }
+
+  .tl-ledger-table[data-size='lg'] {
+    font-size: var(--tl-text-lg);
+  }
+
+  .tl-ledger-table__unit {
+    margin: 0 0 var(--tl-space-1);
+    color: var(--tl-text-muted);
+    font-size: 0.875em;
+    text-align: end;
+  }
+
+  .tl-ledger-table__scroll {
+    overflow-x: auto;
+  }
+
+  .tl-ledger-table__table {
+    width: 100%;
+    border: var(--tl-border-width) solid var(--tl-border-strong);
+    border-collapse: collapse;
+    background: var(--tl-surface);
+  }
+
+  .tl-ledger-table__caption {
+    padding-bottom: var(--tl-space-2);
+    font-family: var(--tl-font-heading);
+    font-weight: var(--tl-weight-bold);
+    text-align: start;
+  }
+
+  /* 見た目からは隠し、読み上げには残す */
+  .tl-ledger-table__caption[data-hidden] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tl-ledger-table__head,
+  .tl-ledger-table__cell {
+    padding: 0.5em 0.75em;
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .tl-ledger-table__head {
+    border-bottom: var(--tl-border-width) solid var(--tl-border-strong);
+    background: var(--tl-surface-sunken);
+    font-weight: var(--tl-weight-bold);
+    white-space: nowrap;
+  }
+
+  .tl-ledger-table__cell {
+    border-bottom: var(--_line);
+  }
+
+  .tl-ledger-table__head[data-align='center'],
+  .tl-ledger-table__cell[data-align='center'] {
+    text-align: center;
+  }
+
+  .tl-ledger-table__cell[data-align='number'] {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .tl-ledger-table[data-variant='grid'] .tl-ledger-table__head,
+  .tl-ledger-table[data-variant='grid'] .tl-ledger-table__cell {
+    border-inline-end: var(--_line);
+  }
+
+  .tl-ledger-table[data-variant='ruled'] .tl-ledger-table__table {
+    border-inline: 0;
+    border-block-width: max(2px, var(--tl-border-width));
+  }
+
+  .tl-ledger-table[data-variant='ruled'] .tl-ledger-table__head {
+    background: transparent;
+  }
+
+  .tl-ledger-table[data-variant='striped'] .tl-ledger-table__cell {
+    border-bottom-color: transparent;
+  }
+
+  .tl-ledger-table[data-variant='striped'] .tl-ledger-table__row:nth-child(even) .tl-ledger-table__cell {
+    background: var(--tl-surface-sunken);
+  }
+
+  .tl-ledger-table__total .tl-ledger-table__cell {
+    font-weight: var(--tl-weight-medium);
+  }
+
+  .tl-ledger-table__total:first-child .tl-ledger-table__cell {
+    border-top: 3px double var(--tl-border-strong);
+  }
+
+  .tl-ledger-table__total[data-strong] .tl-ledger-table__cell {
+    background: var(--tl-accent-soft);
+    color: var(--tl-accent-text);
+    font-size: 1.125em;
+    font-weight: var(--tl-weight-bold);
+  }
+}

@@ -1,0 +1,80 @@
+.root {
+  --_bg: var(--tl-inverse);
+  --_fg: var(--tl-on-inverse);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tl-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--tl-space-2) var(--tl-space-4);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--tl-font);
+  font-size: var(--tl-text-md);
+  line-height: 1.5;
+}
+
+.root[data-size='sm'] {
+  padding-block: var(--tl-space-1);
+  font-size: var(--tl-text-sm);
+}
+
+.root[data-size='lg'] {
+  padding-block: var(--tl-space-4);
+  font-size: var(--tl-text-lg);
+}
+
+.root[data-variant='info'] {
+  --_bg: var(--tl-info);
+  --_fg: var(--tl-on-info);
+}
+
+.root[data-variant='success'] {
+  --_bg: var(--tl-success);
+  --_fg: var(--tl-on-success);
+}
+
+.root[data-variant='warning'] {
+  --_bg: var(--tl-warning);
+  --_fg: var(--tl-on-warning);
+}
+
+.root[data-variant='danger'] {
+  --_bg: var(--tl-danger);
+  --_fg: var(--tl-on-danger);
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  font-size: 1.25em;
+}
+
+.text {
+  min-width: 0;
+}
+
+.text a,
+.action a {
+  color: inherit;
+  font-weight: var(--tl-weight-medium);
+}
+
+.action {
+  flex: none;
+}
+
+.root .close {
+  margin-inline-start: auto;
+  color: inherit;
+}
+
+.root .close:hover {
+  background: color-mix(in srgb, currentcolor 18%, transparent);
+}
+
+.root .close:focus-visible {
+  outline-color: currentcolor;
+}

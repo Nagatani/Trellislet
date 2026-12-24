@@ -1,0 +1,117 @@
+.root {
+  --_line: var(--tl-border-width) solid var(--tl-border);
+
+  color: var(--tl-text);
+  font-family: var(--tl-font);
+  font-size: var(--tl-text-md);
+  line-height: 1.5;
+}
+
+.root[data-size='sm'] {
+  font-size: var(--tl-text-sm);
+}
+
+.root[data-size='lg'] {
+  font-size: var(--tl-text-lg);
+}
+
+.unit {
+  margin: 0 0 var(--tl-space-1);
+  color: var(--tl-text-muted);
+  font-size: 0.875em;
+  text-align: end;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border: var(--tl-border-width) solid var(--tl-border-strong);
+  border-collapse: collapse;
+  background: var(--tl-surface);
+}
+
+.caption {
+  padding-bottom: var(--tl-space-2);
+  font-family: var(--tl-font-heading);
+  font-weight: var(--tl-weight-bold);
+  text-align: start;
+}
+
+/* 見た目からは隠し、読み上げには残す */
+.caption[data-hidden] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.head,
+.cell {
+  padding: 0.5em 0.75em;
+  text-align: start;
+  vertical-align: top;
+}
+
+.head {
+  border-bottom: var(--tl-border-width) solid var(--tl-border-strong);
+  background: var(--tl-surface-sunken);
+  font-weight: var(--tl-weight-bold);
+  white-space: nowrap;
+}
+
+.cell {
+  border-bottom: var(--_line);
+}
+
+.head[data-align='center'],
+.cell[data-align='center'] {
+  text-align: center;
+}
+
+.cell[data-align='number'] {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.root[data-variant='grid'] .head,
+.root[data-variant='grid'] .cell {
+  border-inline-end: var(--_line);
+}
+
+.root[data-variant='ruled'] .table {
+  border-inline: 0;
+  border-block-width: max(2px, var(--tl-border-width));
+}
+
+.root[data-variant='ruled'] .head {
+  background: transparent;
+}
+
+.root[data-variant='striped'] .cell {
+  border-bottom-color: transparent;
+}
+
+.root[data-variant='striped'] .row:nth-child(even) .cell {
+  background: var(--tl-surface-sunken);
+}
+
+.total .cell {
+  font-weight: var(--tl-weight-medium);
+}
+
+.total:first-child .cell {
+  border-top: 3px double var(--tl-border-strong);
+}
+
+.total[data-strong] .cell {
+  background: var(--tl-accent-soft);
+  color: var(--tl-accent-text);
+  font-size: 1.125em;
+  font-weight: var(--tl-weight-bold);
+}

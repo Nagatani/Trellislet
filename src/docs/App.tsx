@@ -10,13 +10,14 @@ import {
   Tooltip,
   type CommandItem,
 } from '../components';
-import { GridIcon, MenuIcon, MoonIcon, SearchIcon, SettingsIcon, SunIcon } from '../components/lib/icons';
+import { FileIcon, GridIcon, MenuIcon, MoonIcon, SearchIcon, SettingsIcon, SunIcon } from '../components/lib/icons';
+import { ApplicationPage } from './pages/ApplicationPage';
 import { ComponentPage } from './pages/ComponentPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { HomePage } from './pages/HomePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { CATEGORIES, ENTRIES } from './registry';
-import { FORMATS, navigate, THEMES, useRoute, useSettings, type Theme } from './state';
+import { FORMATS, ICON_SETS, navigate, THEMES, useRoute, useSettings, type IconSetName, type Theme } from './state';
 import type { Format } from './lib/files';
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
@@ -47,6 +48,7 @@ function Nav({ route, onNavigate }: { route: string; onNavigate?: () => void }) 
         {link('', 'はじめに')}
         {link('templates/settings', '設定画面の例')}
         {link('templates/dashboard', 'ダッシュボードの例')}
+        {link('templates/application', '稟議書の例')}
       </ul>
       {CATEGORIES.map((category) => (
         <section key={category}>
@@ -64,14 +66,14 @@ function Nav({ route, onNavigate }: { route: string; onNavigate?: () => void }) 
 
 export function App() {
   const route = useRoute();
-  const { theme, mode, format, set } = useSettings();
+  const { theme, mode, format, iconSet, set } = useSettings();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
 
   const entry = ENTRIES.find(({ id }) => route === `components/${id}`);
-  const title = entry?.name ?? { 'templates/settings': '設定画面の例', 'templates/dashboard': 'ダッシュボードの例' }[route];
+  const title = entry?.name ?? { 'templates/settings': '設定画面の例', 'templates/dashboard': 'ダッシュボードの例', 'templates/application': '稟議書の例' }[route];
 
   useEffect(() => {
     document.title = title ? `${title} — Trellislet` : 'Trellislet';
@@ -96,6 +98,14 @@ export function App() {
       })),
       { id: 'settings', label: '設定画面の例', group: 'テンプレート', icon: <SettingsIcon />, keywords: 'settings', onSelect: () => navigate('templates/settings') },
       { id: 'dashboard', label: 'ダッシュボードの例', group: 'テンプレート', icon: <GridIcon />, keywords: 'dashboard', onSelect: () => navigate('templates/dashboard') },
+      { id: 'application', label: '稟議書の例', group: 'テンプレート', icon: <FileIcon />, keywords: 'application', onSelect: () => navigate('templates/application') },
+      ...ICON_SETS.map((item) => ({
+        id: `icons-${item.value}`,
+        label: `アイコンを ${item.label} にする`,
+        group: '表示',
+        keywords: 'icon',
+        onSelect: () => set({ iconSet: item.value }),
+      })),
       ...THEMES.map((item) => ({
         id: `theme-${item.value}`,
         label: `テーマを ${item.label} にする`,
@@ -156,6 +166,15 @@ export function App() {
                   onValueChange={(value) => set({ theme: value as Theme })}
                 />
               </div>
+              <div className="dx-theme">
+                <Select
+                  aria-label="アイコンセット"
+                  size="sm"
+                  options={ICON_SETS.map(({ value, label }) => ({ value, label }))}
+                  value={iconSet}
+                  onValueChange={(value) => set({ iconSet: value as IconSetName })}
+                />
+              </div>
               <Tooltip content={modeLabel} placement="bottom">
                 <IconButton
                   size="sm"
@@ -173,6 +192,8 @@ export function App() {
               <SettingsPage />
             ) : route === 'templates/dashboard' ? (
               <DashboardPage />
+            ) : route === 'templates/application' ? (
+              <ApplicationPage />
             ) : (
               <HomePage />
             )}

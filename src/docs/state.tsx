@@ -1,16 +1,35 @@
 import { createContext, use, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import * as modulesLib from '../components';
 import * as layerLib from '../react-layer';
+import type { IconSet } from '../components';
+import { cyberpunkIcons } from '../components/icon-sets/cyberpunk';
+import { modernIcons } from '../components/icon-sets/modern';
+import { organicIcons } from '../components/icon-sets/organic';
+import { retroIcons } from '../components/icon-sets/retro';
+import { setIcons } from '../web-components';
+import * as elementSets from './element-icon-sets';
 import type { Format } from './lib/files';
 
 export type Lib = typeof modulesLib;
-export type Theme = 'minimal' | 'soft' | 'brutal';
+export type Theme = 'minimal' | 'soft' | 'brutal' | 'formal' | 'classic' | 'cyber';
+export type IconSetName = 'standard' | 'modern' | 'organic' | 'retro' | 'cyberpunk';
 export type Mode = 'light' | 'dark';
 
 export const THEMES: Array<{ value: Theme; label: string }> = [
   { value: 'minimal', label: 'Minimal' },
   { value: 'soft', label: 'Soft' },
   { value: 'brutal', label: 'Brutal' },
+  { value: 'formal', label: 'Formal' },
+  { value: 'classic', label: 'Classic' },
+  { value: 'cyber', label: 'Cyber' },
+];
+
+export const ICON_SETS: Array<{ value: IconSetName; label: string; icons: IconSet }> = [
+  { value: 'standard', label: '標準', icons: {} },
+  { value: 'modern', label: 'Modern', icons: modernIcons },
+  { value: 'organic', label: 'Organic', icons: organicIcons },
+  { value: 'retro', label: 'Retro 8-bit', icons: retroIcons },
+  { value: 'cyberpunk', label: 'Cyberpunk', icons: cyberpunkIcons },
 ];
 
 export const FORMATS: Array<{ value: Format; label: string }> = [
@@ -23,12 +42,15 @@ interface Settings {
   theme: Theme;
   mode: Mode;
   format: Format;
+  iconSet: IconSetName;
 }
 
 interface SettingsApi extends Settings {
   set: (patch: Partial<Settings>) => void;
   /** 選択中の形式の React コンポーネント。Web Components のときは CSS Modules 版。 */
   lib: Lib;
+  /** 選択中のアイコンセット。 */
+  icons: IconSet;
 }
 
 const SettingsContext = createContext<SettingsApi | null>(null);
@@ -37,9 +59,11 @@ const STORAGE_KEY = 'trellislet';
 function load(): Settings {
   const { theme, mode } = document.documentElement.dataset;
   let format: Format = 'modules';
+  let iconSet: IconSetName = 'standard';
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<Settings>;
     format = FORMATS.find(({ value }) => value === saved.format)?.value ?? format;
+    iconSet = ICON_SETS.find(({ value }) => value === saved.iconSet)?.value ?? iconSet;
   } catch {
     // 保存内容が壊れていれば既定値を使う
   }
@@ -47,6 +71,7 @@ function load(): Settings {
     theme: THEMES.find(({ value }) => value === theme)?.value ?? 'minimal',
     mode: mode === 'dark' ? 'dark' : 'light',
     format,
+    iconSet,
   };
 }
 
@@ -63,15 +88,27 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     }
   }, [settings]);
 
+  useEffect(() => {
+    setIcons(settings.iconSet === 'standard' ? {} : elementSets[settings.iconSet]);
+  }, [settings.iconSet]);
+
   const api = useMemo<SettingsApi>(
     () => ({
       ...settings,
       set: (patch) => setSettings((prev) => ({ ...prev, ...patch })),
       lib: settings.format === 'layer' ? layerLib : modulesLib,
+      icons: ICON_SETS.find(({ value }) => value === settings.iconSet)!.icons,
     }),
     [settings],
   );
-  return <SettingsContext value={api}>{children}</SettingsContext>;
+  // 2 つの形式は別々の Context を持つので、両方に渡す
+  return (
+    <SettingsContext value={api}>
+      <modulesLib.IconSetProvider icons={api.icons}>
+        <layerLib.IconSetProvider icons={api.icons}>{children}</layerLib.IconSetProvider>
+      </modulesLib.IconSetProvider>
+    </SettingsContext>
+  );
 }
 
 export function useSettings(): SettingsApi {

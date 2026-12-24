@@ -1,0 +1,68 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-breadcrumb {
+    color: var(--tl-text-muted);
+    font-family: var(--tl-font);
+    font-size: var(--tl-text-sm);
+    line-height: 1.5;
+  }
+
+  .tl-breadcrumb[data-size='sm'] {
+    font-size: var(--tl-text-xs);
+  }
+
+  .tl-breadcrumb[data-size='lg'] {
+    font-size: var(--tl-text-md);
+  }
+
+  .tl-breadcrumb__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tl-breadcrumb__item {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .tl-breadcrumb__separator {
+    display: inline-flex;
+    margin-inline: 0.5em;
+    opacity: 0.8;
+  }
+
+  .tl-breadcrumb__link {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tl-radius-sm);
+    background: transparent;
+    color: var(--tl-accent-text);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .tl-breadcrumb__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .tl-breadcrumb__link:focus-visible {
+    outline: var(--tl-focus-width) solid var(--tl-focus);
+    outline-offset: 2px;
+  }
+
+  .tl-breadcrumb__text[aria-current='page'] {
+    color: var(--tl-text);
+    font-weight: var(--tl-weight-medium);
+  }
+}

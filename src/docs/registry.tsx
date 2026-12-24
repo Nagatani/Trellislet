@@ -2,63 +2,13 @@ import { useState, type ReactNode } from 'react';
 import type { CommandItem, DataTableColumn, SelectOption } from '../components';
 import { BellIcon, PlusIcon, SearchIcon, SettingsIcon, TrashIcon, UserIcon } from '../components/lib/icons';
 import { escapeHtml, html, jsx, raw, type Attributes } from './lib/markup';
+import {
+  bool, disabled, loading, num, omit, pick, select, size, text, useStateCode, type Control, type Entry, type Values,
+} from './lib/entry';
+import { DOCUMENTS, MORE_ENTRIES } from './entries-more';
 import type { Lib } from './state';
 
-// 値の型は controls の定義が決めるため、ここでは縛らない
-type Values = Record<string, any>;
-
-export type Control = {
-  prop: string;
-  description: string;
-} & (
-  | { type: 'select'; options: string[]; value: string }
-  | { type: 'boolean'; value: boolean }
-  | { type: 'text'; value: string }
-  | { type: 'number'; value: number; min: number; max: number }
-);
-
-export interface PropDoc {
-  name: string;
-  type: string;
-  description: string;
-}
-
-export interface Entry {
-  id: string;
-  name: string;
-  jp: string;
-  category: string;
-  summary: string;
-  controls: Control[];
-  props?: PropDoc[];
-  keys?: Array<[key: string, action: string]>;
-  render: (props: Values, lib: Lib) => ReactNode;
-  /** 既定値から変えた props を受け取り、使用例を返す。 */
-  code: (changed: Attributes, all: Values) => string;
-  imports?: string[];
-  /** Web Components 版。`file` は web-components/ 内のファイル名。 */
-  element?: { file: string; html: (changed: Attributes, all: Values) => string };
-}
-
-const select = (prop: string, options: string[], value: string, description: string): Control => ({
-  type: 'select', prop, options, value, description,
-});
-const bool = (prop: string, description: string, value = false): Control => ({ type: 'boolean', prop, value, description });
-const text = (prop: string, value: string, description: string): Control => ({ type: 'text', prop, value, description });
-const num = (prop: string, value: number, min: number, max: number, description: string): Control => ({
-  type: 'number', prop, value, min, max, description,
-});
-const size = select('size', ['sm', 'md', 'lg'], 'md', '大きさ');
-const disabled = bool('disabled', '操作できない状態にする');
-const loading = bool('loading', '処理中の表示にする');
-
-const pick = (props: Attributes, ...names: string[]): Attributes =>
-  Object.fromEntries(names.filter((name) => name in props).map((name) => [name, props[name]]));
-const omit = (props: Attributes, ...names: string[]): Attributes =>
-  Object.fromEntries(Object.entries(props).filter(([name]) => !names.includes(name)));
-
-const useStateCode = (name: string, initial: string, body: string) =>
-  `const [${name}, set${name[0]!.toUpperCase()}${name.slice(1)}] = useState(${initial});\n\n${body}`;
+export type { Control, Entry, PropDoc } from './lib/entry';
 
 // ---------- 例に使うデータ ----------
 
@@ -235,7 +185,7 @@ const FORMS = 'フォーム';
 const FEEDBACK = 'フィードバック';
 const DATA = 'ナビゲーション・データ';
 
-export const CATEGORIES = [ACTIONS, FORMS, FEEDBACK, DATA];
+export const CATEGORIES = [ACTIONS, FORMS, FEEDBACK, DATA, DOCUMENTS];
 
 const fieldControls: Control[] = [
   select('variant', ['outline', 'filled'], 'outline', '見た目'),
@@ -1058,6 +1008,7 @@ ${jsx('DataTable', {
 ${jsx('CommandPalette', { open: raw('open'), onOpenChange: raw('setOpen'), commands: raw('commands'), ...changed })}`,
       ),
   },
+  ...MORE_ENTRIES,
 ];
 
 /** 既定値と同じ props を省く。`names` で挙げた列挙値は先頭の選択肢を既定とみなす。 */

@@ -1,0 +1,152 @@
+.root {
+  --_cell: 5rem;
+
+  display: inline-flex;
+  max-width: 100%;
+  border: var(--tl-border-width) solid var(--tl-border-strong);
+  background: var(--tl-surface);
+  color: var(--tl-text);
+  font-family: var(--tl-font);
+  font-size: var(--tl-text-sm);
+  line-height: 1.4;
+}
+
+.root[data-size='sm'] {
+  --_cell: 4rem;
+
+  font-size: var(--tl-text-xs);
+}
+
+.root[data-size='lg'] {
+  --_cell: 6.25rem;
+
+  font-size: var(--tl-text-md);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5em 0.4em;
+  border-right: var(--tl-border-width) solid var(--tl-border-strong);
+  background: var(--tl-surface-sunken);
+  font-weight: var(--tl-weight-medium);
+  letter-spacing: 0.3em;
+  writing-mode: vertical-rl;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  width: var(--_cell);
+}
+
+.slot + .slot {
+  border-inline-start: var(--tl-border-width) solid var(--tl-border-strong);
+}
+
+.role {
+  padding: 0.25em;
+  border-bottom: var(--tl-border-width) solid var(--tl-border-strong);
+  background: var(--tl-surface-sunken);
+  font-weight: var(--tl-weight-medium);
+  text-align: center;
+}
+
+.space {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--_cell);
+}
+
+.stamp {
+  --_ink: var(--tl-danger-text);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: calc(var(--_cell) * 0.82);
+  height: calc(var(--_cell) * 0.82);
+  overflow: hidden;
+  border: 2px solid var(--_ink);
+  border-radius: 50%;
+  color: var(--_ink);
+  font-size: calc(var(--_cell) * 0.155);
+  font-weight: var(--tl-weight-bold);
+  line-height: 1.25;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+}
+
+.slot:nth-child(even) .stamp {
+  transform: rotate(3deg);
+}
+
+.date {
+  align-self: stretch;
+  margin-block: 0.15em;
+  padding-block: 0.1em;
+  border-block: 1px solid var(--_ink);
+  font-size: 0.88em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.root[data-variant='seal'] .stamp {
+  width: calc(var(--_cell) * 0.6);
+  height: calc(var(--_cell) * 0.6);
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+  font-size: calc(var(--_cell) * 0.2);
+  line-height: 1.1;
+  writing-mode: vertical-rl;
+}
+
+.status {
+  color: var(--tl-text-muted);
+  text-align: center;
+}
+
+.slot[data-status='approved'] .status {
+  color: var(--tl-success-text);
+  font-weight: var(--tl-weight-bold);
+}
+
+.slot[data-status='rejected'] .status {
+  color: var(--tl-danger-text);
+  font-weight: var(--tl-weight-bold);
+}
+
+.by {
+  display: block;
+  color: var(--tl-text);
+  font-size: 0.9em;
+  font-weight: 400;
+}
+
+/* 見た目からは隠し、読み上げには残す */
+.reading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media print {
+  .stamp {
+    print-color-adjust: exact;
+  }
+}

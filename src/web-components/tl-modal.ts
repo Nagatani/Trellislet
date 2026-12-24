@@ -70,6 +70,7 @@ const styles = /* css */ `
 }
 
 .tl-modal__title {
+  font-family: var(--tl-font-heading);
   margin: 0;
   padding-inline-end: 2.5rem;
   color: inherit;

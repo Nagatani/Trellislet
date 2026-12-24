@@ -1,0 +1,38 @@
+import type { ComponentPropsWithRef } from 'react';
+import { cx } from './lib/cx';
+import { ExternalLinkIcon } from './lib/icons';
+import styles from './Link.module.css';
+
+export interface LinkProps extends ComponentPropsWithRef<'a'> {
+  /** `underline` は文中、`quiet` は一覧やフッター、`strong` は単独で目立たせるとき。 */
+  variant?: 'underline' | 'quiet' | 'strong';
+  /** 新しいタブで開き、印と読み上げの補足を付ける。 */
+  external?: boolean;
+  externalLabel?: string;
+}
+
+export function Link({
+  variant = 'underline',
+  external = false,
+  externalLabel = '（新しいタブで開きます）',
+  className,
+  children,
+  ...rest
+}: LinkProps) {
+  return (
+    <a
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : undefined)}
+      {...rest}
+      className={cx(styles.root, className)}
+      data-variant={variant}
+    >
+      {children}
+      {external && (
+        <>
+          <ExternalLinkIcon className={styles.icon} />
+          <span className={styles.note}>{externalLabel}</span>
+        </>
+      )}
+    </a>
+  );
+}

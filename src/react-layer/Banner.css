@@ -1,0 +1,83 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-banner {
+    --_bg: var(--tl-inverse);
+    --_fg: var(--tl-on-inverse);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tl-space-3);
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--tl-space-2) var(--tl-space-4);
+    background: var(--_bg);
+    color: var(--_fg);
+    font-family: var(--tl-font);
+    font-size: var(--tl-text-md);
+    line-height: 1.5;
+  }
+
+  .tl-banner[data-size='sm'] {
+    padding-block: var(--tl-space-1);
+    font-size: var(--tl-text-sm);
+  }
+
+  .tl-banner[data-size='lg'] {
+    padding-block: var(--tl-space-4);
+    font-size: var(--tl-text-lg);
+  }
+
+  .tl-banner[data-variant='info'] {
+    --_bg: var(--tl-info);
+    --_fg: var(--tl-on-info);
+  }
+
+  .tl-banner[data-variant='success'] {
+    --_bg: var(--tl-success);
+    --_fg: var(--tl-on-success);
+  }
+
+  .tl-banner[data-variant='warning'] {
+    --_bg: var(--tl-warning);
+    --_fg: var(--tl-on-warning);
+  }
+
+  .tl-banner[data-variant='danger'] {
+    --_bg: var(--tl-danger);
+    --_fg: var(--tl-on-danger);
+  }
+
+  .tl-banner__icon {
+    display: inline-flex;
+    flex: none;
+    font-size: 1.25em;
+  }
+
+  .tl-banner__text {
+    min-width: 0;
+  }
+
+  .tl-banner__text a,
+  .tl-banner__action a {
+    color: inherit;
+    font-weight: var(--tl-weight-medium);
+  }
+
+  .tl-banner__action {
+    flex: none;
+  }
+
+  .tl-banner .tl-banner__close {
+    margin-inline-start: auto;
+    color: inherit;
+  }
+
+  .tl-banner .tl-banner__close:hover {
+    background: color-mix(in srgb, currentcolor 18%, transparent);
+  }
+
+  .tl-banner .tl-banner__close:focus-visible {
+    outline-color: currentcolor;
+  }
+}

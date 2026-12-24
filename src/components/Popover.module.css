@@ -1,0 +1,33 @@
+.root {
+  display: inline-flex;
+}
+
+.panel {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 1rem));
+  max-height: calc(100vh - 1rem);
+  margin: 0;
+  padding: var(--tl-space-4);
+  overflow: auto;
+  border: var(--tl-border-width) solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-surface-raised);
+  box-shadow: var(--tl-shadow-md);
+  color: var(--tl-text);
+  font-family: var(--tl-font);
+  font-size: var(--tl-text-md);
+  line-height: 1.6;
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.title {
+  margin: 0 0 var(--tl-space-2);
+  font-family: var(--tl-font-heading);
+  font-weight: var(--tl-weight-bold);
+}

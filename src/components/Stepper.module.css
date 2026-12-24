@@ -1,0 +1,250 @@
+.root {
+  --_marker: 1.875rem;
+
+  display: flex;
+  margin: 0;
+  padding: 0;
+  color: var(--tl-text);
+  font-family: var(--tl-font);
+  font-size: var(--tl-text-md);
+  line-height: 1.4;
+  list-style: none;
+}
+
+.root[data-size='sm'] {
+  --_marker: 1.5rem;
+
+  font-size: var(--tl-text-sm);
+}
+
+.root[data-size='lg'] {
+  --_marker: 2.375rem;
+
+  font-size: var(--tl-text-lg);
+}
+
+.root[data-orientation='vertical'] {
+  flex-direction: column;
+}
+
+.step {
+  --_color: var(--tl-border-strong);
+
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.step[data-state='done'],
+.step[data-state='current'] {
+  --_color: var(--tl-accent);
+}
+
+.step[data-state='error'] {
+  --_color: var(--tl-danger);
+}
+
+.body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0 0.5em;
+  border: 0;
+  border-radius: var(--tl-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+
+button.body {
+  cursor: pointer;
+}
+
+button.body:hover .label {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+button.body:focus-visible {
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: 2px;
+}
+
+.marker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--_marker);
+  height: var(--_marker);
+  border: max(1.5px, var(--tl-border-width)) solid var(--_color);
+  border-radius: var(--tl-radius-full);
+  background: var(--tl-surface);
+  font-size: calc(var(--_marker) * 0.48);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--tl-weight-bold);
+}
+
+.step[data-state='todo'] {
+  color: var(--tl-text-muted);
+}
+
+.step[data-state='done'] .marker {
+  background: var(--tl-accent);
+  color: var(--tl-on-accent);
+}
+
+.step[data-state='current'] .marker {
+  background: var(--tl-accent-soft);
+  color: var(--tl-accent-text);
+}
+
+.step[data-state='error'] .marker {
+  background: var(--tl-danger);
+  color: var(--tl-on-danger);
+}
+
+.step[data-state='current'] .label {
+  font-weight: var(--tl-weight-bold);
+}
+
+.step[data-state='error'] .label {
+  color: var(--tl-danger-text);
+}
+
+.text {
+  min-width: 0;
+}
+
+.description {
+  display: block;
+  color: var(--tl-text-muted);
+  font-size: 0.875em;
+}
+
+/* 見た目からは隠し、読み上げには残す */
+.state {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 番号どうしをつなぐ線 */
+.root[data-variant='circle'][data-orientation='horizontal'] .step:not(:first-child)::before {
+  position: absolute;
+  top: calc(var(--_marker) / 2 - 1px);
+  right: calc(50% + var(--_marker) / 2 + 4px);
+  left: calc(-50% + var(--_marker) / 2 + 4px);
+  height: 2px;
+  background: var(--_color);
+  content: '';
+}
+
+.root[data-variant='circle'][data-orientation='vertical'] .step:not(:last-child) {
+  padding-bottom: 1.25em;
+}
+
+.root[data-variant='circle'][data-orientation='vertical'] .step:not(:last-child)::before {
+  position: absolute;
+  top: calc(var(--_marker) + 4px);
+  bottom: 4px;
+  left: calc(var(--_marker) / 2 - 1px);
+  width: 2px;
+  background: var(--tl-border);
+  content: '';
+}
+
+.root[data-variant='circle'][data-orientation='vertical'] .step[data-passed]::before {
+  background: var(--tl-accent);
+}
+
+.root[data-orientation='vertical'] .body {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.75em;
+  padding: 0;
+  text-align: start;
+}
+
+.root[data-variant='circle'][data-orientation='vertical'] .text {
+  padding-top: calc((var(--_marker) - 1.4em) / 2);
+}
+
+/* 矢羽根 */
+.root[data-variant='arrow'] .step {
+  margin-inline-start: -0.4em;
+  background: var(--tl-surface-sunken);
+  clip-path: polygon(0 0, calc(100% - 0.9em) 0, 100% 50%, calc(100% - 0.9em) 100%, 0 100%, 0.9em 50%);
+}
+
+.root[data-variant='arrow'] .step:first-child {
+  margin-inline-start: 0;
+  clip-path: polygon(0 0, calc(100% - 0.9em) 0, 100% 50%, calc(100% - 0.9em) 100%, 0 100%);
+}
+
+.root[data-variant='arrow'] .step[data-state='done'] {
+  background: var(--tl-accent-soft);
+  color: var(--tl-accent-text);
+}
+
+.root[data-variant='arrow'] .step[data-state='current'] {
+  background: var(--tl-accent);
+  color: var(--tl-on-accent);
+}
+
+.root[data-variant='arrow'] .step[data-state='error'] {
+  background: var(--tl-danger-soft);
+}
+
+.root[data-variant='arrow'] .step[data-state='current'] .description {
+  color: inherit;
+}
+
+.root[data-variant='arrow'] .body {
+  flex-direction: row;
+  justify-content: center;
+  height: 100%;
+  padding: 0.6em 1.3em;
+}
+
+.root[data-variant='arrow'] button.body:focus-visible {
+  outline-offset: -4px;
+}
+
+.root[data-variant='arrow'] .marker {
+  width: auto;
+  height: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1em;
+}
+
+/* 帯 */
+.root[data-variant='bar'] {
+  gap: var(--tl-space-2);
+}
+
+.root[data-variant='bar'] .body {
+  align-items: flex-start;
+  padding: 0.5em 0 0;
+  border-top: 4px solid var(--_color);
+  border-radius: 0;
+  text-align: start;
+}
+
+.root[data-variant='bar'][data-orientation='vertical'] .body {
+  padding: 0.25em 0 0.25em 0.75em;
+  border-top: 0;
+  border-inline-start: 4px solid var(--_color);
+}

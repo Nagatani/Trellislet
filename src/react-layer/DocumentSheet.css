@@ -1,0 +1,130 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-document-sheet {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 50rem;
+    margin-inline: auto;
+    padding: clamp(1.25rem, 5vw, 3.5rem);
+    overflow: hidden;
+    border: var(--tl-border-width) solid var(--tl-border);
+    background: var(--tl-surface);
+    box-shadow: var(--tl-shadow-md);
+    color: var(--tl-text);
+    font-family: var(--tl-font);
+    font-size: var(--tl-text-md);
+    line-height: 1.8;
+  }
+
+  .tl-document-sheet[data-size='sm'] {
+    max-width: 36rem;
+    padding: clamp(1rem, 4vw, 2rem);
+    font-size: var(--tl-text-sm);
+  }
+
+  .tl-document-sheet[data-size='lg'] {
+    max-width: 62rem;
+    font-size: var(--tl-text-lg);
+  }
+
+  .tl-document-sheet[data-variant='form'] {
+    outline: var(--tl-border-width) solid var(--tl-border-strong);
+    outline-offset: calc(var(--tl-space-3) * -1);
+  }
+
+  .tl-document-sheet[data-variant='plain'] {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .tl-document-sheet__header {
+    position: relative;
+    margin-bottom: var(--tl-space-5);
+  }
+
+  .tl-document-sheet__reference {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .tl-document-sheet__recipient {
+    font-size: 1.125em;
+  }
+
+  .tl-document-sheet__sender {
+    margin-top: var(--tl-space-2);
+    text-align: end;
+  }
+
+  .tl-document-sheet__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tl-space-3) var(--tl-space-5);
+    margin-top: var(--tl-space-4);
+  }
+
+  .tl-document-sheet__title {
+    flex: 1 1 auto;
+    margin: 0;
+    font-family: var(--tl-font-heading);
+    font-size: 1.625em;
+    font-weight: var(--tl-weight-bold);
+    letter-spacing: 0.12em;
+    line-height: 1.5;
+  }
+
+  .tl-document-sheet[data-variant='letter'] .tl-document-sheet__title {
+    padding-bottom: 0.2em;
+    border-bottom: 3px double var(--tl-border-strong);
+    text-align: center;
+  }
+
+  .tl-document-sheet__aside {
+    flex: none;
+    max-width: 100%;
+  }
+
+  .tl-document-sheet__body {
+    position: relative;
+  }
+
+  .tl-document-sheet__footer {
+    position: relative;
+    margin-top: var(--tl-space-5);
+    padding-top: var(--tl-space-3);
+    border-top: var(--tl-border-width) solid var(--tl-border);
+    color: var(--tl-text-muted);
+    font-size: 0.875em;
+  }
+
+  .tl-document-sheet__watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    color: var(--tl-text);
+    font-size: clamp(5rem, 22vw, 11rem);
+    font-weight: var(--tl-weight-bold);
+    letter-spacing: 0.2em;
+    line-height: 1;
+    opacity: 0.06;
+    pointer-events: none;
+    transform: translate(-50%, -50%) rotate(-24deg);
+    white-space: nowrap;
+  }
+
+  @media print {
+    .tl-document-sheet {
+      max-width: none;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      box-shadow: none;
+    }
+  }
+}
