@@ -6,7 +6,7 @@ import type { IconProps, IconSet } from '../lib/icons';
 const icon = (children: ReactNode) =>
   function Icon(props: IconProps) {
     return (
-      <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeLinejoin="round" {...props} strokeWidth={0.6}>
+      <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeLinejoin="round" {...props} strokeWidth={1.3}>
         {children}
       </svg>
     );
