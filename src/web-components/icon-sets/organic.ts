@@ -1,7 +1,7 @@
 // Glyphlet の organic セットから scripts/import-icons.ts で取り込んだもの。直接編集しない。
 import type { ElementIconSet } from '../tl-base';
 
-const svg = (body: string) => `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0.6" stroke-linejoin="round">${body}</svg>`;
+const svg = (body: string) => `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">${body}</svg>`;
 
 /** 筆で描いたような、太さのゆらぐ線。`setIcons(organicIcons)` で使う。 */
 export const organicIcons: ElementIconSet = {
