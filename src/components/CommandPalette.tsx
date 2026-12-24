@@ -81,7 +81,8 @@ function Palette({ onOpenChange, commands, label, placeholder, empty, size, load
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     const map = new Map<string, CommandItem[]>();
     for (const command of commands) {
-      const text = `${command.label} ${command.group ?? ''} ${command.keywords ?? ''}`.toLowerCase();
+      // グループ名は対象にしない。一致すると、無関係な項目がまとめて残ってしまう
+      const text = `${command.label} ${command.keywords ?? ''}`.toLowerCase();
       if (command.disabled || !words.every((word) => text.includes(word))) continue;
       const group = command.group ?? '';
       map.set(group, [...(map.get(group) ?? []), command]);

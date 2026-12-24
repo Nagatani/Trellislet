@@ -49,7 +49,7 @@ function Dashboard({ lib }: { lib: Lib }) {
   const rows = ORDERS.filter((order) => (status === 'all' || order.status === status) && order.amount >= threshold);
 
   const columns: DataTableColumn<Order>[] = [
-    { key: 'id', header: '注文', sortable: true },
+    { key: 'id', header: '注文', sortable: true, nowrap: true },
     {
       key: 'customer',
       header: '顧客',
@@ -61,7 +61,7 @@ function Dashboard({ lib }: { lib: Lib }) {
         </span>
       ),
     },
-    { key: 'item', header: '商品' },
+    { key: 'item', header: '商品', nowrap: true },
     { key: 'amount', header: '金額', sortable: true, align: 'end', render: (order) => yen(order.amount) },
     {
       key: 'status',
@@ -73,7 +73,7 @@ function Dashboard({ lib }: { lib: Lib }) {
         </lib.Badge>
       ),
     },
-    { key: 'date', header: '日付', sortable: true },
+    { key: 'date', header: '日付', sortable: true, nowrap: true },
   ];
 
   const total = ORDERS.filter((order) => order.status !== '返金').reduce((sum, order) => sum + order.amount, 0);

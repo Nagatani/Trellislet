@@ -5,7 +5,6 @@
   position: relative;
   display: inline-grid;
   grid-template-columns: auto 1fr;
-  column-gap: 0.625rem;
   box-sizing: border-box;
   color: var(--tl-text);
   font-family: var(--tl-font);
@@ -30,6 +29,7 @@
 .root[data-variant='card'] {
   display: grid;
   grid-template-columns: 1fr auto;
+  column-gap: var(--tl-space-3);
   width: 100%;
   padding: var(--tl-space-3) var(--tl-space-4);
   border: var(--tl-border-width) solid var(--tl-border);
@@ -113,12 +113,15 @@
 }
 
 .label {
+  /* 間隔はラベル側の余白で取り、押しても反応しない隙間を作らない */
+  padding-inline-start: 0.625rem;
   cursor: pointer;
 }
 
 .root[data-variant='card'] .label {
   grid-row: 1;
   grid-column: 1;
+  padding-inline-start: 0;
   font-weight: var(--tl-weight-medium);
 }
 
@@ -129,15 +132,19 @@
 }
 
 .root:has(.input:disabled) .label {
+  /* 間隔はラベル側の余白で取り、押しても反応しない隙間を作らない */
+  padding-inline-start: 0.625rem;
   cursor: not-allowed;
 }
 
 .description {
   grid-column: 2;
+  padding-inline-start: 0.625rem;
   color: var(--tl-text-muted);
   font-size: var(--tl-text-sm);
 }
 
 .root[data-variant='card'] .description {
   grid-column: 1;
+  padding-inline-start: 0;
 }

@@ -18,6 +18,8 @@ export interface DataTableColumn<Row> {
   sortable?: boolean;
   align?: 'start' | 'end';
   width?: string;
+  /** 折り返さない。番号や日付に使う。 */
+  nowrap?: boolean;
 }
 
 export interface SortState {
@@ -180,7 +182,7 @@ export function DataTable<Row>({
               : shown.map((row) => (
                   <tr key={rowKey(row)} className={styles.row}>
                     {columns.map((column) => (
-                      <td key={column.key} className={styles.cell} data-align={column.align}>
+                      <td key={column.key} className={styles.cell} data-align={column.align} data-nowrap={column.nowrap || undefined}>
                         {column.render
                           ? column.render(row)
                           : String(

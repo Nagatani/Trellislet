@@ -105,6 +105,10 @@
   vertical-align: middle;
 }
 
+.cell[data-nowrap] {
+  white-space: nowrap;
+}
+
 .row + .row .cell {
   border-top: var(--tl-border-width) solid var(--tl-border);
 }

@@ -133,8 +133,8 @@ const styles = /* css */ `
 .tl-tabs[data-variant='pill'] .tl-tabs__indicator {
   border: var(--tl-border-width) solid var(--tl-border-filled);
   border-radius: var(--tl-radius-sm);
-  background: var(--tl-surface-raised);
-  box-shadow: var(--tl-shadow-sm);
+  background: var(--tl-selected);
+  box-shadow: var(--tl-shadow-control-active);
 }
 
 .tl-tabs__panel {

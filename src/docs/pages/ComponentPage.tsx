@@ -244,6 +244,7 @@ export function ComponentPage({ entry }: { entry: Entry }) {
             <h2 id="preview">プレビュー</h2>
             <div className="dx-playground">
               <div className="dx-canvas">
+                <div className="dx-stage">
                 {isElement ? (
                   <ElementPreview html={snippet} />
                 ) : (
@@ -252,6 +253,7 @@ export function ComponentPage({ entry }: { entry: Entry }) {
                     {entry.render(values, lib)}
                   </div>
                 )}
+                </div>
               </div>
               <div className="dx-controls" role="group" aria-label="Props エディタ">
                 <div className="dx-controls-head">

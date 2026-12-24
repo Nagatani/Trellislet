@@ -164,7 +164,7 @@ describe('CommandPalette', () => {
   it('絞り込んで Enter で実行する。変換の確定では実行しない', () => {
     const onSelect = vi.fn();
     const commands = [
-      { id: '1', label: '設定を開く', onSelect: () => {} },
+      { id: '1', label: '設定を開く', group: 'sign', onSelect: () => {} },
       { id: '2', label: 'ログアウト', keywords: 'signout', onSelect },
     ];
     render(<CommandPalette open onOpenChange={() => {}} commands={commands} />);

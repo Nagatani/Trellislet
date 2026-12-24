@@ -128,8 +128,8 @@
 .root[data-variant='pill'] .indicator {
   border: var(--tl-border-width) solid var(--tl-border-filled);
   border-radius: var(--tl-radius-sm);
-  background: var(--tl-surface-raised);
-  box-shadow: var(--tl-shadow-sm);
+  background: var(--tl-selected);
+  box-shadow: var(--tl-shadow-control-active);
 }
 
 .panel {

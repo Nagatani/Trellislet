@@ -294,20 +294,26 @@
 
 /* 名前の由来の格子（trellis）を下地に敷く */
 .dx-canvas {
-  --_line: color-mix(in srgb, var(--tl-border-strong) 14%, transparent);
+  --_line: color-mix(in srgb, var(--tl-border-strong) 10%, transparent);
 
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--tl-space-4);
   min-width: 0;
-  min-height: 22rem;
   padding: var(--tl-space-6) var(--tl-space-5);
   background:
     repeating-linear-gradient(45deg, var(--_line) 0 1px, transparent 1px 20px),
     repeating-linear-gradient(-45deg, var(--_line) 0 1px, transparent 1px 20px), var(--tl-bg);
   border-radius: calc(var(--tl-radius-lg) - var(--tl-border-width)) 0 0 calc(var(--tl-radius-lg) - var(--tl-border-width));
+}
+
+/* Props が縦に長いときも、操作している間はプレビューを画面内に保つ */
+.dx-stage {
+  position: sticky;
+  top: 5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tl-space-4);
+  min-height: 20rem;
 }
 
 .dx-canvas-inner {
@@ -542,7 +548,7 @@
 
 .dx-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
   gap: var(--tl-space-4);
 }
 
@@ -617,8 +623,12 @@
   }
 
   .dx-canvas {
-    min-height: 14rem;
     border-radius: 0;
+  }
+
+  .dx-stage {
+    position: static;
+    min-height: 12rem;
   }
 
   .dx-controls {

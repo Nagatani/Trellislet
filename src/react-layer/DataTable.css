@@ -107,6 +107,10 @@
     vertical-align: middle;
   }
 
+  .tl-data-table__cell[data-nowrap] {
+    white-space: nowrap;
+  }
+
   .tl-data-table__row + .tl-data-table__row .tl-data-table__cell {
     border-top: var(--tl-border-width) solid var(--tl-border);
   }

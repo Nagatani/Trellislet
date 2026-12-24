@@ -50,7 +50,7 @@ src/components/Button.tsx + Button.module.css   ← 手で編集する原本
 
 | 系統 | 例 | 備考 |
 | --- | --- | --- |
-| 面と文字 | `--tl-bg` `--tl-surface` `--tl-surface-raised` `--tl-surface-sunken` `--tl-text` `--tl-text-muted` | |
+| 面と文字 | `--tl-bg` `--tl-surface` `--tl-surface-raised` `--tl-surface-sunken` `--tl-selected` `--tl-text` `--tl-text-muted` | |
 | 線 | `--tl-border`（装飾） `--tl-border-strong`（入力欄の輪郭、3:1 以上） | |
 | 意味色 | `accent` `success` `warning` `danger` `info` × 塗り / `on-*` / `*-soft` / `*-text` | 4 点で 1 組 |
 | 形 | `--tl-radius-*` `--tl-border-width` `--tl-shadow-*` `--tl-press` | テーマの性格を決める |

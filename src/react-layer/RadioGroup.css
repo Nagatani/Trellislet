@@ -65,7 +65,6 @@
     position: relative;
     display: grid;
     grid-template-columns: auto 1fr;
-    column-gap: 0.625rem;
     box-sizing: border-box;
   }
 
@@ -117,6 +116,8 @@
   }
 
   .tl-radio-group__label {
+    /* 間隔はラベル側の余白で取り、押しても反応しない隙間を作らない */
+    padding-inline-start: 0.625rem;
     cursor: pointer;
   }
 
@@ -133,6 +134,7 @@
 
   .tl-radio-group__note {
     grid-column: 2;
+    padding-inline-start: 0.625rem;
     font-size: var(--tl-text-sm);
   }
 }

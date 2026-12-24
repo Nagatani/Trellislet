@@ -102,7 +102,7 @@ const memberColumns: DataTableColumn<Member>[] = [
   { key: 'name', header: '名前', sortable: true },
   { key: 'role', header: '権限', sortable: true },
   { key: 'tasks', header: 'タスク', sortable: true, align: 'end' },
-  { key: 'joined', header: '参加日', sortable: true },
+  { key: 'joined', header: '参加日', sortable: true, nowrap: true },
 ];
 
 const faq = [
@@ -981,7 +981,7 @@ ${jsx('Accordion', { items: raw('items'), defaultValue: raw("['shipping']"), ...
       loading,
     ],
     props: [
-      { name: 'columns', type: 'DataTableColumn<Row>[]', description: 'key / header / value / render / sortable / align / width' },
+      { name: 'columns', type: 'DataTableColumn<Row>[]', description: 'key / header / value / render / sortable / align / width / nowrap' },
       { name: 'rows / rowKey', type: 'Row[] / (row) => key', description: '行のデータと、行を見分けるキー（必須）' },
       { name: 'caption', type: 'string', description: '表の読み上げ名（必須）' },
       { name: 'defaultSort', type: '{ key, direction }', description: '最初の並び順' },

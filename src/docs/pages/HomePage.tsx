@@ -88,7 +88,7 @@ export function HomePage() {
               }
             >
               {FORMAT_NOTES[item.value]}
-              {item.value === 'elements' && ` 対応は ${elements} ページです。`}
+              {item.value === 'elements' && ` ${elements} 種の部品が対応しています。`}
             </Card>
           ))}
         </div>

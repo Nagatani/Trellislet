@@ -9,7 +9,6 @@ const styles = /* css */ `
   position: relative;
   display: inline-grid;
   grid-template-columns: auto 1fr;
-  column-gap: 0.625rem;
   box-sizing: border-box;
   color: var(--tl-text);
   font-family: var(--tl-font);
@@ -60,7 +59,8 @@ const styles = /* css */ `
   height: var(--_box);
   margin: 0;
   border: var(--tl-border-width) solid var(--tl-border-strong);
-  border-radius: var(--tl-radius-sm);
+  /* 丸くしすぎると RadioGroup と見分けがつかない */
+  border-radius: min(var(--tl-radius-sm), 0.3125rem);
   background: var(--tl-surface);
   appearance: none;
   cursor: pointer;
@@ -101,6 +101,8 @@ const styles = /* css */ `
 }
 
 .tl-checkbox__label {
+  /* 間隔はラベル側の余白で取り、押しても反応しない隙間を作らない */
+  padding-inline-start: 0.625rem;
   cursor: pointer;
 }
 
@@ -112,12 +114,15 @@ const styles = /* css */ `
 }
 
 .tl-checkbox:has(.tl-checkbox__input:disabled) .tl-checkbox__label {
+  /* 間隔はラベル側の余白で取り、押しても反応しない隙間を作らない */
+  padding-inline-start: 0.625rem;
   cursor: not-allowed;
 }
 
 .tl-checkbox__description,
 .tl-checkbox__error {
   grid-column: 2;
+  padding-inline-start: 0.625rem;
   font-size: var(--tl-text-sm);
 }
 

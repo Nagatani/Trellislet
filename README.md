@@ -1,1 +1,253 @@
 # Trellislet
+
+外部の UI ライブラリや CSS フレームワークに頼らない UI 部品集です。必要なファイルだけを自分のプロジェクトにコピーして使います。
+
+- **25 種の React 部品**と、**15 種の Web Components**
+- 同じ見た目を **3 つの形式**から選べる
+- **3 テーマ × ライト / ダーク**を属性だけで切り替え
+- ランタイム依存なし（React 版が必要とするのは React 19 だけ）
+
+設計の考え方は [DESIGN.md](DESIGN.md) にあります。
+
+## ショーケースを開く
+
+Node.js 24.15 以上が必要です。
+
+```sh
+npm install
+npm run dev
+```
+
+各部品のページで props を変えながら見た目とコードを確認し、必要なファイルをコピーするか ZIP で書き出せます。
+
+## 形式の選び方
+
+| 形式 | 向いている場合 | 置き場所 |
+| --- | --- | --- |
+| **React + CSS Modules** | Vite などの React プロジェクト。迷ったらこれ | `src/components/` |
+| **React + `@layer`** | 自分の CSS で頻繁に上書きしたい | `src/react-layer/` |
+| **Web Components** | React 以外、または素の HTML | `src/web-components/` |
+
+## 別プロジェクトへの導入
+
+### 1. ファイルを書き出す
+
+どの形式も、フォルダ構成を保ったまま `trellislet/` に置きます。方法は 2 つあります。
+
+**ショーケースから**：部品のページで形式を選び、「ZIP で書き出す」を押して、展開した `trellislet/` を `src/` に置きます。
+
+**コマンドから**：
+
+```sh
+# Button と Modal を CSS Modules 版で
+npm run export -- button modal --format modules --out ../my-app/src/trellislet
+
+# すべてを @layer 版で
+npm run export -- --format layer --out ../my-app/src/trellislet
+
+# Web Components 版（TypeScript のまま）
+npm run export -- button modal --format elements --out ../my-app/src/trellislet
+```
+
+依存しているファイルも一緒に書き出されます。コピー先で編集したファイルは上書きしません（上書きするには `--force`）。
+
+### 2-A. React + CSS Modules
+
+```tsx
+// main.tsx：トークンはアプリ全体で一度だけ読み込む
+import './trellislet/theme/tokens.css';
+
+// 使う場所
+import { Button } from './trellislet/components/Button';
+
+<Button variant="primary" onClick={save}>保存する</Button>
+```
+
+- Vite なら追加の設定は要りません。TypeScript では `vite/client` の型を有効にしてください（Vite のひな型では設定済み）。
+- `tsconfig.json` の `lib` は `ES2023` 以上にします。
+
+### 2-B. React + 素の CSS（`@layer`）
+
+```tsx
+import './trellislet/theme/tokens.css';
+import { Button } from './trellislet/react-layer/Button';
+
+<Button className="wide">保存する</Button>
+```
+
+クラス名は `tl-button`、`tl-button__icon` の形です。すべて `@layer trellislet` に入っているので、レイヤーの外に書いた CSS が詳細度に関係なく勝ちます。
+
+```css
+.wide { min-width: 12rem; }                       /* 個別に */
+.tl-button { text-transform: uppercase; }         /* まとめて */
+```
+
+リセット CSS もレイヤーに入れてください。レイヤーの外にあると、部品のスタイルまで打ち消します。
+
+```css
+@layer reset, trellislet;   /* 後ろほど強い。CSS の先頭に書く */
+@import './reset.css' layer(reset);
+```
+
+### 2-C. Web Components
+
+読み込むと要素が登録されます。
+
+```ts
+import './trellislet/theme/tokens.css';
+import './trellislet/web-components/tl-button';
+import './trellislet/web-components/tl-switch';
+```
+
+```html
+<tl-button variant="primary">保存する</tl-button>
+<tl-switch name="notify" checked>通知を受け取る</tl-switch>
+```
+
+属性は kebab-case（`full-width`）、プロパティは camelCase（`fullWidth`）です。真偽値の属性は、付いていれば真になります。操作は `tl-change` などのイベントで届き、値は `event.detail` に入ります。入力系の要素は `<form>` と `FormData` にそのまま載ります。
+
+<details>
+<summary><strong>素の HTML（ビルドなし）</strong></summary>
+
+`--js` を付けると、ブラウザがそのまま読める JavaScript で書き出します。
+
+```sh
+npm run export -- --format elements --js --out ../my-site/trellislet
+```
+
+```html
+<link rel="stylesheet" href="trellislet/theme/tokens.css">
+<script type="module" src="trellislet/web-components/index.js"></script>
+
+<tl-button onclick="document.querySelector('#confirm').show()">開く</tl-button>
+<tl-modal id="confirm" heading="確認">
+  続けますか？
+  <tl-button slot="footer" data-tl-close>閉じる</tl-button>
+</tl-modal>
+```
+
+ES モジュールなので、`file://` ではなく HTTP サーバー経由で開いてください。
+
+</details>
+
+<details>
+<summary><strong>Vue</strong></summary>
+
+```ts
+// vite.config.ts
+vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('tl-') } } })
+```
+
+```vue
+<tl-switch :checked="on" @tl-change="on = $event.detail.checked">通知</tl-switch>
+```
+
+</details>
+
+<details>
+<summary><strong>Svelte 5</strong></summary>
+
+```svelte
+<tl-switch checked={on} ontl-change={(event) => (on = event.detail.checked)}>通知</tl-switch>
+```
+
+</details>
+
+<details>
+<summary><strong>React 19</strong></summary>
+
+```tsx
+<tl-switch checked={on} ontl-change={(event) => setOn(event.detail.checked)}>通知</tl-switch>
+```
+
+TypeScript では、使う要素の型を一度宣言します。
+
+```ts
+// trellislet.d.ts
+import type { DetailedHTMLProps, HTMLAttributes } from 'react';
+import type { TlSwitch } from './trellislet/web-components/tl-switch';
+
+type TlProps<T extends HTMLElement, Props extends keyof T> = DetailedHTMLProps<HTMLAttributes<T>, T> &
+  Partial<Pick<T, Props>> & { 'ontl-change'?: (event: CustomEvent) => void };
+
+declare module 'react' {
+  namespace JSX {
+    interface IntrinsicElements {
+      'tl-switch': TlProps<TlSwitch, 'checked' | 'name' | 'size' | 'loading' | 'disabled'>;
+    }
+  }
+}
+```
+
+</details>
+
+## テーマ
+
+```html
+<html data-theme="soft" data-mode="dark">
+```
+
+| 属性 | 値 |
+| --- | --- |
+| `data-theme` | `minimal`（既定）、`soft`、`brutal` |
+| `data-mode` | `light`（既定）、`dark` |
+
+`html` 以外の要素に付けると、その内側だけに適用されます。その場合は 2 つの属性を同じ要素に付けてください。
+
+OS の設定に合わせるには、次のようにします。
+
+```js
+const dark = matchMedia('(prefers-color-scheme: dark)');
+const apply = () => (document.documentElement.dataset.mode = dark.matches ? 'dark' : 'light');
+dark.addEventListener('change', apply);
+apply();
+```
+
+色や形はトークンで変えられます。詳細度を 0 にしてあるので、`:root` に書くだけで反映されます。
+
+```css
+:root {
+  --tl-accent: #6d28d9;
+  --tl-accent-hover: #5b21b6;
+  --tl-on-accent: #ffffff;
+  --tl-radius-md: 10px;
+}
+```
+
+`:root` への指定は全テーマと両モードに効きます。片方だけ変えるときは `[data-mode='dark']` のように絞ってください。
+
+## 収録部品
+
+◆ は Web Components 版もあるものです。
+
+| 分類 | 部品 |
+| --- | --- |
+| 基本・アクション | Button ◆、IconButton ◆（`<tl-button icon-only>`）、Badge ◆、Tag、Avatar ◆ |
+| フォーム | TextInput ◆（`<tl-input>`）、Textarea、Select、Checkbox ◆、Switch ◆、RadioGroup、Slider ◆ |
+| フィードバック | Modal ◆、Drawer、Toast、Tooltip ◆、Alert ◆、Skeleton ◆、ProgressBar ◆（`<tl-progress>`） |
+| ナビゲーション・データ | Tabs ◆、Accordion ◆、Card ◆、DataTable、Pagination、CommandPalette |
+
+対応ブラウザは、Popover API、`:has()`、`@layer` が使える現行の Chrome、Edge、Firefox、Safari です。
+
+## 開発
+
+| コマンド | 内容 |
+| --- | --- |
+| `npm run dev` | 生成してからショーケースを起動 |
+| `npm run generate` | `src/components/` から残り 2 形式の CSS と TSX を作り直す |
+| `npm test` | ユニットテスト（操作、変換、コントラスト比、依存の有無） |
+| `npm run typecheck` | 型検査 |
+| `npm run build` | 生成物の鮮度確認、型検査、ビルド |
+
+**編集するのは `src/components/` と、`src/web-components/` の生成区間の外だけです。** `src/react-layer/` は生成物なので直接編集しません。
+
+部品を足す手順：
+
+1. `src/components/` に `Name.tsx` と `Name.module.css` を作る。最上位のクラスは `.root`、状態は `data-*` 属性で表す
+2. `src/components/index.ts` に加える
+3. `src/docs/registry.tsx` にページの定義を加える
+4. `npm run generate && npm test`
+
+## ライセンス
+
+[MIT](LICENSE)

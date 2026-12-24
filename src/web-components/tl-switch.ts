@@ -10,7 +10,6 @@ const styles = /* css */ `
   position: relative;
   display: inline-grid;
   grid-template-columns: auto 1fr;
-  column-gap: 0.625rem;
   box-sizing: border-box;
   color: var(--tl-text);
   font-family: var(--tl-font);
@@ -35,6 +34,7 @@ const styles = /* css */ `
 .tl-switch[data-variant='card'] {
   display: grid;
   grid-template-columns: 1fr auto;
+  column-gap: var(--tl-space-3);
   width: 100%;
   padding: var(--tl-space-3) var(--tl-space-4);
   border: var(--tl-border-width) solid var(--tl-border);
@@ -118,12 +118,15 @@ const styles = /* css */ `
 }
 
 .tl-switch__label {
+  /* 間隔はラベル側の余白で取り、押しても反応しない隙間を作らない */
+  padding-inline-start: 0.625rem;
   cursor: pointer;
 }
 
 .tl-switch[data-variant='card'] .tl-switch__label {
   grid-row: 1;
   grid-column: 1;
+  padding-inline-start: 0;
   font-weight: var(--tl-weight-medium);
 }
 
@@ -134,17 +137,21 @@ const styles = /* css */ `
 }
 
 .tl-switch:has(.tl-switch__input:disabled) .tl-switch__label {
+  /* 間隔はラベル側の余白で取り、押しても反応しない隙間を作らない */
+  padding-inline-start: 0.625rem;
   cursor: not-allowed;
 }
 
 .tl-switch__description {
   grid-column: 2;
+  padding-inline-start: 0.625rem;
   color: var(--tl-text-muted);
   font-size: var(--tl-text-sm);
 }
 
 .tl-switch[data-variant='card'] .tl-switch__description {
   grid-column: 1;
+  padding-inline-start: 0;
 }
 `;
 // #endregion
