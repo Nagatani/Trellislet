@@ -183,6 +183,17 @@ declare module 'react' {
 
 </details>
 
+### モノレポから参照する
+
+npm / pnpm の workspaces や git submodule として置いた場合は、コピーせずにパッケージ名で読み込めます。TypeScript のまま公開しているので、Vite などのバンドラーが必要です。
+
+```ts
+import 'trellislet/tokens.css';
+import { Button } from 'trellislet/react/Button'; // すべてなら 'trellislet/react'
+import { Modal } from 'trellislet/react-layer/Modal';
+import 'trellislet/web-components/tl-switch';
+```
+
 ## テーマ
 
 ```html

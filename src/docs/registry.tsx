@@ -687,6 +687,7 @@ ${html(
       { name: 'dismiss(id)', type: '(id: string) => void', description: '通知を消す' },
       { name: 'duration', type: 'number', description: '消えるまでのミリ秒。0 で自動では消えない' },
       { name: 'action', type: '{ label, onClick }', description: '「元に戻す」などの操作' },
+      { name: 'icon', type: 'ReactNode', description: 'アイコンの差し替え。省略時は variant に応じたもの' },
       { name: 'loading', type: 'boolean', description: '進行中の表示。自動では消えない' },
       { name: 'limit', type: 'number', description: '同時に表示する件数（ToastProvider）' },
     ],
@@ -985,6 +986,8 @@ ${jsx('Accordion', { items: raw('items'), defaultValue: raw("['shipping']"), ...
       { name: 'rows / rowKey', type: 'Row[] / (row) => key', description: '行のデータと、行を見分けるキー（必須）' },
       { name: 'caption', type: 'string', description: '表の読み上げ名（必須）' },
       { name: 'defaultSort', type: '{ key, direction }', description: '最初の並び順' },
+      { name: 'onSortChange / onPageChange', type: '(sort) => void / (page) => void', description: '並べ替えとページ移動の通知' },
+      { name: 'icons', type: '{ search, sort, asc, desc }', description: '検索と並べ替えのアイコンの差し替え' },
     ],
     keys: [['Tab', '検索欄 → 表 → 見出しのボタン → ページ送りと進む'], ['Enter / Space', '昇順 → 降順 → 元の並びを切り替える'], ['← / →', '表にフォーカスがあるとき横にスクロールする']],
     render: (props, lib) => (

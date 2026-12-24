@@ -19,6 +19,8 @@ export interface ToastOptions {
   title: ReactNode;
   description?: ReactNode;
   variant?: keyof typeof ICONS;
+  /** 省略時は variant に応じたアイコン。loading 中は進行表示が優先される。 */
+  icon?: ReactNode;
   loading?: boolean;
   /** 自動で消えるまでのミリ秒。0 なら閉じるまで残る。既定は 5000、loading 中は 0。 */
   duration?: number;
@@ -121,9 +123,9 @@ function ToastCard({ item, paused, closeLabel, onDismiss }: {
   closeLabel: string;
   onDismiss: (id: string) => void;
 }) {
-  const { id, title, description, variant = 'neutral', loading = false, action, revision } = item;
+  const { id, title, description, variant = 'neutral', icon, loading = false, action, revision } = item;
   const duration = item.duration ?? (loading ? 0 : 5000);
-  const Icon = loading ? SpinnerIcon : ICONS[variant];
+  const Icon = ICONS[variant];
 
   useEffect(() => {
     if (paused || duration <= 0) return;
@@ -142,7 +144,7 @@ function ToastCard({ item, paused, closeLabel, onDismiss }: {
       }}
     >
       <span className="tl-toast__icon">
-        <Icon />
+        {loading ? <SpinnerIcon /> : (icon ?? <Icon />)}
       </span>
       <div className="tl-toast__content">
         <p className="tl-toast__title">{title}</p>

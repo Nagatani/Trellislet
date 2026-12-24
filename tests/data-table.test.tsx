@@ -24,6 +24,25 @@ const table = (props = {}) => (
 );
 
 describe('DataTable', () => {
+  it('アイコンを差し替えられ、渡さなかったものは既定のまま', () => {
+    render(table({ searchable: true, icons: { search: <i id="search" />, asc: <i id="asc" /> } }));
+    expect($('#search').closest('div')?.querySelector('input')).not.toBeNull();
+    const header = byText('button', '名前');
+    expect(header.querySelector('svg')).not.toBeNull();
+    click(header);
+    expect(header.querySelector('#asc')).not.toBeNull();
+    click(header);
+    expect(header.querySelector('svg')).not.toBeNull();
+  });
+
+  it('ページの移動を知らせる', () => {
+    const pages: number[] = [];
+    render(table({ pageSize: 2, onPageChange: (page: number) => pages.push(page) }));
+    click($('[aria-label="次のページ"]'));
+    expect(pages).toEqual([2]);
+    expect(names()).toEqual(['項目1', '項目3']);
+  });
+
   it('昇順 → 降順 → 元の並びと切り替わり、aria-sort に反映される', () => {
     render(table());
     const header = $('th');
