@@ -93,7 +93,7 @@ export const lines: Line[] = [
 ];
 const yen = (value: number) => value.toLocaleString('ja-JP');
 export const lineColumns: LedgerColumn<Line>[] = [
-  { id: 'name', header: '品名', width: '11em', cell: (row) => row.name },
+  { id: 'name', header: '品名', width: '13em', cell: (row) => row.name },
   { id: 'quantity', header: '数量', align: 'number', cell: (row) => yen(row.quantity) },
   { id: 'price', header: '単価', align: 'number', cell: (row) => yen(row.price) },
   { id: 'amount', header: '金額', align: 'number', cell: (row) => yen(row.quantity * row.price) },

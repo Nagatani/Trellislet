@@ -2,6 +2,8 @@
 @layer trellislet {
   .tl-segmented-control {
     display: inline-flex;
+    align-self: flex-start;
+    justify-self: start;
     box-sizing: border-box;
     max-width: 100%;
     border: var(--tl-border-width) solid var(--tl-border-strong);
@@ -22,6 +24,8 @@
 
   .tl-segmented-control[data-full-width] {
     display: flex;
+    align-self: stretch;
+    justify-self: stretch;
   }
 
   .tl-segmented-control[data-full-width] .tl-segmented-control__option {

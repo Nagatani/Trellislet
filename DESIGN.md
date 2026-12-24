@@ -68,7 +68,7 @@ src/components/Button.tsx + Button.module.css   ← 手で編集する原本
 | Classic | 明朝体、生成りの紙、細い罫線 | 臙脂（ダークは真鍮色） |
 | Cyber | 直角、等幅の見出し、にじむ光 | マゼンタとシアン |
 
-コントラスト基準：本文と各 `on-*` は 4.5:1 以上、入力欄の輪郭、塗り、フォーカスリングは 3:1 以上。6 パターンすべてを `tests/contrast.test.ts` で計算する。
+コントラスト基準：本文と各 `on-*` は 4.5:1 以上、入力欄の輪郭、塗り、フォーカスリングは 3:1 以上。全テーマの明暗を `tests/contrast.test.ts` で計算する。
 
 見出しは `--tl-font-heading` を使う。書体を変えるのは Classic と Cyber（等幅）だけで、ほかは本文と同じ。
 
