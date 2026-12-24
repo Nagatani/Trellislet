@@ -43,6 +43,8 @@ export function Switch({
           aria-disabled={loading || undefined}
           onClick={loading ? (event) => event.preventDefault() : onClick}
           onChange={(event) => {
+            // React は checkbox の onChange を click の時点で呼ぶので、preventDefault だけでは止まらない
+            if (loading) return;
             onChange?.(event);
             onCheckedChange?.(event.currentTarget.checked);
           }}
