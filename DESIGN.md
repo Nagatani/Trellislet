@@ -1,0 +1,97 @@
+# Trellislet 設計書
+
+外部の UI ライブラリや CSS フレームワークを使わず、別プロジェクトへファイルをコピーするだけで動く UI コンポーネント集。この文書は実装前に決めた方針と、変更時に守る約束をまとめたものです。
+
+## 1. 依存方針
+
+| 区分 | 中身 |
+| --- | --- |
+| `dependencies` | **置かない**（`tests/project.test.ts` が検査） |
+| `peerDependencies` | `react` / `react-dom` 19 以上。React 版を使う場合だけ必要 |
+| `devDependencies` | Vite、TypeScript、React、Vitest、jsdom と型定義のみ |
+
+クラス名の結合、フォーカストラップ、浮動要素の配置、アイコン、構文ハイライト、ZIP 生成、テスト用の描画ヘルパーは自前で書く。
+
+## 2. 3 形式のアーキテクチャ
+
+見た目の原本は CSS Modules 版の `*.module.css` ひとつだけ。残りの 2 形式は `npm run generate` がそこから作る。
+
+```
+src/components/Button.tsx + Button.module.css   ← 手で編集する原本
+        │
+        ├─ generate ─→ src/react-layer/Button.tsx + Button.css    （全体が生成物）
+        │                .root → .tl-button / .label → .tl-button__label
+        │                全ルールを @layer trellislet { } で囲む
+        │
+        └─ generate ─→ src/web-components/tl-button.ts            （CSS の region だけ生成）
+                         挙動は手書き。同じクラス名を Shadow DOM 内で使う
+```
+
+生成物はコミットする。GitHub 上からもコピーでき、型検査とショーケースでの実描画の対象にもなるため。原本との差分は `npm run generate:check` が検出し、`build` と CI で必ず走る。
+
+### 変換を単純に保つための約束
+
+- 各 CSS の最上位クラスは `.root`。複数の根を持つ場合は意味のある名前を付ける。
+- 状態と variant は**クラスではなく `data-*` / `aria-*` 属性**で表す（`.root[data-variant='primary']`）。動的なクラス参照 `styles[x]` は使わない。
+- `composes` と `:global` は使わない。`@keyframes` は最初から `tl-` を付けて書く。
+- 未定義クラスの参照や未使用クラスがあれば、生成スクリプトがエラーにする。
+- 利用側にリセット CSS がある前提にしない。`box-sizing`、`margin`、`font` は各コンポーネントが自分で指定する。
+
+### Web Components
+
+- 基底クラス `TlElement`（`tl-base.ts`）が、属性とプロパティの相互反映、スタイル適用、イベント発火を受け持つ。
+- イベントは `tl-` 接頭辞の `CustomEvent`（`bubbles` / `composed`）。例：`tl-change`、`tl-close`。
+- 入力系は `ElementInternals` でフォームに参加し、`<form>` と `FormData` にそのまま載る。
+- `HTMLElement` が無い環境（SSR）でも import だけなら失敗しない。
+
+## 3. デザイントークン
+
+すべて `src/theme/tokens.css` の `--tl-*`。セレクタは `:where()` で詳細度 0 にし、利用側の `:root { --tl-accent: … }` が常に勝つようにする。
+
+| 系統 | 例 | 備考 |
+| --- | --- | --- |
+| 面と文字 | `--tl-bg` `--tl-surface` `--tl-surface-raised` `--tl-surface-sunken` `--tl-selected` `--tl-text` `--tl-text-muted` | |
+| 線 | `--tl-border`（装飾） `--tl-border-strong`（入力欄の輪郭、3:1 以上） | |
+| 意味色 | `accent` `success` `warning` `danger` `info` × 塗り / `on-*` / `*-soft` / `*-text` | 4 点で 1 組 |
+| 形 | `--tl-radius-*` `--tl-border-width` `--tl-shadow-*` `--tl-press` | テーマの性格を決める |
+| 寸法 | `--tl-control-sm/md/lg` `--tl-space-*` `--tl-text-*` | テーマ間で共通 |
+| 動き | `--tl-duration` `--tl-ease` | 動きを減らす設定では 0ms |
+
+### テーマ
+
+| テーマ | 形 | アクセント |
+| --- | --- | --- |
+| Minimal | 1px の罫線、小さな角丸、ほぼ影なし | 墨色 / 白 |
+| Soft | 大きな角丸、拡散した影 | 深い青緑 |
+| Brutal | 角なし、2px の枠、ずらした単色の影、押すと沈む | 朱色に黒文字 |
+
+コントラスト基準：本文と各 `on-*` は 4.5:1 以上、入力欄の輪郭、塗り、フォーカスリングは 3:1 以上。6 パターンすべてを `tests/contrast.test.ts` で計算する。
+
+## 4. コンポーネント API の共通規則
+
+- `size` は `sm | md | lg`（既定 `md`）。`variant` は用途ごとの列挙。
+- 値を持つものは制御・非制御の両対応：`value` / `defaultValue` / `onValueChange`。
+- ネイティブ属性はそのまま通す。`ref` は React 19 の通常の props として受ける。
+- `loading` は `aria-busy` を付けて操作を止めるが、**フォーカスは奪わない**。`disabled` はネイティブ属性を使う。
+- 既定の補助ラベル（「閉じる」など）は日本語で、props から差し替えられる。
+
+## 5. アクセシビリティ
+
+WAI-ARIA Authoring Practices の型に従う。
+
+| 部品 | 操作 |
+| --- | --- |
+| Modal / Drawer | Tab を内側で循環、Esc で最前面だけ閉じる、背面スクロール停止、閉じたら元の要素へフォーカスを返す |
+| Select | ↑↓ Home End、文字入力で候補へ移動、Enter / Space で決定、Esc で取消 |
+| Tabs | ← →（縦置きは ↑ ↓） Home End、無効タブは飛ばす |
+| Tooltip | フォーカスでも表示、Esc で消える |
+| DataTable | 見出し内のボタンで並べ替え、`aria-sort` を更新 |
+| CommandPalette | ⌘K / Ctrl+K、↑↓ と Enter、フォーカスは入力欄に残す |
+
+## 6. ショーケース
+
+`src/docs/registry.tsx` に 1 部品 1 エントリを置き、Props エディタ、プレビュー、コード例をそこから作る。表示するソースは実ファイルを `?raw` で読むため、画面の表示と実体がずれない。必要ファイルの一覧は import 文をたどって求める（`src/docs/lib/files.ts`。書き出し CLI と共用）。
+
+## 7. テスト
+
+Vitest + jsdom。挙動（フォーカストラップ、キーボード操作、並べ替え、属性反映、イベント）、トークンのコントラスト、生成物の変換規則、依存ゼロの維持を対象にする。

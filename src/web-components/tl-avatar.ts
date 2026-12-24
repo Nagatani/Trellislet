@@ -1,0 +1,160 @@
+import { setAttribute, TlElement } from './tl-base';
+
+// #region styles: Avatar
+// この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
+const styles = /* css */ `
+.tl-avatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: var(--tl-border-width) solid var(--tl-border-filled);
+  border-radius: 50%;
+  background: var(--tl-accent-soft);
+  color: var(--tl-accent-text);
+  font-family: var(--tl-font);
+  font-size: var(--tl-text-sm);
+  font-weight: var(--tl-weight-bold);
+  line-height: 1;
+  user-select: none;
+}
+
+.tl-avatar[data-variant='square'] {
+  border-radius: var(--tl-radius-md);
+}
+
+.tl-avatar[data-size='sm'] {
+  width: 1.625rem;
+  height: 1.625rem;
+  font-size: 0.6875rem;
+}
+
+.tl-avatar[data-size='lg'] {
+  width: 3.25rem;
+  height: 3.25rem;
+  font-size: var(--tl-text-lg);
+}
+
+.tl-avatar[data-tone='success'] {
+  background: var(--tl-success-soft);
+  color: var(--tl-success-text);
+}
+
+.tl-avatar[data-tone='warning'] {
+  background: var(--tl-warning-soft);
+  color: var(--tl-warning-text);
+}
+
+.tl-avatar[data-tone='danger'] {
+  background: var(--tl-danger-soft);
+  color: var(--tl-danger-text);
+}
+
+.tl-avatar[data-tone='info'] {
+  background: var(--tl-info-soft);
+  color: var(--tl-info-text);
+}
+
+.tl-avatar__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.tl-avatar__status {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  box-sizing: border-box;
+  width: 32%;
+  height: 32%;
+  border: 2px solid var(--tl-surface);
+  border-radius: 50%;
+  background: var(--tl-text-muted);
+}
+
+.tl-avatar__status[data-status='online'] {
+  background: var(--tl-success);
+}
+
+.tl-avatar__status[data-status='busy'] {
+  background: var(--tl-danger);
+}
+`;
+// #endregion
+
+const TONES = ['accent', 'success', 'warning', 'danger', 'info'];
+const STATUS_LABEL: Record<string, string> = { online: 'オンライン', busy: '取り込み中', offline: 'オフライン' };
+
+function getInitials(name: string): string {
+  const words = name.trim().split(/\s+/);
+  const first = [...(words[0] ?? '')][0] ?? '?';
+  if (!/^[\p{Script=Latin}\d]/u.test(first)) return first;
+  const last = words.length > 1 ? ([...(words.at(-1) ?? '')][0] ?? '') : '';
+  return (first + last).toUpperCase();
+}
+
+/** `<tl-avatar name="佐藤 花子" src="..." status="online"></tl-avatar>` */
+export class TlAvatar extends TlElement {
+  static override props = { name: '', src: '', variant: 'circle', size: 'md', status: '' };
+  static override styles = `${styles}
+:host { display: inline-flex; vertical-align: middle; }`;
+
+  declare name: string;
+  declare src: string;
+  declare variant: 'circle' | 'square';
+  declare size: 'sm' | 'md' | 'lg';
+  declare status: '' | 'online' | 'busy' | 'offline';
+  private failedSrc = '';
+
+  protected template() {
+    return `
+      <span class="tl-avatar" part="base" role="img">
+        <img class="tl-avatar__image" alt="" hidden>
+        <span class="initials" aria-hidden="true"></span>
+        <span class="tl-avatar__status"></span>
+      </span>`;
+  }
+
+  protected override setup() {
+    this.$('img').addEventListener('error', () => {
+      this.failedSrc = this.src;
+      this.update();
+    });
+  }
+
+  protected update() {
+    const base = this.$('.tl-avatar');
+    const status = STATUS_LABEL[this.status];
+    const seed = [...this.name].reduce((sum, char) => sum + (char.codePointAt(0) ?? 0), 0);
+    base.dataset.variant = this.variant;
+    base.dataset.size = this.size;
+    base.dataset.tone = TONES[seed % TONES.length];
+    base.setAttribute('aria-label', status ? `${this.name}（${status}）` : this.name);
+
+    const showImage = this.src !== '' && this.src !== this.failedSrc;
+    const image = this.$<HTMLImageElement>('img');
+    if (showImage && image.getAttribute('src') !== this.src) image.src = this.src;
+    image.hidden = !showImage;
+    this.$('.initials').hidden = showImage;
+    this.$('.initials').textContent = getInitials(this.name);
+
+    const dot = this.$('.tl-avatar__status');
+    dot.hidden = !status;
+    setAttribute(dot, 'data-status', this.status);
+  }
+}
+
+TlAvatar.define('tl-avatar');
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'tl-avatar': TlAvatar;
+  }
+}

@@ -1,0 +1,362 @@
+/*
+ * Trellislet デザイントークン
+ *
+ *   <html data-theme="minimal | soft | brutal" data-mode="light | dark">
+ *
+ * - 属性を省略すると minimal / light になる。
+ * - data-theme と data-mode は同じ要素に付ける。html 以外の要素に付ければ部分適用もできる。
+ * - すべて :where() で詳細度 0 にしてあるので、利用側は :root { --tl-accent: ... } だけで上書きできる。
+ * - 色は tests/contrast.test.ts が 6 パターンすべてのコントラスト比を検査する（16 進表記を保つこと）。
+ */
+
+/* ---------- テーマ共通 ---------- */
+:where(:root) {
+  --tl-font: system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', sans-serif;
+  --tl-font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+
+  --tl-text-xs: 0.75rem;
+  --tl-text-sm: 0.8125rem;
+  --tl-text-md: 0.875rem;
+  --tl-text-lg: 1rem;
+  --tl-text-xl: 1.25rem;
+  --tl-text-2xl: 1.75rem;
+
+  --tl-space-1: 0.25rem;
+  --tl-space-2: 0.5rem;
+  --tl-space-3: 0.75rem;
+  --tl-space-4: 1rem;
+  --tl-space-5: 1.5rem;
+  --tl-space-6: 2rem;
+
+  --tl-control-sm: 1.875rem;
+  --tl-control-md: 2.25rem;
+  --tl-control-lg: 2.75rem;
+
+  --tl-duration-fast: 120ms;
+  --tl-duration: 200ms;
+  --tl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --tl-z-overlay: 1000;
+  --tl-z-toast: 1100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(:root) {
+    --tl-duration-fast: 0ms;
+    --tl-duration: 0ms;
+  }
+}
+
+/* ---------- Minimal：細い罫線、影は控えめ、墨色のアクセント ---------- */
+:where(:root, [data-theme='minimal']) {
+  --tl-radius-sm: 4px;
+  --tl-radius-md: 6px;
+  --tl-radius-lg: 10px;
+  --tl-radius-full: 999px;
+  --tl-border-width: 1px;
+  --tl-focus-width: 2px;
+  --tl-weight-medium: 500;
+  --tl-weight-bold: 600;
+  --tl-press: 0px;
+  --tl-border-filled: transparent;
+}
+
+:where(:root, [data-theme='minimal'], [data-mode='light']) {
+  color-scheme: light;
+  --tl-bg: #fafafa;
+  --tl-surface: #ffffff;
+  --tl-surface-raised: #ffffff;
+  --tl-surface-sunken: #f2f2f3;
+  --tl-selected: #ffffff;
+  --tl-text: #17171a;
+  --tl-text-muted: #5c5c66;
+  --tl-border: #e4e4e7;
+  --tl-border-strong: #85858f;
+  --tl-overlay: rgb(10 10 12 / 0.45);
+  --tl-focus: #0b63d6;
+  --tl-inverse: #17171a;
+  --tl-on-inverse: #fafafa;
+
+  --tl-accent: #17171a;
+  --tl-accent-hover: #3a3a41;
+  --tl-on-accent: #ffffff;
+  --tl-accent-soft: #ebebed;
+  --tl-accent-text: #17171a;
+  --tl-success: #1a7f45;
+  --tl-on-success: #ffffff;
+  --tl-success-soft: #e4f5ea;
+  --tl-success-text: #13683a;
+  --tl-warning: #9a6200;
+  --tl-on-warning: #ffffff;
+  --tl-warning-soft: #fdf1d8;
+  --tl-warning-text: #7d4f00;
+  --tl-danger: #c92a32;
+  --tl-danger-hover: #a81f27;
+  --tl-on-danger: #ffffff;
+  --tl-danger-soft: #fdeaea;
+  --tl-danger-text: #b3222a;
+  --tl-info: #0b63d6;
+  --tl-on-info: #ffffff;
+  --tl-info-soft: #e6f0fd;
+  --tl-info-text: #0a56ba;
+
+  --tl-shadow-control: 0 1px 1px rgb(0 0 0 / 0.04);
+  --tl-shadow-control-active: none;
+  --tl-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+  --tl-shadow-md: 0 4px 12px rgb(0 0 0 / 0.08);
+  --tl-shadow-lg: 0 16px 40px rgb(0 0 0 / 0.16);
+}
+
+:where([data-mode='dark']) {
+  color-scheme: dark;
+  --tl-bg: #0b0b0d;
+  --tl-surface: #121215;
+  --tl-surface-raised: #1a1a1e;
+  --tl-surface-sunken: #1e1e23;
+  --tl-selected: #3a3a42;
+  --tl-text: #ededf0;
+  --tl-text-muted: #a1a1ac;
+  --tl-border: #2a2a30;
+  --tl-border-strong: #74747f;
+  --tl-overlay: rgb(0 0 0 / 0.65);
+  --tl-focus: #6aa9ff;
+  --tl-inverse: #ededf0;
+  --tl-on-inverse: #17171a;
+
+  --tl-accent: #ededf0;
+  --tl-accent-hover: #c9c9d0;
+  --tl-on-accent: #121215;
+  --tl-accent-soft: #2b2b32;
+  --tl-accent-text: #ededf0;
+  --tl-success: #4cc27c;
+  --tl-on-success: #08210f;
+  --tl-success-soft: #12301e;
+  --tl-success-text: #6fd698;
+  --tl-warning: #e0a53a;
+  --tl-on-warning: #241800;
+  --tl-warning-soft: #35270c;
+  --tl-warning-text: #ecbc62;
+  --tl-danger: #f0686f;
+  --tl-danger-hover: #f58a90;
+  --tl-on-danger: #2a0508;
+  --tl-danger-soft: #3b181b;
+  --tl-danger-text: #f7949a;
+  --tl-info: #6aa9ff;
+  --tl-on-info: #03162f;
+  --tl-info-soft: #14294a;
+  --tl-info-text: #93c0ff;
+
+  --tl-shadow-control: none;
+  --tl-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --tl-shadow-md: 0 6px 16px rgb(0 0 0 / 0.45);
+  --tl-shadow-lg: 0 20px 48px rgb(0 0 0 / 0.6);
+}
+
+/* ---------- Soft：大きな丸み、拡散した影、深い青緑のアクセント ---------- */
+:where([data-theme='soft']) {
+  --tl-radius-sm: 8px;
+  --tl-radius-md: 12px;
+  --tl-radius-lg: 20px;
+  --tl-radius-full: 999px;
+  --tl-border-width: 1px;
+  --tl-focus-width: 3px;
+  --tl-weight-medium: 600;
+  --tl-weight-bold: 700;
+  --tl-press: 0px;
+  --tl-border-filled: transparent;
+
+  color-scheme: light;
+  --tl-bg: #edf3f3;
+  --tl-surface: #fbfdfd;
+  --tl-surface-raised: #ffffff;
+  --tl-surface-sunken: #e5eeee;
+  --tl-selected: #ffffff;
+  --tl-text: #1c3135;
+  --tl-text-muted: #4b6468;
+  --tl-border: #d6e3e3;
+  --tl-border-strong: #728c8f;
+  --tl-overlay: rgb(20 45 50 / 0.4);
+  --tl-focus: #0a6f86;
+  --tl-inverse: #1c3135;
+  --tl-on-inverse: #f3f9f9;
+
+  --tl-accent: #0d7377;
+  --tl-accent-hover: #095c5f;
+  --tl-on-accent: #ffffff;
+  --tl-accent-soft: #d3eceb;
+  --tl-accent-text: #0a5f62;
+  --tl-success: #2b7a3d;
+  --tl-on-success: #ffffff;
+  --tl-success-soft: #dcf2df;
+  --tl-success-text: #226431;
+  --tl-warning: #955b00;
+  --tl-on-warning: #ffffff;
+  --tl-warning-soft: #fcedcf;
+  --tl-warning-text: #7a4a00;
+  --tl-danger: #c13552;
+  --tl-danger-hover: #a02942;
+  --tl-on-danger: #ffffff;
+  --tl-danger-soft: #fce5ea;
+  --tl-danger-text: #a62a45;
+  --tl-info: #3565b5;
+  --tl-on-info: #ffffff;
+  --tl-info-soft: #e2ebfa;
+  --tl-info-text: #2b559b;
+
+  --tl-shadow-control: 0 2px 6px rgb(28 75 80 / 0.1);
+  --tl-shadow-control-active: 0 1px 2px rgb(28 75 80 / 0.12);
+  --tl-shadow-sm: 0 3px 10px rgb(28 75 80 / 0.08);
+  --tl-shadow-md: 0 10px 28px rgb(28 75 80 / 0.13);
+  --tl-shadow-lg: 0 24px 60px rgb(28 75 80 / 0.22);
+}
+
+:where([data-theme='soft'][data-mode='dark']) {
+  color-scheme: dark;
+  --tl-bg: #101a1d;
+  --tl-surface: #18262a;
+  --tl-surface-raised: #203236;
+  --tl-surface-sunken: #24373b;
+  --tl-selected: #3d5a5f;
+  --tl-text: #e4f0f0;
+  --tl-text-muted: #a3babc;
+  --tl-border: #2e4448;
+  --tl-border-strong: #7b9699;
+  --tl-overlay: rgb(4 12 14 / 0.65);
+  --tl-focus: #74d3dd;
+  --tl-inverse: #e4f0f0;
+  --tl-on-inverse: #18262a;
+
+  --tl-accent: #66c9c6;
+  --tl-accent-hover: #8bdad7;
+  --tl-on-accent: #06292a;
+  --tl-accent-soft: #1d4346;
+  --tl-accent-text: #8bdad7;
+  --tl-success: #7ccb8b;
+  --tl-on-success: #0a2811;
+  --tl-success-soft: #1d4028;
+  --tl-success-text: #9bdba7;
+  --tl-warning: #e8b45c;
+  --tl-on-warning: #2b1c00;
+  --tl-warning-soft: #443416;
+  --tl-warning-text: #f0c680;
+  --tl-danger: #f28a9d;
+  --tl-danger-hover: #f6a6b5;
+  --tl-on-danger: #370a15;
+  --tl-danger-soft: #4a2530;
+  --tl-danger-text: #f7afbc;
+  --tl-info: #92b7f0;
+  --tl-on-info: #0a1f42;
+  --tl-info-soft: #243a5c;
+  --tl-info-text: #b0cbf5;
+
+  --tl-shadow-control: 0 2px 6px rgb(0 0 0 / 0.25);
+  --tl-shadow-control-active: 0 1px 2px rgb(0 0 0 / 0.3);
+  --tl-shadow-sm: 0 3px 10px rgb(0 0 0 / 0.25);
+  --tl-shadow-md: 0 10px 28px rgb(0 0 0 / 0.35);
+  --tl-shadow-lg: 0 24px 60px rgb(0 0 0 / 0.5);
+}
+
+/* ---------- Brutal：角なし、太い枠線、ずらした単色の影、朱色のアクセント ---------- */
+:where([data-theme='brutal']) {
+  --tl-radius-sm: 0px;
+  --tl-radius-md: 0px;
+  --tl-radius-lg: 0px;
+  --tl-radius-full: 0px;
+  --tl-border-width: 2px;
+  --tl-focus-width: 3px;
+  --tl-weight-medium: 700;
+  --tl-weight-bold: 800;
+  --tl-press: 2px;
+
+  color-scheme: light;
+  --tl-bg: #eceeef;
+  --tl-surface: #ffffff;
+  --tl-surface-raised: #ffffff;
+  --tl-surface-sunken: #dfe3e5;
+  --tl-selected: #ffffff;
+  --tl-text: #000000;
+  --tl-text-muted: #3d4245;
+  --tl-border: #000000;
+  --tl-border-strong: #000000;
+  --tl-border-filled: #000000;
+  --tl-overlay: rgb(0 0 0 / 0.6);
+  --tl-focus: #0037ff;
+  --tl-inverse: #000000;
+  --tl-on-inverse: #ffffff;
+
+  --tl-accent: #ee4a10;
+  --tl-accent-hover: #ff7038;
+  --tl-on-accent: #000000;
+  --tl-accent-soft: #ffd9ca;
+  --tl-accent-text: #a83000;
+  --tl-success: #00702f;
+  --tl-on-success: #ffffff;
+  --tl-success-soft: #b9f5cd;
+  --tl-success-text: #005222;
+  --tl-warning: #8a5a00;
+  --tl-on-warning: #ffffff;
+  --tl-warning-soft: #ffe58a;
+  --tl-warning-text: #5e3d00;
+  --tl-danger: #b80024;
+  --tl-danger-hover: #8f001c;
+  --tl-on-danger: #ffffff;
+  --tl-danger-soft: #ffc9d1;
+  --tl-danger-text: #960019;
+  --tl-info: #0037ff;
+  --tl-on-info: #ffffff;
+  --tl-info-soft: #cdd9ff;
+  --tl-info-text: #002bc7;
+
+  --tl-shadow-control: 3px 3px 0 #000000;
+  --tl-shadow-control-active: 1px 1px 0 #000000;
+  --tl-shadow-sm: 4px 4px 0 #000000;
+  --tl-shadow-md: 6px 6px 0 #000000;
+  --tl-shadow-lg: 10px 10px 0 #000000;
+}
+
+:where([data-theme='brutal'][data-mode='dark']) {
+  color-scheme: dark;
+  --tl-bg: #000000;
+  --tl-surface: #0f1112;
+  --tl-surface-raised: #17191b;
+  --tl-surface-sunken: #26292c;
+  --tl-selected: #000000;
+  --tl-text: #ffffff;
+  --tl-text-muted: #c3c8cb;
+  --tl-border: #ffffff;
+  --tl-border-strong: #ffffff;
+  --tl-border-filled: #ffffff;
+  --tl-overlay: rgb(0 0 0 / 0.75);
+  --tl-focus: #5cd6ff;
+  --tl-inverse: #ffffff;
+  --tl-on-inverse: #000000;
+
+  --tl-accent: #ff6a33;
+  --tl-accent-hover: #ff8a5e;
+  --tl-on-accent: #000000;
+  --tl-accent-soft: #521c08;
+  --tl-accent-text: #ff9a73;
+  --tl-success: #2ee36f;
+  --tl-on-success: #000000;
+  --tl-success-soft: #07401c;
+  --tl-success-text: #6df09b;
+  --tl-warning: #ffcf33;
+  --tl-on-warning: #000000;
+  --tl-warning-soft: #4a3900;
+  --tl-warning-text: #ffdd70;
+  --tl-danger: #ff6b81;
+  --tl-danger-hover: #ff95a5;
+  --tl-on-danger: #000000;
+  --tl-danger-soft: #580615;
+  --tl-danger-text: #ffa3b0;
+  --tl-info: #7d9bff;
+  --tl-on-info: #000000;
+  --tl-info-soft: #13246b;
+  --tl-info-text: #a9bdff;
+
+  --tl-shadow-control: 3px 3px 0 #ffffff;
+  --tl-shadow-control-active: 1px 1px 0 #ffffff;
+  --tl-shadow-sm: 4px 4px 0 #ffffff;
+  --tl-shadow-md: 6px 6px 0 #ffffff;
+  --tl-shadow-lg: 10px 10px 0 #ffffff;
+}

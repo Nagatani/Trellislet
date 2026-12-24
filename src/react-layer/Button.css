@@ -1,0 +1,154 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: var(--tl-control-md);
+    margin: 0;
+    padding: 0 0.875rem;
+    border: var(--tl-border-width) solid transparent;
+    border-radius: var(--tl-radius-md);
+    background: transparent;
+    color: var(--tl-text);
+    font-family: var(--tl-font);
+    font-size: var(--tl-text-md);
+    font-weight: var(--tl-weight-medium);
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--tl-duration-fast),
+      border-color var(--tl-duration-fast),
+      box-shadow var(--tl-duration-fast),
+      transform var(--tl-duration-fast);
+  }
+
+  .tl-button:focus-visible {
+    outline: var(--tl-focus-width) solid var(--tl-focus);
+    outline-offset: 2px;
+  }
+
+  .tl-button[data-size='sm'] {
+    min-height: var(--tl-control-sm);
+    padding: 0 0.625rem;
+    font-size: var(--tl-text-sm);
+  }
+
+  .tl-button[data-size='lg'] {
+    min-height: var(--tl-control-lg);
+    padding: 0 1.25rem;
+    font-size: var(--tl-text-lg);
+  }
+
+  .tl-button[data-full-width] {
+    width: 100%;
+  }
+
+  .tl-button[data-icon-only] {
+    flex: none;
+    width: var(--tl-control-md);
+    padding: 0;
+    font-size: 1.125rem;
+  }
+
+  .tl-button[data-icon-only][data-size='sm'] {
+    width: var(--tl-control-sm);
+    font-size: 1rem;
+  }
+
+  .tl-button[data-icon-only][data-size='lg'] {
+    width: var(--tl-control-lg);
+    font-size: 1.375rem;
+  }
+
+  .tl-button[data-variant='primary'] {
+    border-color: var(--tl-border-filled);
+    background: var(--tl-accent);
+    color: var(--tl-on-accent);
+    box-shadow: var(--tl-shadow-control);
+  }
+
+  .tl-button[data-variant='secondary'] {
+    background: var(--tl-surface-sunken);
+  }
+
+  .tl-button[data-variant='outline'] {
+    border-color: var(--tl-border-strong);
+    background: var(--tl-surface);
+    box-shadow: var(--tl-shadow-control);
+  }
+
+  .tl-button[data-variant='danger'] {
+    border-color: var(--tl-border-filled);
+    background: var(--tl-danger);
+    color: var(--tl-on-danger);
+    box-shadow: var(--tl-shadow-control);
+  }
+
+  @media (hover: hover) {
+    .tl-button[data-variant='primary']:hover {
+      background: var(--tl-accent-hover);
+    }
+
+    .tl-button[data-variant='danger']:hover {
+      background: var(--tl-danger-hover);
+    }
+
+    .tl-button[data-variant='secondary']:hover,
+    .tl-button[data-variant='outline']:hover,
+    .tl-button[data-variant='ghost']:hover {
+      background: var(--tl-accent-soft);
+    }
+  }
+
+  .tl-button:active:not(:disabled):not([data-loading]) {
+    transform: translate(var(--tl-press), var(--tl-press));
+  }
+
+  .tl-button[data-variant='primary']:active,
+  .tl-button[data-variant='outline']:active,
+  .tl-button[data-variant='danger']:active {
+    box-shadow: var(--tl-shadow-control-active);
+  }
+
+  .tl-button:disabled {
+    opacity: 0.5;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .tl-button[data-loading] {
+    cursor: progress;
+  }
+
+  .tl-button__content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tl-space-2);
+  }
+
+  .tl-button[data-loading] .tl-button__content {
+    opacity: 0;
+  }
+
+  .tl-button__icon {
+    display: inline-flex;
+    flex: none;
+    font-size: 1.15em;
+  }
+
+  .tl-button__spinner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25em;
+  }
+}
