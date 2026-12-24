@@ -135,7 +135,7 @@ function importCode(entry: Entry, format: Format, code: string): string {
   return ["import './trellislet/theme/tokens.css';", ...(format === 'elements' ? [] : own), ...lines].join('\n');
 }
 
-function FilesSection({ entry, format, code }: { entry: Entry; format: Format; code: string }) {
+function FilesSection({ entry, format, code, extra }: { entry: Entry; format: Format; code: string; extra: string }) {
   const { toast } = useToast();
   const [sources, setSources] = useState<Record<string, string>>();
   useEffect(() => {
@@ -150,8 +150,8 @@ function FilesSection({ entry, format, code }: { entry: Entry; format: Format; c
     if (!sources) return [];
     const dir = FORMAT_DIR[format];
     const extension = format === 'elements' ? 'ts' : 'tsx';
-    return collectFiles(usedFiles(entry, format, code).map((name) => `${dir}/${name}.${extension}`), sources);
-  }, [sources, entry, format, code]);
+    return collectFiles([...usedFiles(entry, format, code), ...extra.split(',').filter(Boolean)].map((name) => `${dir}/${name}.${extension}`), sources);
+  }, [sources, entry, format, code, extra]);
 
   if (!sources) return <Skeleton lines={6} />;
 
@@ -284,7 +284,7 @@ export function ComponentPage({ entry }: { entry: Entry }) {
             <h2 id="files">
               必要なファイル <small>{FORMATS.find(({ value }) => value === format)?.label}</small>
             </h2>
-            <FilesSection entry={entry} format={format} code={snippet} />
+            <FilesSection entry={entry} format={format} code={snippet} extra={entry.files?.(values).join(',') ?? ''} />
           </section>
         </>
       )}

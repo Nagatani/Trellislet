@@ -2,9 +2,10 @@
 
 外部の UI ライブラリや CSS フレームワークに頼らない UI 部品集です。必要なファイルだけを自分のプロジェクトにコピーして使います。
 
-- **25 種の React 部品**と、**15 種の Web Components**
+- **56 種の React 部品**と、**22 種の Web Components**。見積書や稟議書を組める帳票の部品も含む
 - 同じ見た目を **3 つの形式**から選べる
-- **3 テーマ × ライト / ダーク**を属性だけで切り替え
+- **6 テーマ × ライト / ダーク**を属性だけで切り替え
+- 部品が使うアイコンを、**5 種のセット**からまとめて切り替え
 - ランタイム依存なし（React 版が必要とするのは React 19 だけ）
 
 **ショーケース：https://nagatani.github.io/Trellislet/**
@@ -202,7 +203,7 @@ import 'trellislet/web-components/tl-switch';
 
 | 属性 | 値 |
 | --- | --- |
-| `data-theme` | `minimal`（既定）、`soft`、`brutal` |
+| `data-theme` | `minimal`（既定）、`soft`、`brutal`、`formal`（紺と罫線。業務システム向け）、`classic`（明朝体と生成り。書類や規約向け）、`cyber`（直角とネオン） |
 | `data-mode` | `light`（既定）、`dark` |
 
 `html` 以外の要素に付けると、その内側だけに適用されます。その場合は 2 つの属性を同じ要素に付けてください。
@@ -229,16 +230,41 @@ apply();
 
 `:root` への指定は全テーマと両モードに効きます。片方だけ変えるときは `[data-mode='dark']` のように絞ってください。
 
+## アイコン
+
+部品の中の ×、チェック、矢印、状態の印などは、まとめて差し替えられます。[Glyphlet](https://github.com/Nagatani/Glyphlet) の 4 セット（`modern`、`organic`、`retro`、`cyberpunk`）から、部品が使う分を同梱しています。
+
+```tsx
+import { IconSetProvider } from './trellislet/components/IconSetProvider';
+import { retroIcons } from './trellislet/components/icon-sets/retro';
+
+<IconSetProvider icons={retroIcons}>
+  <App />
+</IconSetProvider>
+```
+
+`icons` には、名前と SVG 部品の対応（`{ close: MyClose }`）も渡せます。省いた名前は標準のアイコンのままです。形式ごとに Provider が別なので、`@layer` 版では `react-layer/` から読み込みます。
+
+Web Components では一度呼びます。表示中の要素も切り替わり、`setIcons({})` で元に戻ります。
+
+```ts
+import { setIcons } from './trellislet/web-components/tl-base';
+import { retroIcons } from './trellislet/web-components/icon-sets/retro';
+
+setIcons(retroIcons);
+```
+
 ## 収録部品
 
 ◆ は Web Components 版もあるものです。
 
 | 分類 | 部品 |
 | --- | --- |
-| 基本・アクション | Button ◆、IconButton ◆（`<tl-button icon-only>`）、Badge ◆、Tag、Avatar ◆ |
-| フォーム | TextInput ◆（`<tl-input>`）、Textarea、Select、Checkbox ◆、Switch ◆、RadioGroup、Slider ◆ |
-| フィードバック | Modal ◆、Drawer、Toast、Tooltip ◆、Alert ◆、Skeleton ◆、ProgressBar ◆（`<tl-progress>`） |
-| ナビゲーション・データ | Tabs ◆、Accordion ◆、Card ◆、DataTable、Pagination、CommandPalette |
+| 基本・アクション | Button ◆、IconButton ◆（`<tl-button icon-only>`）、Badge ◆、Tag、Avatar ◆、ButtonGroup、Menu、Link、Kbd ◆、Divider ◆、IconSetProvider |
+| フォーム | TextInput ◆（`<tl-input>`）、Textarea、Select、Checkbox ◆、Switch ◆、RadioGroup、Slider ◆、NumberInput、Combobox、TagInput、Calendar、DatePicker、FileUpload、PinInput、SegmentedControl、FormSection |
+| フィードバック | Modal ◆、Drawer、Toast、Tooltip ◆、Alert ◆、Skeleton ◆、ProgressBar ◆（`<tl-progress>`）、Banner ◆、ConfirmDialog、Popover、EmptyState ◆、Spinner ◆ |
+| ナビゲーション・データ | Tabs ◆、Accordion ◆、Card ◆、DataTable、Pagination、CommandPalette、Breadcrumb、Stepper ◆、Timeline、TreeView、SideNav、PageHeader、Stat ◆ |
+| 帳票・書類 | DescriptionList、LedgerTable（明細表）、ApprovalStamps（押印欄）、ClauseList（条文）、DocumentSheet（紙面） |
 
 対応ブラウザは、Popover API、`:has()`、`@layer` が使える現行の Chrome、Edge、Firefox、Safari です。
 
@@ -252,13 +278,15 @@ apply();
 | `npm run typecheck` | 型検査 |
 | `npm run build` | 生成物の鮮度確認、型検査、ビルド |
 
+`icon-sets/` は `node scripts/import-icons.ts <Glyphlet の場所>` で取り込み直せます。
+
 **編集するのは `src/components/` と、`src/web-components/` の生成区間の外だけです。** `src/react-layer/` は生成物なので直接編集しません。
 
 部品を足す手順：
 
 1. `src/components/` に `Name.tsx` と `Name.module.css` を作る。最上位のクラスは `.root`、状態は `data-*` 属性で表す
 2. `src/components/index.ts` に加える
-3. `src/docs/registry.tsx` にページの定義を加える
+3. `src/docs/registry.tsx` か `src/docs/entries-more.tsx` にページの定義を加える
 4. `npm run generate && npm test`
 
 `main` に入った変更は、テストとビルドを通ると GitHub Pages に自動で公開されます。

@@ -1,0 +1,11 @@
+.root {
+  display: grid;
+  gap: var(--tl-space-4);
+}
+
+.error {
+  margin: 0;
+  color: var(--tl-danger-text);
+  font-size: var(--tl-text-sm);
+  font-weight: var(--tl-weight-medium);
+}

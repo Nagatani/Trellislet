@@ -93,6 +93,7 @@
 }
 
 .title {
+  font-family: var(--tl-font-heading);
   margin: 0;
   color: inherit;
   font-size: var(--tl-text-lg);

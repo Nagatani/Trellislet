@@ -56,6 +56,7 @@ const styles = /* css */ `
 }
 
 .tl-card__title {
+  font-family: var(--tl-font-heading);
   color: inherit;
   font-size: var(--tl-text-lg);
   font-weight: var(--tl-weight-bold);

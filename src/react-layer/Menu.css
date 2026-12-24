@@ -1,0 +1,95 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-menu {
+    display: inline-flex;
+  }
+
+  .tl-menu__list {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    min-width: 12rem;
+    max-width: min(22rem, calc(100vw - 1rem));
+    max-height: min(24rem, calc(100vh - 1rem));
+    margin: 0;
+    padding: var(--tl-space-1);
+    overflow-y: auto;
+    border: var(--tl-border-width) solid var(--tl-border);
+    border-radius: var(--tl-radius-md);
+    background: var(--tl-surface-raised);
+    box-shadow: var(--tl-shadow-md);
+    color: var(--tl-text);
+    font-family: var(--tl-font);
+    font-size: var(--tl-text-md);
+  }
+
+  .tl-menu__list[data-size='sm'] {
+    font-size: var(--tl-text-sm);
+  }
+
+  .tl-menu__list[data-size='lg'] {
+    font-size: var(--tl-text-lg);
+  }
+
+  .tl-menu__item {
+    display: flex;
+    align-items: center;
+    gap: var(--tl-space-2);
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0.5em 0.625em;
+    border: 0;
+    border-radius: var(--tl-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .tl-menu__item:focus {
+    outline: none;
+    background: var(--tl-accent-soft);
+    color: var(--tl-accent-text);
+  }
+
+  .tl-menu__item[data-danger] {
+    color: var(--tl-danger-text);
+  }
+
+  .tl-menu__item[data-danger]:focus {
+    background: var(--tl-danger-soft);
+  }
+
+  .tl-menu__item:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .tl-menu__item[data-separated] {
+    margin-top: calc(var(--tl-space-1) * 2 + var(--tl-border-width));
+    box-shadow: 0 calc((var(--tl-space-1) + var(--tl-border-width)) * -1) 0 calc(var(--tl-border-width) * -1) var(--tl-border);
+  }
+
+  .tl-menu__icon {
+    display: inline-flex;
+    flex: none;
+    font-size: 1.15em;
+  }
+
+  .tl-menu__icon:empty {
+    display: none;
+  }
+
+  .tl-menu__label {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .tl-menu__hint {
+    color: var(--tl-text-muted);
+    font-size: 0.875em;
+  }
+}

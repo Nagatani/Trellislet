@@ -1,0 +1,96 @@
+.root {
+  display: grid;
+  gap: var(--tl-space-2);
+  font-size: var(--tl-text-md);
+}
+
+.root[data-size='sm'] {
+  font-size: var(--tl-text-sm);
+}
+
+.root[data-size='lg'] {
+  font-size: var(--tl-text-lg);
+}
+
+.zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tl-space-2);
+  box-sizing: border-box;
+  padding: 1.5em;
+  border: max(1.5px, var(--tl-border-width)) dashed var(--tl-border-strong);
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-surface);
+  color: var(--tl-text);
+  text-align: center;
+  cursor: pointer;
+}
+
+.zone:hover,
+.zone[data-dragging] {
+  border-color: var(--tl-accent);
+  background: var(--tl-accent-soft);
+  color: var(--tl-accent-text);
+}
+
+.zone[data-invalid] {
+  border-color: var(--tl-danger);
+}
+
+.zone[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.zone:has(.input:focus-visible) {
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: 2px;
+}
+
+/* 見た目からは隠し、フォーカスと読み上げには残す */
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.mark {
+  font-size: 1.75em;
+}
+
+.files {
+  margin: 0;
+  padding: 0;
+  border: var(--tl-border-width) solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-surface);
+  list-style: none;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-2);
+  padding: 0.25em 0.25em 0.25em 0.75em;
+}
+
+.file + .file {
+  border-top: var(--tl-border-width) solid var(--tl-border);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bytes {
+  flex: none;
+  color: var(--tl-text-muted);
+  font-size: 0.875em;
+  font-variant-numeric: tabular-nums;
+}

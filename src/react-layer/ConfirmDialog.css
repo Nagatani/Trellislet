@@ -1,0 +1,14 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-confirm-dialog {
+    display: grid;
+    gap: var(--tl-space-4);
+  }
+
+  .tl-confirm-dialog__error {
+    margin: 0;
+    color: var(--tl-danger-text);
+    font-size: var(--tl-text-sm);
+    font-weight: var(--tl-weight-medium);
+  }
+}

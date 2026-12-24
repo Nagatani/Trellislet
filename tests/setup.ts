@@ -15,4 +15,15 @@ if (typeof HTMLDialogElement !== 'undefined') {
   };
 }
 
+// jsdom は [popover] を非表示として扱うが、開く手段を持たない場合がある
+if (typeof HTMLElement !== 'undefined') {
+  const element = HTMLElement.prototype;
+  element.showPopover ??= function showPopover(this: HTMLElement) {
+    this.style.display = 'block';
+  };
+  element.hidePopover ??= function hidePopover(this: HTMLElement) {
+    this.style.display = '';
+  };
+}
+
 afterEach(cleanup);

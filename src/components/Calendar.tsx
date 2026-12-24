@@ -1,0 +1,157 @@
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { cx } from './lib/cx';
+import { addDays, addMonths, formatDate, monthGrid, parseIso, today, weekday } from './lib/date';
+import { ChevronLeftIcon, ChevronRightIcon } from './lib/icons';
+import { useControllable } from './lib/useControllable';
+import styles from './Calendar.module.css';
+
+export interface CalendarProps {
+  /** `YYYY-MM-DD`。未選択は空文字。 */
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  min?: string;
+  max?: string;
+  /** 選べない日。休業日など。 */
+  isDisabled?: (date: string) => boolean;
+  /** 週の始まり。0 が日曜、1 が月曜。 */
+  weekStart?: 0 | 1;
+  /** 年を和暦で表示する。 */
+  era?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+  /** 開いたときに、選択中の日へフォーカスする。 */
+  autoFocus?: boolean;
+  label?: string;
+  className?: string;
+}
+
+const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+
+/** 月ごとの日付の選択。土日は色を分け、矢印キーで移動できる。 */
+export function Calendar({
+  value: valueProp,
+  defaultValue = '',
+  onValueChange,
+  min,
+  max,
+  isDisabled,
+  weekStart = 0,
+  era = false,
+  size = 'md',
+  autoFocus = false,
+  label = 'カレンダー',
+  className,
+}: CalendarProps) {
+  const [value, setValue] = useControllable(valueProp, defaultValue, onValueChange);
+  const [cursor, setCursor] = useState(() => {
+    const start = parseIso(value) ? value : today();
+    return min && start < min ? min : max && start > max ? max : start;
+  });
+  const gridRef = useRef<HTMLTableElement>(null);
+  const moveFocus = useRef(autoFocus);
+
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    gridRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+  }, [cursor]);
+
+  const outside = (date: string) => Boolean((min && date < min) || (max && date > max));
+  const blocked = (date: string) => outside(date) || Boolean(isDisabled?.(date));
+  const show = (date: string) => setCursor(min && date < min ? min : max && date > max ? max : date);
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const offset = (weekday(cursor) - weekStart + 7) % 7;
+    const moves: Record<string, () => string> = {
+      ArrowLeft: () => addDays(cursor, -1),
+      ArrowRight: () => addDays(cursor, 1),
+      ArrowUp: () => addDays(cursor, -7),
+      ArrowDown: () => addDays(cursor, 7),
+      Home: () => addDays(cursor, -offset),
+      End: () => addDays(cursor, 6 - offset),
+      PageUp: () => addMonths(cursor, event.shiftKey ? -12 : -1),
+      PageDown: () => addMonths(cursor, event.shiftKey ? 12 : 1),
+    };
+    const move = moves[event.key];
+    if (!move) return;
+    event.preventDefault();
+    moveFocus.current = true;
+    show(move());
+  };
+
+  const now = today();
+  const month = cursor.slice(0, 7);
+  const heading = formatDate(`${month}-01`, { year: 'numeric', month: 'long' }, era);
+  const previous = addMonths(`${month}-01`, -1);
+  const next = addMonths(`${month}-01`, 1);
+  return (
+    <div className={cx(styles.root, className)} data-size={size} role="group" aria-label={label}>
+      <div className={styles.header}>
+        <button
+          type="button"
+          className={styles.nav}
+          aria-label="前の月"
+          disabled={Boolean(min && addDays(`${month}-01`, -1) < min)}
+          onClick={() => show(previous)}
+        >
+          <ChevronLeftIcon />
+        </button>
+        <span className={styles.title} aria-live="polite">
+          {heading}
+        </span>
+        <button
+          type="button"
+          className={styles.nav}
+          aria-label="次の月"
+          disabled={Boolean(max && next > max)}
+          onClick={() => show(next)}
+        >
+          <ChevronRightIcon />
+        </button>
+      </div>
+      <table ref={gridRef} role="grid" aria-label={heading} className={styles.grid} onKeyDown={onKeyDown}>
+        <thead>
+          <tr>
+            {WEEKDAYS.map((_, index) => {
+              const day = (index + weekStart) % 7;
+              return (
+                <th key={day} scope="col" className={styles.weekday} data-day={day} abbr={`${WEEKDAYS[day]}曜日`}>
+                  {WEEKDAYS[day]}
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {monthGrid(cursor, weekStart).map((week) => (
+            <tr key={week[0]}>
+              {week.map((date) => (
+                <td key={date} className={styles.cell} aria-selected={date === value}>
+                  <button
+                    type="button"
+                    className={styles.day}
+                    tabIndex={date === cursor ? 0 : -1}
+                    data-day={weekday(date)}
+                    data-outside={date.slice(0, 7) !== month || undefined}
+                    data-selected={date === value || undefined}
+                    aria-current={date === now ? 'date' : undefined}
+                    aria-label={formatDate(date, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }, era)}
+                    aria-disabled={blocked(date) || undefined}
+                    onClick={() => {
+                      if (blocked(date)) return;
+                      moveFocus.current = true;
+                      setCursor(date);
+                      setValue(date);
+                    }}
+                  >
+                    {Number(date.slice(8))}
+                  </button>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

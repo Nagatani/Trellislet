@@ -1,7 +1,7 @@
-import { Badge, Button, Card, Checkbox, ProgressBar, Switch, TextInput } from '../../components';
+import { Alert, Badge, Button, Card, Checkbox, IconSetProvider, Pagination, ProgressBar, Switch, TextInput } from '../../components';
 import { CodeBlock } from '../CodeBlock';
 import { CATEGORIES, ENTRIES } from '../registry';
-import { FORMATS, THEMES, useSettings } from '../state';
+import { FORMATS, ICON_SETS, THEMES, useSettings } from '../state';
 
 const FORMAT_NOTES = {
   modules: 'Button.tsx と Button.module.css の組。クラス名はビルド時に固有になり、Vite なら設定なしで動きます。',
@@ -27,7 +27,7 @@ import './trellislet/web-components/tl-button';
 <tl-button variant="primary">保存する</tl-button>`,
 };
 
-/** data-theme と data-mode を要素に付け、ページの中で 6 パターンを同時に見せる。 */
+/** data-theme と data-mode を要素に付け、ページの中で全パターンを同時に見せる。 */
 function ThemeSample({ theme, label, mode }: { theme: string; label: string; mode: 'light' | 'dark' }) {
   const name = `${label} / ${mode === 'dark' ? 'ダーク' : 'ライト'}`;
   return (
@@ -58,7 +58,7 @@ function ThemeSample({ theme, label, mode }: { theme: string; label: string; mod
 }
 
 export function HomePage() {
-  const { format, set } = useSettings();
+  const { format, iconSet, set } = useSettings();
   const elements = ENTRIES.filter((entry) => entry.element).length;
   return (
     <article className="dx-article">
@@ -96,9 +96,9 @@ export function HomePage() {
       </section>
 
       <section aria-labelledby="themes">
-        <h2 id="themes">3 テーマ × ライト / ダーク</h2>
+        <h2 id="themes">{THEMES.length} テーマ × ライト / ダーク</h2>
         <p className="dx-muted">
-          <code>data-theme</code> と <code>data-mode</code> を付けた要素の内側だけが切り替わります。下の 6 面は同じ部品です。
+          <code>data-theme</code> と <code>data-mode</code> を付けた要素の内側だけが切り替わります。下の {THEMES.length * 2} 面は同じ部品です。
         </p>
         <div className="dx-samples">
           {THEMES.flatMap((theme) =>
@@ -106,6 +106,32 @@ export function HomePage() {
               <ThemeSample key={theme.value + mode} theme={theme.value} label={theme.label} mode={mode} />
             )),
           )}
+        </div>
+      </section>
+
+      <section aria-labelledby="icons">
+        <h2 id="icons">{ICON_SETS.length} 種のアイコンセット</h2>
+        <p className="dx-muted">
+          部品が使うアイコンを、<code>IconSetProvider</code>（Web Components では <code>setIcons()</code>）でまとめて差し替えられます。Glyphlet の 4 セットを同梱しています。
+        </p>
+        <div className="dx-samples">
+          {ICON_SETS.map((item) => (
+            <IconSetProvider key={item.value} icons={item.icons}>
+              <div className="dx-sample" role="group" aria-label={`アイコン ${item.label}`}>
+                <div className="dx-sample-head">
+                  <strong>{item.label}</strong>
+                  <Button size="sm" variant={iconSet === item.value ? 'primary' : 'outline'} aria-pressed={iconSet === item.value} onClick={() => set({ iconSet: item.value })}>
+                    {iconSet === item.value ? '使用中' : '使う'}
+                  </Button>
+                </div>
+                <Alert size="sm" variant="success" title="保存しました" onClose={() => {}} />
+                <Alert size="sm" variant="warning" title="期限が近づいています" />
+                <Alert size="sm" variant="danger" title="送信できませんでした" />
+                <Checkbox size="sm" label="内容を確認した" defaultChecked />
+                <Pagination size="sm" pageCount={3} />
+              </div>
+            </IconSetProvider>
+          ))}
         </div>
       </section>
 

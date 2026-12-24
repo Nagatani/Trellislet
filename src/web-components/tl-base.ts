@@ -88,13 +88,22 @@ export abstract class TlElement extends Base {
         self[prop] = value;
       }
       this.ready = true;
+      elements.add(new WeakRef(this));
       this.setup();
     }
     this.update();
+    this.refreshIcons();
+  }
+
+  /** `setIcons()` の内容を反映する。update() でアイコンを描き直した場合にも呼ぶ。 */
+  refreshIcons(): void {
+    replaceIcons(this.root);
   }
 
   attributeChangedCallback(_name: string, before: string | null, after: string | null): void {
-    if (this.ready && before !== after) this.update();
+    if (!this.ready || before === after) return;
+    this.update();
+    this.refreshIcons();
   }
 
   /** Shadow DOM の中身。利用者の値は埋め込まず、update() で textContent か属性として入れる。 */
@@ -175,19 +184,69 @@ export function setAttribute(target: Element, name: string, value: string | numb
   else target.setAttribute(name, value === true ? '' : String(value));
 }
 
-const svg = (body: string, attributes = '') =>
-  `<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${attributes}>${body}</svg>`;
+const svg = (name: string, body: string, attributes = '') =>
+  `<svg data-icon="${name}" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${attributes}>${body}</svg>`;
 
 export const icons = {
-  check: (attributes = '') => svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>', attributes),
-  minus: (attributes = '') => svg('<path d="M6 12h12"/>', attributes),
-  close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
-  chevron: (attributes = '') => svg('<path d="m6 9 6 6 6-6"/>', attributes),
-  info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/>'),
-  success: svg('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/>'),
-  warning: svg('<path d="M12 4 2.8 20h18.4L12 4ZM12 10v4.5M12 17.2v.01"/>'),
-  danger: svg('<path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2L8.2 3Z"/><path d="M12 7.5v5.5M12 16.2v.01"/>'),
+  check: (attributes = '') => svg('check', '<path d="m5 12.5 4.5 4.5L19 7.5"/>', attributes),
+  minus: (attributes = '') => svg('minus', '<path d="M6 12h12"/>', attributes),
+  plus: svg('plus', '<path d="M12 5v14M5 12h14"/>'),
+  close: svg('close', '<path d="M6 6l12 12M18 6 6 18"/>'),
+  chevron: (attributes = '') => svg('chevron-down', '<path d="m6 9 6 6 6-6"/>', attributes),
+  info: svg('info', '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/>'),
+  success: svg('success', '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/>'),
+  warning: svg('warning', '<path d="M12 4 2.8 20h18.4L12 4ZM12 10v4.5M12 17.2v.01"/>'),
+  danger: svg(
+    'danger',
+    '<path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2L8.2 3Z"/><path d="M12 7.5v5.5M12 16.2v.01"/>',
+  ),
+  inbox: svg('inbox', '<path d="M6.5 5h11L21 13v6H3v-6L6.5 5ZM3 13h5l1.5 2.5h5L16 13h5"/>'),
+  trendUp: svg('trend-up', '<path d="m3.5 17 6-6 4 4 7-8M20.5 12.5V7H15"/>'),
+  trendDown: svg('trend-down', '<path d="m3.5 7 6 6 4-4 7 8M20.5 11.5V17H15"/>'),
   spinner: svg(
+    'spinner',
     '<circle cx="12" cy="12" r="9" stroke-opacity="0.25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke-width="3"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.8s" repeatCount="indefinite"/></path>',
   ),
 };
+
+/** 差し替えられるアイコンの名前。 */
+export type ElementIconName =
+  | 'check' | 'minus' | 'plus' | 'close' | 'chevron-down' | 'info' | 'success' | 'warning' | 'danger' | 'inbox' | 'trend-up' | 'trend-down';
+
+/** 名前 → `<svg>` の文字列。省いた名前は標準のアイコンのままになる。 */
+export type ElementIconSet = Partial<Record<ElementIconName, string>>;
+
+let iconSet: ElementIconSet = {};
+const elements = new Set<WeakRef<TlElement>>();
+/** 差し替え後の svg → 標準の svg */
+const originals = new WeakMap<Element, Element>();
+
+/** すべての `<tl-*>` のアイコンをまとめて差し替える。表示中のものにも効く。`{}` を渡すと標準に戻る。 */
+export function setIcons(set: ElementIconSet): void {
+  iconSet = set;
+  for (const ref of elements) {
+    const element = ref.deref();
+    if (element) element.refreshIcons();
+    else elements.delete(ref);
+  }
+}
+
+function replaceIcons(root: ShadowRoot): void {
+  for (const current of root.querySelectorAll('svg[data-icon]')) {
+    const original = originals.get(current) ?? current;
+    const markup = iconSet[original.getAttribute('data-icon') as ElementIconName];
+    let next = original;
+    if (markup) {
+      const template = document.createElement('template');
+      template.innerHTML = markup;
+      next = template.content.querySelector('svg') ?? original;
+    }
+    if (next === current) continue;
+    if (next !== original) {
+      for (const name of ['data-icon', 'width', 'height', 'aria-hidden', 'class']) setAttribute(next, name, original.getAttribute(name));
+      originals.set(next, original);
+    }
+    next.toggleAttribute('hidden', current.hasAttribute('hidden'));
+    current.replaceWith(next);
+  }
+}

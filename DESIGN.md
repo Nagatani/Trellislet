@@ -64,8 +64,17 @@ src/components/Button.tsx + Button.module.css   ← 手で編集する原本
 | Minimal | 1px の罫線、小さな角丸、ほぼ影なし | 墨色 / 白 |
 | Soft | 大きな角丸、拡散した影 | 深い青緑 |
 | Brutal | 角なし、2px の枠、ずらした単色の影、押すと沈む | 朱色に黒文字 |
+| Formal | ほぼ角なし、細い罫線、影は最小限 | 紺 |
+| Classic | 明朝体、生成りの紙、細い罫線 | 臙脂（ダークは真鍮色） |
+| Cyber | 直角、等幅の見出し、にじむ光 | マゼンタとシアン |
 
-コントラスト基準：本文と各 `on-*` は 4.5:1 以上、入力欄の輪郭、塗り、フォーカスリングは 3:1 以上。6 パターンすべてを `tests/contrast.test.ts` で計算する。
+コントラスト基準：本文と各 `on-*` は 4.5:1 以上、入力欄の輪郭、塗り、フォーカスリングは 3:1 以上。全テーマの明暗を `tests/contrast.test.ts` で計算する。
+
+見出しは `--tl-font-heading` を使う。書体を変えるのは Classic と Cyber（等幅）だけで、ほかは本文と同じ。
+
+### アイコンの差し替え
+
+部品は `lib/icons.tsx` の名前付きアイコンだけを使う。React は Context、Web Components は `tl-base.ts` の `setIcons()` で名前ごとに差し替える。既定のアイコンは部品側に残し、セットは使う人だけが読み込む。Glyphlet への実行時の依存は作らず、必要な分を `scripts/import-icons.ts` で取り込む。
 
 ## 4. コンポーネント API の共通規則
 

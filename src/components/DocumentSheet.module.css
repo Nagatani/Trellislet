@@ -1,0 +1,127 @@
+.root {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 50rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 5vw, 3.5rem);
+  overflow: hidden;
+  border: var(--tl-border-width) solid var(--tl-border);
+  background: var(--tl-surface);
+  box-shadow: var(--tl-shadow-md);
+  color: var(--tl-text);
+  font-family: var(--tl-font);
+  font-size: var(--tl-text-md);
+  line-height: 1.8;
+}
+
+.root[data-size='sm'] {
+  max-width: 36rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  font-size: var(--tl-text-sm);
+}
+
+.root[data-size='lg'] {
+  max-width: 62rem;
+  font-size: var(--tl-text-lg);
+}
+
+.root[data-variant='form'] {
+  outline: var(--tl-border-width) solid var(--tl-border-strong);
+  outline-offset: calc(var(--tl-space-3) * -1);
+}
+
+.root[data-variant='plain'] {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.header {
+  position: relative;
+  margin-bottom: var(--tl-space-5);
+}
+
+.reference {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.recipient {
+  font-size: 1.125em;
+}
+
+.sender {
+  margin-top: var(--tl-space-2);
+  text-align: end;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tl-space-3) var(--tl-space-5);
+  margin-top: var(--tl-space-4);
+}
+
+.title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-family: var(--tl-font-heading);
+  font-size: 1.625em;
+  font-weight: var(--tl-weight-bold);
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+}
+
+.root[data-variant='letter'] .title {
+  padding-bottom: 0.2em;
+  border-bottom: 3px double var(--tl-border-strong);
+  text-align: center;
+}
+
+.aside {
+  flex: none;
+  max-width: 100%;
+}
+
+.body {
+  position: relative;
+}
+
+.footer {
+  position: relative;
+  margin-top: var(--tl-space-5);
+  padding-top: var(--tl-space-3);
+  border-top: var(--tl-border-width) solid var(--tl-border);
+  color: var(--tl-text-muted);
+  font-size: 0.875em;
+}
+
+.watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: var(--tl-text);
+  font-size: clamp(5rem, 22vw, 11rem);
+  font-weight: var(--tl-weight-bold);
+  letter-spacing: 0.2em;
+  line-height: 1;
+  opacity: 0.06;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-24deg);
+  white-space: nowrap;
+}
+
+@media print {
+  .root {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    box-shadow: none;
+  }
+}

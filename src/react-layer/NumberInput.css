@@ -1,0 +1,109 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-number-input {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--tl-control-md);
+    border: var(--tl-border-width) solid var(--tl-border-strong);
+    border-radius: var(--tl-radius-md);
+    background: var(--tl-surface);
+    color: var(--tl-text);
+    font-family: var(--tl-font);
+    font-size: var(--tl-text-md);
+    line-height: 1.4;
+  }
+
+  .tl-number-input[data-size='sm'] {
+    min-height: var(--tl-control-sm);
+    font-size: var(--tl-text-sm);
+  }
+
+  .tl-number-input[data-size='lg'] {
+    min-height: var(--tl-control-lg);
+    font-size: var(--tl-text-lg);
+  }
+
+  .tl-number-input[data-variant='filled'] {
+    background: var(--tl-surface-sunken);
+  }
+
+  .tl-number-input:has(.tl-number-input__input:focus) {
+    border-color: var(--tl-focus);
+    outline: var(--tl-focus-width) solid var(--tl-focus);
+    outline-offset: -1px;
+  }
+
+  .tl-number-input[data-invalid] {
+    border-color: var(--tl-danger);
+  }
+
+  .tl-number-input[data-disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .tl-number-input__input {
+    flex: 1;
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    padding: 0 0.625rem;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .tl-number-input__input::placeholder {
+    color: var(--tl-text-muted);
+    opacity: 1;
+  }
+
+  .tl-number-input__step {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    box-sizing: border-box;
+    width: 2.25em;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tl-radius-sm);
+    background: transparent;
+    color: var(--tl-text-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .tl-number-input__step:hover:not(:disabled) {
+    background: var(--tl-surface-sunken);
+    color: var(--tl-text);
+  }
+
+  .tl-number-input__step:focus-visible {
+    outline: var(--tl-focus-width) solid var(--tl-focus);
+    outline-offset: -2px;
+  }
+
+  .tl-number-input__step:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .tl-number-input__affix {
+    flex: none;
+    padding-inline: 0.625rem;
+    color: var(--tl-text-muted);
+  }
+
+  .tl-number-input__input + .tl-number-input__affix {
+    padding-inline-start: 0;
+  }
+}
