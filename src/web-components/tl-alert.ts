@@ -242,7 +242,7 @@ const styles = /* css */ `
 /**
  * `<tl-alert variant="success" heading="保存しました" closable>…</tl-alert>`
  *
- * - スロット：既定（本文）、`action`
+ * - スロット：既定（本文）、`icon`（省略時は variant に応じたアイコン）、`action`
  * - イベント：`tl-close`。`preventDefault()` すると閉じない
  */
 export class TlAlert extends TlElement {
@@ -255,7 +255,8 @@ export class TlAlert extends TlElement {
     closeLabel: '閉じる',
   };
   static override styles = `${styles}
-:host { display: block; }`;
+:host { display: block; }
+.tl-alert__icon svg, ::slotted([slot='icon']) { width: 1.3em; height: 1.3em; }`;
 
   declare variant: 'info' | 'success' | 'warning' | 'danger';
   declare appearance: 'soft' | 'outline';
@@ -267,7 +268,7 @@ export class TlAlert extends TlElement {
   protected template() {
     return `
       <div class="tl-alert" part="base">
-        <span class="tl-alert__icon"></span>
+        <span class="tl-alert__icon"><slot name="icon"></slot></span>
         <div class="tl-alert__content">
           <p class="tl-alert__title"></p>
           <div class="tl-alert__body"><slot></slot></div>
@@ -294,7 +295,8 @@ export class TlAlert extends TlElement {
     base.dataset.appearance = this.appearance;
     base.dataset.size = this.size;
     base.setAttribute('role', this.variant === 'danger' || this.variant === 'warning' ? 'alert' : 'status');
-    const icon = this.$('.tl-alert__icon');
+    // スロットの中身は代替表示なので、利用者が icon を渡せばそちらが使われる
+    const icon = this.$('.tl-alert__icon slot');
     if (icon.dataset.name !== this.variant) {
       icon.dataset.name = this.variant;
       icon.innerHTML = { info: icons.info, success: icons.success, warning: icons.warning, danger: icons.danger }[this.variant] ?? icons.info;

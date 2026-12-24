@@ -27,6 +27,15 @@ export interface SortState {
   direction: 'asc' | 'desc';
 }
 
+/** 差し替えられるアイコン。省略したものは既定のアイコンになる。 */
+export interface DataTableIcons {
+  search?: ReactNode;
+  /** 並べ替えていない列。 */
+  sort?: ReactNode;
+  asc?: ReactNode;
+  desc?: ReactNode;
+}
+
 export interface DataTableProps<Row> {
   columns: DataTableColumn<Row>[];
   rows: Row[];
@@ -39,6 +48,9 @@ export interface DataTableProps<Row> {
   pageSize?: number;
   defaultSort?: SortState;
   onSortChange?: (sort: SortState | null) => void;
+  /** 利用者がページを移動したとき。1 から始まる。 */
+  onPageChange?: (page: number) => void;
+  icons?: DataTableIcons;
   variant?: 'line' | 'striped';
   size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
@@ -66,6 +78,8 @@ export function DataTable<Row>({
   pageSize = 10,
   defaultSort,
   onSortChange,
+  onPageChange,
+  icons,
   variant = 'line',
   size = 'md',
   loading = false,
@@ -121,7 +135,7 @@ export function DataTable<Row>({
             size={size}
             aria-label={`${caption}を検索`}
             placeholder={searchPlaceholder}
-            leadingIcon={<SearchIcon />}
+            leadingIcon={icons?.search ?? <SearchIcon />}
             clearable
             onValueChange={(value) => {
               setQuery(value);
@@ -138,7 +152,12 @@ export function DataTable<Row>({
             <tr>
               {columns.map((column) => {
                 const direction = sort?.key === column.key ? sort.direction : undefined;
-                const Icon = direction === 'asc' ? ArrowUpIcon : direction === 'desc' ? ArrowDownIcon : SortIcon;
+                const icon =
+                  direction === 'asc'
+                    ? (icons?.asc ?? <ArrowUpIcon />)
+                    : direction === 'desc'
+                      ? (icons?.desc ?? <ArrowDownIcon />)
+                      : (icons?.sort ?? <SortIcon />);
                 return (
                   <th
                     key={column.key}
@@ -158,7 +177,7 @@ export function DataTable<Row>({
                         onClick={() => toggleSort(column.key)}
                       >
                         {column.header}
-                        <Icon />
+                        {icon}
                       </button>
                     ) : (
                       column.header
@@ -214,7 +233,10 @@ export function DataTable<Row>({
               size="sm"
               page={current}
               pageCount={pageCount}
-              onPageChange={setPage}
+              onPageChange={(next) => {
+                setPage(next);
+                onPageChange?.(next);
+              }}
               label={`${caption}のページ送り`}
             />
           )}

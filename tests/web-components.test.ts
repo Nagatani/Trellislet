@@ -97,6 +97,13 @@ describe('カスタムイベント', () => {
     expect(detailOf(onInput)).toEqual({ value: '' });
   });
 
+  it('tl-alert のアイコンは icon スロットで差し替えられる', () => {
+    const el = mount<TlAlert>('<tl-alert variant="success">本文<i slot="icon"></i></tl-alert>');
+    const slot = inner(el, 'slot[name="icon"]') as HTMLSlotElement;
+    expect(slot.assignedElements()).toEqual([el.querySelector('i')]);
+    expect(slot.querySelector('svg')).not.toBeNull(); // 渡さないときの代替表示
+  });
+
   it('tl-alert は閉じると隠れ、preventDefault で取り消せる', () => {
     const el = mount<TlAlert>('<tl-alert closable>本文</tl-alert>');
     el.addEventListener('tl-close', (event) => event.preventDefault(), { once: true });

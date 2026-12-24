@@ -201,6 +201,19 @@ describe('Toast', () => {
     expect(titles()).toEqual([]);
     vi.useRealTimers();
   });
+
+  it('アイコンを差し替えられ、loading 中は進行表示が優先される', () => {
+    let api!: ReturnType<typeof useToast>;
+    const Capture = () => {
+      api = useToast();
+      return null;
+    };
+    render(<ToastProvider><Capture /></ToastProvider>);
+    act(() => void api.toast({ id: 'a', title: '保存中', icon: <i id="custom" />, loading: true }));
+    expect(document.querySelector('#custom')).toBeNull();
+    act(() => void api.toast({ id: 'a', title: '完了', icon: <i id="custom" /> }));
+    expect(document.querySelector('#custom')).not.toBeNull();
+  });
 });
 
 it('ProgressBar は範囲外の値を丸め、値がなければ aria-valuenow を付けない', () => {
