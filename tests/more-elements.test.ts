@@ -125,7 +125,7 @@ describe('打つ部品', () => {
     input.focus();
     type(input, '９９，０００');
     input.blur();
-    expect(detail()).toEqual({ value: 50000 });
+    expect(detail()).toEqual({ value: 50000, previous: 1300 });
     expect(input.value).toBe('50,000');
     input.focus();
     type(input, 'abc');
@@ -367,6 +367,13 @@ describe('一覧と案内', () => {
     expect(all(crumbs, 'li')).toHaveLength(3);
     inner(crumbs, '[aria-label="省略した階層を表示"]').click();
     expect(all(crumbs, 'li')).toHaveLength(5);
+
+    const steps = create('tl-stepper', `clickable current="1" items='[{"id":"a","label":"A"},{"id":"b","label":"B","error":true,"description":"補足"}]'`);
+    const stepped = listen(steps, 'tl-select');
+    expect(all(steps, 'li').map((li) => li.dataset.state)).toEqual(['done', 'error']);
+    expect(all(steps, 'button')).toHaveLength(1);
+    inner(steps, 'button').click();
+    expect(stepped.detail()).toEqual({ id: 'a', index: 0 });
 
     const tag = create('tl-tag', 'removable', '契約');
     expect(inner(tag, 'button').getAttribute('aria-label')).toBe('契約を削除');

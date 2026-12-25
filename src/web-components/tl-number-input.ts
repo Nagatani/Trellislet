@@ -171,7 +171,7 @@ const limit = (text: string, fallback: number) => (text === '' ? fallback : Numb
  *
  * - 全角の数字と桁区切りを受け付け、確定時に範囲へ収める。フォームの値には桁区切りを入れない
  * - 空欄は `value=""`。数として読むには `valueAsNumber`（空欄は `null`）
- * - イベント：`tl-change`（`detail.value` は数か `null`）
+ * - イベント：`tl-change`（`detail.value` と、変わる前の `detail.previous`。数か `null`）
  */
 export class TlNumberInput extends TlFormElement {
   static override props = {
@@ -224,9 +224,10 @@ export class TlNumberInput extends TlFormElement {
     this.draft = undefined;
     const value = next === null ? null : Math.min(limit(this.max, Infinity), Math.max(limit(this.min, -Infinity), next));
     if (value === this.valueAsNumber) return this.redraw();
+    const previous = this.valueAsNumber;
     this.value = value === null ? '' : String(value);
     this.redraw();
-    this.emit('tl-change', { value });
+    this.emit('tl-change', { value, previous });
   }
 
   private settle() {
