@@ -329,11 +329,11 @@
   width: 100%;
 }
 
-.dx-element-preview > :is(tl-input, tl-slider, tl-progress, tl-card, tl-skeleton:not([variant='circle']), tl-switch[variant='card']) {
+.dx-element-preview > :is(tl-input, tl-slider, tl-progress, tl-card, tl-textarea, tl-select, tl-radio-group, tl-number-input, tl-combobox, tl-tag-input, tl-date-picker, tl-file-upload, tl-tree-view, tl-field, tl-skeleton:not([variant='circle']), tl-switch[variant='card']) {
   width: min(22rem, 100%);
 }
 
-.dx-element-preview > :is(tl-tabs, tl-accordion, tl-alert, [full-width]) {
+.dx-element-preview > :is(tl-tabs, tl-accordion, tl-alert, tl-form-section, tl-data-table, tl-timeline, tl-page-header, tl-description-list, tl-ledger-table, tl-clause-list, tl-document-sheet, [full-width]) {
   width: 100%;
 }
 

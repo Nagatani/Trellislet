@@ -5,6 +5,7 @@ import { escapeHtml, html, jsx, raw, type Attributes } from './lib/markup';
 import {
   bool, disabled, loading, num, omit, pick, select, size, text, useStateCode, type Control, type Entry, type Values,
 } from './lib/entry';
+import { ELEMENTS } from './entries-elements';
 import { DOCUMENTS, MORE_ENTRIES } from './entries-more';
 import type { Lib } from './state';
 
@@ -207,7 +208,7 @@ const overlayKeys: Array<[string, string]> = [
   ['Esc', '閉じて、開く前の要素にフォーカスを戻す'],
 ];
 
-export const ENTRIES: Entry[] = [
+const REACT_ENTRIES: Entry[] = [
   {
     id: 'button',
     name: 'Button',
@@ -1010,6 +1011,8 @@ ${jsx('CommandPalette', { open: raw('open'), onOpenChange: raw('setOpen'), comma
   },
   ...MORE_ENTRIES,
 ];
+
+export const ENTRIES: Entry[] = REACT_ENTRIES.map((entry) => ({ element: ELEMENTS[entry.id], ...entry }));
 
 /** 既定値と同じ props を省く。`names` で挙げた列挙値は先頭の選択肢を既定とみなす。 */
 function given(all: Values, ...names: string[]): Attributes {

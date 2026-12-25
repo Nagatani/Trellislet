@@ -221,6 +221,12 @@ ${jsx('Menu', { label, items: raw('items'), onSelect: raw('run'), ...omit(change
     code: (_, { icons }) => icons === 'standard'
       ? jsx('IconSetProvider', {}, '<App />')
       : `import { ${icons}Icons } from './trellislet/components/icon-sets/${icons}';\n\n${jsx('IconSetProvider', { icons: raw(`${icons}Icons`) }, '<App />')}`,
+    elementCode: {
+      name: 'setIcons()',
+      code: ({ icons }) => icons === 'standard'
+        ? `import { setIcons } from './trellislet/web-components/tl-base';\n\nsetIcons({}); // 標準の線画に戻す`
+        : `import { setIcons } from './trellislet/web-components/tl-base';\nimport { ${icons}Icons } from './trellislet/web-components/icon-sets/${icons}';\n\nsetIcons(${icons}Icons); // 表示中の要素にも、あとから増えた要素にも効く`,
+    },
     files: ({ icons }) => (icons === 'standard' ? [] : [`icon-sets/${icons}`]),
   },
   // ---------- フォーム

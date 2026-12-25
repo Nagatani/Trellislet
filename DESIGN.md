@@ -42,6 +42,11 @@ src/components/Button.tsx + Button.module.css   ← 手で編集する原本
 - 基底クラス `TlElement`（`tl-base.ts`）が、属性とプロパティの相互反映、スタイル適用、イベント発火を受け持つ。
 - イベントは `tl-` 接頭辞の `CustomEvent`（`bubbles` / `composed`）。例：`tl-change`、`tl-close`。
 - 入力系は `ElementInternals` でフォームに参加し、`<form>` と `FormData` にそのまま載る。
+- React の部品にはすべて対になる要素を用意する（`tests/project.test.ts` が検査）。
+- 配列などのデータは `static data` に宣言する。属性の JSON と、プロパティへの代入のどちらでも渡せる。
+- 中身がデータで決まる要素は `lib/render.ts` の `h()` と `patch()` で描く。差分だけを書き換え、フォーカスと入力途中の文字を保つ。文字は HTML として解釈しない。
+- 画面を覆うものは `lib/dialog.ts`（ネイティブの `<dialog>`）、そばに浮かせるものは `lib/floating.ts`（Popover API）を使う。
+- 日付・座標・数値の計算は React 版と同じファイルを使い、`npm run generate` が `web-components/lib/` に写す。
 - `HTMLElement` が無い環境（SSR）でも import だけなら失敗しない。
 
 ## 3. デザイントークン

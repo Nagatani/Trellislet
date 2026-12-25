@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert,
   Badge,
   Button,
   Card,
@@ -72,7 +71,7 @@ function ControlInput({ control, value, onChange }: {
   }
 }
 
-const EVENTS = ['tl-change', 'tl-input', 'tl-open', 'tl-close', 'tl-clear', 'tl-toggle'];
+const EVENTS = ['tl-change', 'tl-input', 'tl-open', 'tl-close', 'tl-clear', 'tl-toggle', 'tl-select', 'tl-sort', 'tl-remove', 'tl-reject', 'tl-complete', 'tl-confirm', 'tl-toast'];
 
 /** スニペットの HTML をそのまま描画する。見えているものとコピーするものが必ず一致する。 */
 function ElementPreview({ html }: { html: string }) {
@@ -225,19 +224,19 @@ export function ComponentPage({ entry }: { entry: Entry }) {
         <p>{entry.summary}</p>
         <div className="dx-row">
           <Badge variant="success">React</Badge>
-          {element ? <Badge variant="success">{`<${element.file}>`}</Badge> : <Badge>Web Components 版なし</Badge>}
+          <Badge variant="success">{element ? `<${element.file}>` : entry.elementCode?.name}</Badge>
         </div>
       </header>
 
       {unsupported ? (
-        <Alert variant="info" title={`${entry.name} に Web Components 版はありません`}>
-          <p className="dx-flush">React の 2 形式で利用できます。</p>
-          <div className="dx-row dx-gap-top">
-            <Button size="sm" variant="outline" onClick={() => set({ format: 'modules' })}>
-              React (CSS Modules) で見る
-            </Button>
-          </div>
-        </Alert>
+        <section aria-labelledby="usage">
+          <h2 id="usage">使い方</h2>
+          <p className="dx-muted">要素の代わりに関数を使います。ページで一度呼ぶと、すべての tl-* 要素に効きます。</p>
+          <CodeBlock code={entry.elementCode!.code(values)} label="TypeScript" />
+          <Button size="sm" variant="outline" onClick={() => set({ format: 'modules' })}>
+            React (CSS Modules) で見る
+          </Button>
+        </section>
       ) : (
         <>
           <section aria-labelledby="preview">

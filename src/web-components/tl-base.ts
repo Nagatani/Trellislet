@@ -1,5 +1,5 @@
 /**
- * Trellislet Web Components の土台。各 tl-*.ts はこのファイルだけに依存する。
+ * Trellislet Web Components の土台。各 tl-*.ts は、このファイルと lib/、中で使うほかの要素に依存する。
  */
 
 type PropValue = string | number | boolean;
@@ -17,12 +17,17 @@ const BASE_STYLES = ':host([hidden]), [hidden] { display: none !important; }';
 export abstract class TlElement extends Base {
   /** プロパティ名と既定値。属性（kebab-case）と相互に反映する。真偽値は属性の有無で表す。 */
   static props: Record<string, PropValue> = {};
+  /**
+   * 配列や関数など、文字にできない値を持つプロパティと既定値。属性には JSON で書ける。
+   * 代入した値は属性より優先する。中身を書き換えたときは、代入し直すと反映される。
+   */
+  static data: Record<string, unknown> = {};
   static styles = '';
   static delegatesFocus = false;
   private static sheet?: CSSStyleSheet;
 
   static get observedAttributes(): string[] {
-    return [...Object.keys(this.props).map(toAttribute), ...FORWARDED];
+    return [...Object.keys({ ...this.props, ...this.data }).map(toAttribute), ...FORWARDED];
   }
 
   /** プロパティを用意して要素を登録する。同じ名前が登録済みなら何もしない。 */
@@ -47,11 +52,27 @@ export abstract class TlElement extends Base {
         },
       });
     }
+    for (const [prop, fallback] of Object.entries(this.data)) {
+      const attribute = toAttribute(prop);
+      Object.defineProperty(this.prototype, prop, {
+        configurable: true,
+        enumerable: true,
+        get(this: TlElement): unknown {
+          return this.assigned.has(prop) ? this.assigned.get(prop) : this.parse(attribute, fallback);
+        },
+        set(this: TlElement, value: unknown) {
+          if (value === undefined || value === null) this.assigned.delete(prop);
+          else this.assigned.set(prop, value);
+          this.redraw();
+        },
+      });
+    }
     customElements.define(tag, this as unknown as CustomElementConstructor);
   }
 
   protected readonly root: ShadowRoot;
   protected ready = false;
+  private readonly assigned = new Map<string, unknown>();
 
   constructor() {
     super();
@@ -78,9 +99,10 @@ export abstract class TlElement extends Base {
   }
 
   connectedCallback(): void {
+    const type = this.constructor as typeof TlElement;
     if (!this.ready) {
       // 要素の登録前に代入されたプロパティを、アクセサ経由で入れ直す
-      for (const prop of Object.keys((this.constructor as typeof TlElement).props)) {
+      for (const prop of Object.keys({ ...type.props, ...type.data })) {
         if (!Object.hasOwn(this, prop)) continue;
         const self = this as unknown as Record<string, unknown>;
         const value = self[prop];
@@ -101,9 +123,39 @@ export abstract class TlElement extends Base {
   }
 
   attributeChangedCallback(_name: string, before: string | null, after: string | null): void {
-    if (!this.ready || before === after) return;
+    if (before !== after) this.redraw();
+  }
+
+  /** 今の状態で描き直す。属性以外の状態を変えたときに呼ぶ。 */
+  protected redraw(): void {
+    if (!this.ready) return;
     this.update();
     this.refreshIcons();
+  }
+
+  private parse(attribute: string, fallback: unknown): unknown {
+    const raw = this.getAttribute(attribute);
+    if (!raw) return fallback;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      console.error(`<${this.localName}> の ${attribute} が JSON として読めません`, raw);
+      return fallback;
+    }
+  }
+
+  /** そのスロットに、利用者が何か入れているか。名前を省くと既定のスロット。 */
+  protected has(slot = ''): boolean {
+    return [...this.childNodes].some((node) =>
+      node instanceof Element ? node.slot === slot : slot === '' && node.nodeType === 3 && Boolean(node.textContent?.trim()),
+    );
+  }
+
+  /** 子が増減したり変わったりしたら描き直す。 */
+  protected watchChildren(): void {
+    new MutationObserver(() => this.redraw()).observe(this, {
+      childList: true, subtree: true, characterData: true, attributeFilter: ['slot', 'value', 'label', 'disabled'],
+    });
   }
 
   /** Shadow DOM の中身。利用者の値は埋め込まず、update() で textContent か属性として入れる。 */
@@ -168,13 +220,20 @@ export abstract class TlFormElement extends TlElement {
   protected reset(): void {}
 
   /** フォームの値を更新し、検証結果は内側の input のものを引き継ぐ。 */
-  protected syncForm(value: string | null, input: HTMLInputElement): void {
+  protected syncForm(value: string | null, input: HTMLInputElement | HTMLTextAreaElement): void {
     this.internals?.setFormValue?.(value);
     if (input.validity?.valid === false) {
       this.internals?.setValidity?.(input.validity, input.validationMessage || '入力内容を確認してください', input);
     } else {
       this.internals?.setValidity?.({});
     }
+  }
+
+  /** 内側に input を持たない要素のフォームの値。`missing` は必須なのに未入力の状態。 */
+  protected syncValue(value: string | FormData | null, missing: boolean, anchor: HTMLElement): void {
+    this.internals?.setFormValue?.(value);
+    if (missing) this.internals?.setValidity?.({ valueMissing: true }, 'この項目を入力してください', anchor);
+    else this.internals?.setValidity?.({});
   }
 }
 
@@ -203,6 +262,18 @@ export const icons = {
   inbox: svg('inbox', '<path d="M6.5 5h11L21 13v6H3v-6L6.5 5ZM3 13h5l1.5 2.5h5L16 13h5"/>'),
   trendUp: svg('trend-up', '<path d="m3.5 17 6-6 4 4 7-8M20.5 12.5V7H15"/>'),
   trendDown: svg('trend-down', '<path d="m3.5 7 6 6 4-4 7 8M20.5 11.5V17H15"/>'),
+  chevronLeft: svg('chevron-left', '<path d="m15 6-6 6 6 6"/>'),
+  chevronRight: svg('chevron-right', '<path d="m9 6 6 6-6 6"/>'),
+  arrowUp: svg('arrow-up', '<path d="M12 19V5M6 11l6-6 6 6"/>'),
+  arrowDown: svg('arrow-down', '<path d="M12 5v14M6 13l6 6 6-6"/>'),
+  sort: svg('sort', '<path d="m8 10 4-4 4 4M8 14l4 4 4-4"/>'),
+  search: svg('search', '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'),
+  calendar: svg('calendar', '<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8"/>'),
+  externalLink: svg('external-link', '<path d="M11 5H5v14h14v-6M14 4h6v6M20 4l-9 9"/>'),
+  file: svg('file', '<path d="M13 3H6v18h12V8l-5-5ZM13 3v5h5"/>'),
+  folder: svg('folder', '<path d="M3.5 5.5h6l2 2.5h9v11h-17z"/>'),
+  upload: svg('upload', '<path d="M12 15V4M7 8.5l5-5 5 5M4.5 20h15"/>'),
+  more: svg('more', '<path stroke-width="3" d="M5.5 12h.01M12 12h.01M18.5 12h.01"/>'),
   spinner: svg(
     'spinner',
     '<circle cx="12" cy="12" r="9" stroke-opacity="0.25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke-width="3"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.8s" repeatCount="indefinite"/></path>',
@@ -211,7 +282,8 @@ export const icons = {
 
 /** 差し替えられるアイコンの名前。 */
 export type ElementIconName =
-  | 'check' | 'minus' | 'plus' | 'close' | 'chevron-down' | 'info' | 'success' | 'warning' | 'danger' | 'inbox' | 'trend-up' | 'trend-down';
+  | 'check' | 'minus' | 'plus' | 'close' | 'chevron-down' | 'info' | 'success' | 'warning' | 'danger' | 'inbox' | 'trend-up' | 'trend-down'
+  | 'chevron-left' | 'chevron-right' | 'arrow-up' | 'arrow-down' | 'sort' | 'search' | 'calendar' | 'external-link' | 'file' | 'folder' | 'upload' | 'more';
 
 /** 名前 → `<svg>` の文字列。省いた名前は標準のアイコンのままになる。 */
 export type ElementIconSet = Partial<Record<ElementIconName, string>>;
@@ -220,6 +292,8 @@ let iconSet: ElementIconSet = {};
 const elements = new Set<WeakRef<TlElement>>();
 /** 差し替え後の svg → 標準の svg */
 const originals = new WeakMap<Element, Element>();
+/** lib/render.ts が、描いた要素に付ける覚え書き。差し替えたアイコンにも引き継ぐ。 */
+export const drawn = new WeakMap<Node, { key: string; attrs: Record<string, unknown> }>();
 
 /** すべての `<tl-*>` のアイコンをまとめて差し替える。表示中のものにも効く。`{}` を渡すと標準に戻る。 */
 export function setIcons(set: ElementIconSet): void {
@@ -243,9 +317,11 @@ function replaceIcons(root: ShadowRoot): void {
     }
     if (next === current) continue;
     if (next !== original) {
-      for (const name of ['data-icon', 'width', 'height', 'aria-hidden', 'class']) setAttribute(next, name, original.getAttribute(name));
+      for (const name of ['data-icon', 'width', 'height', 'aria-hidden', 'class', 'slot']) setAttribute(next, name, original.getAttribute(name));
       originals.set(next, original);
     }
+    const memo = drawn.get(current);
+    if (memo) drawn.set(next, memo);
     next.toggleAttribute('hidden', current.hasAttribute('hidden'));
     current.replaceWith(next);
   }

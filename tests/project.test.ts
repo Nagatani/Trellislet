@@ -40,6 +40,17 @@ describe('依存ゼロの維持', () => {
   });
 });
 
+it('React の部品には、すべて Web Components 版がある', () => {
+  // 名前の違うものと、要素ではなく setIcons() で受け持つもの
+  const renamed: Record<string, string> = { IconButton: 'button', TextInput: 'input', ProgressBar: 'progress', IconSetProvider: 'base' };
+  const elements = filesIn('src/web-components');
+  const missing = filesIn('src/components')
+    .filter((name) => /^\w+\.tsx$/.test(name))
+    .map((name) => name.replace('.tsx', ''))
+    .filter((name) => !elements.includes(`tl-${renamed[name] ?? name.replace(/(?<=[a-z])[A-Z]/g, '-$&').toLowerCase()}.ts`));
+  expect(missing).toEqual([]);
+});
+
 describe('形式の変換', () => {
   const css = `/* .root の説明 */
 .root {

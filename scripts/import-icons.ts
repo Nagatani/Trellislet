@@ -23,7 +23,8 @@ const NAMES: Record<string, string> = {
   inbox: 'inbox', 'trend-down': 'trending-down', 'trend-up': 'trending-up',
 };
 /** Web Components 版の部品が使うもの。 */
-const ELEMENT_NAMES = ['check', 'minus', 'plus', 'close', 'chevron-down', 'info', 'success', 'warning', 'danger', 'inbox', 'trend-up', 'trend-down'];
+const ELEMENT_NAMES = ['check', 'minus', 'plus', 'close', 'chevron-down', 'info', 'success', 'warning', 'danger', 'inbox', 'trend-up', 'trend-down',
+  'chevron-left', 'chevron-right', 'arrow-up', 'arrow-down', 'sort', 'search', 'calendar', 'external-link', 'file', 'folder', 'upload'];
 
 const ROOT: Record<string, string> = {
   modern: 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"',

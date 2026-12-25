@@ -69,7 +69,7 @@ const entries = positionals.length
 
 /** import に拡張子を補い、型を取り除く。 */
 const toJs = (code: string) =>
-  stripTypeScriptTypes(code).replace(/(from\s+'\.[^']+)'/g, "$1.js'").replace(/[ \t]+$/gm, '');
+  stripTypeScriptTypes(code).replace(/(\b(?:from|import)\s+'\.[^']+)'/g, "$1.js'").replace(/[ \t]+$/gm, '');
 
 const files = collectFiles(entries, sources).map((path) => {
   const code = sources[path]!;

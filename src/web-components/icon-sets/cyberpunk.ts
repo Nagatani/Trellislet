@@ -41,4 +41,37 @@ export const cyberpunkIcons: ElementIconSet = {
   'trend-down': svg(
     '<path d="M3 7l6 6 4-4 6 6"/><path fill="currentColor" stroke="none" d="M13 19h8v-8z"/>',
   ),
+  'chevron-left': svg(
+    '<path fill="currentColor" stroke="none" d="M16 4v4l-4 4 4 4v4l-8-8z"/>',
+  ),
+  'chevron-right': svg(
+    '<path fill="currentColor" stroke="none" d="M8 4v4l4 4-4 4v4l8-8z"/>',
+  ),
+  'arrow-up': svg(
+    '<path d="M12 21v-3M12 16v-6"/><path fill="currentColor" stroke="none" d="M5 11h14l-7-8z"/>',
+  ),
+  'arrow-down': svg(
+    '<path d="M12 3v3M12 8v6"/><path fill="currentColor" stroke="none" d="M5 13h14l-7 8z"/>',
+  ),
+  sort: svg(
+    '<path fill="currentColor" stroke="none" d="M5 10.5h4l3-3 3 3h4l-7-7zM5 13.5h4l3 3 3-3h4l-7 7z"/>',
+  ),
+  search: svg(
+    '<path d="M7 3h6l4 4v6l-4 4H7l-4-4V7zM15 15l6 6"/>',
+  ),
+  calendar: svg(
+    '<path d="M3 5h18v13l-3 3H3zM8 2v5M16 2v5M3 10h18"/><path fill="currentColor" stroke="none" d="M7 13h3v3H7zM12 13h3v3h-3z"/>',
+  ),
+  'external-link': svg(
+    '<path d="M10 5H4v15h12l3-3v-3M11 13l6-6"/><path fill="currentColor" stroke="none" d="M12 3h9v9z"/>',
+  ),
+  file: svg(
+    '<path d="M5 3h9l5 5v13H8l-3-3z"/><path fill="currentColor" stroke="none" d="M13 3l6 6h-6z"/>',
+  ),
+  folder: svg(
+    '<path d="M3 4h6l3 3h9v10l-3 3H3z"/><path fill="currentColor" stroke="none" d="M13 14h5v2.5h-5z"/>',
+  ),
+  upload: svg(
+    '<path d="M12 17V9M4 15v5h13l3-3v-2"/><path fill="currentColor" stroke="none" d="M6 10h12l-6-7z"/>',
+  ),
 };

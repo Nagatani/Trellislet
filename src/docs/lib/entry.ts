@@ -38,6 +38,8 @@ export interface Entry {
   files?: (all: Values) => string[];
   /** Web Components 版。`file` は web-components/ 内のファイル名。 */
   element?: { file: string; html: (changed: Attributes, all: Values) => string };
+  /** 要素ではなく関数で同じことをする場合の、Web Components での書き方。 */
+  elementCode?: { name: string; code: (all: Values) => string };
 }
 
 export const select = (prop: string, options: string[], value: string, description: string): Control => ({

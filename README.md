@@ -2,8 +2,8 @@
 
 外部の UI ライブラリや CSS フレームワークに頼らない UI 部品集です。必要なファイルだけを自分のプロジェクトにコピーして使います。
 
-- **56 種の React 部品**と、**22 種の Web Components**。見積書や稟議書を組める帳票の部品も含む
-- 同じ見た目を **3 つの形式**から選べる
+- **56 種の部品**を、React（2 形式）と Web Components の **3 つの形式すべて**で使える。見積書や稟議書を組める帳票の部品も含む
+- どの形式でも同じ見た目
 - **8 テーマ × ライト / ダーク**を属性だけで切り替え
 - 部品が使うアイコンを、**5 種のセット**からまとめて切り替え
 - ランタイム依存なし（React 版が必要とするのは React 19 だけ）
@@ -108,6 +108,24 @@ import './trellislet/web-components/tl-switch';
 ```
 
 属性は kebab-case（`full-width`）、プロパティは camelCase（`fullWidth`）です。真偽値の属性は、付いていれば真になります。操作は `tl-change` などのイベントで届き、値は `event.detail` に入ります。入力系の要素は `<form>` と `FormData` にそのまま載ります。
+
+一覧や表のデータは、属性に JSON で書くか、同じ名前のプロパティに配列を代入します。`tl-select`、`tl-combobox`、`tl-radio-group`、`tl-segmented-control` の選択肢は `<option>` でも書けます。
+
+```html
+<tl-select label="言語" name="lang">
+  <option value="ja">日本語</option>
+  <option value="en">English</option>
+</tl-select>
+<tl-timeline items='[{"time":"4 月 2 日","title":"部長が承認","tone":"success"}]'></tl-timeline>
+<tl-data-table id="members" caption="メンバー"></tl-data-table>
+```
+
+```ts
+// 件数の多いデータや、関数を含む列はプロパティで渡す。中身を書き換えたら代入し直す
+Object.assign(document.querySelector('#members'), { columns, rows });
+```
+
+React 版で既定が `true` の props は、付けると止まる属性になります（`stepper={false}` → `no-stepper`）。見出しの `title` は `heading` です。属性・スロット・イベントは、各 `tl-*.ts` の冒頭にまとめています。
 
 <details>
 <summary><strong>素の HTML（ビルドなし）</strong></summary>
@@ -256,14 +274,14 @@ setIcons(retroIcons);
 
 ## 収録部品
 
-◆ は Web Components 版もあるものです。
+すべて 3 つの形式で使えます。Web Components の要素名は `tl-date-picker` のように kebab-case です。名前が違うものだけ、かっこ内に示します。
 
 | 分類 | 部品 |
 | --- | --- |
-| 基本・アクション | Button ◆、IconButton ◆（`<tl-button icon-only>`）、Badge ◆、Tag、Avatar ◆、ButtonGroup、Menu、Link、Kbd ◆、Divider ◆、IconSetProvider |
-| フォーム | TextInput ◆（`<tl-input>`）、Textarea、Select、Checkbox ◆、Switch ◆、RadioGroup、Slider ◆、NumberInput、Combobox、TagInput、Calendar、DatePicker、FileUpload、PinInput、SegmentedControl、FormSection |
-| フィードバック | Modal ◆、Drawer、Toast、Tooltip ◆、Alert ◆、Skeleton ◆、ProgressBar ◆（`<tl-progress>`）、Banner ◆、ConfirmDialog、Popover、EmptyState ◆、Spinner ◆ |
-| ナビゲーション・データ | Tabs ◆、Accordion ◆、Card ◆、DataTable、Pagination、CommandPalette、Breadcrumb、Stepper ◆、Timeline、TreeView、SideNav、PageHeader、Stat ◆ |
+| 基本・アクション | Button、IconButton（`<tl-button icon-only>`）、Badge、Tag、Avatar、ButtonGroup、Menu、Link、Kbd、Divider、IconSetProvider（`setIcons()`） |
+| フォーム | TextInput（`<tl-input>`）、Textarea、Select、Checkbox、Switch、RadioGroup、Slider、NumberInput、Combobox、TagInput、Calendar、DatePicker、FileUpload、PinInput、SegmentedControl、FormSection |
+| フィードバック | Modal、Drawer、Toast、Tooltip、Alert、Skeleton、ProgressBar（`<tl-progress>`）、Banner、ConfirmDialog、Popover、EmptyState、Spinner |
+| ナビゲーション・データ | Tabs、Accordion、Card、DataTable、Pagination、CommandPalette、Breadcrumb、Stepper、Timeline、TreeView、SideNav、PageHeader、Stat |
 | 帳票・書類 | DescriptionList、LedgerTable（明細表）、ApprovalStamps（押印欄）、ClauseList（条文）、DocumentSheet（紙面） |
 
 対応ブラウザは、Popover API、`:has()`、`@layer` が使える現行の Chrome、Edge、Firefox、Safari です。
@@ -280,14 +298,16 @@ setIcons(retroIcons);
 
 `icon-sets/` は `node scripts/import-icons.ts <Glyphlet の場所>` で取り込み直せます。
 
-**編集するのは `src/components/` と、`src/web-components/` の生成区間の外だけです。** `src/react-layer/` は生成物なので直接編集しません。
+**編集するのは `src/components/` と、`src/web-components/` の生成区間の外だけです。** `src/react-layer/` と `src/web-components/lib/` の `date`・`position`・`values` は生成物なので直接編集しません。
 
 部品を足す手順：
 
 1. `src/components/` に `Name.tsx` と `Name.module.css` を作る。最上位のクラスは `.root`、状態は `data-*` 属性で表す
 2. `src/components/index.ts` に加える
 3. `src/docs/registry.tsx` か `src/docs/entries-more.tsx` にページの定義を加える
-4. `npm run generate && npm test`
+4. `src/web-components/tl-name.ts` に Web Components 版を書き、`index.ts` に加える。CSS は `// #region styles: Name` の区間に生成される
+5. `src/docs/entries-elements.ts` か、ページの定義の `element` に例を加える
+6. `npm run generate && npm test`（Web Components 版の書き忘れも検査する）
 
 `main` に入った変更は、テストとビルドを通ると GitHub Pages に自動で公開されます。
 

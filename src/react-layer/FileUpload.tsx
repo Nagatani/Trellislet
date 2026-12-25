@@ -5,7 +5,10 @@ import { IconButton } from './IconButton';
 import { cx } from './lib/cx';
 import { CloseIcon, FileIcon, UploadIcon } from './lib/icons';
 import { useControllable } from './lib/useControllable';
+import { accepts, formatBytes } from './lib/values';
 import './FileUpload.css';
+
+export { formatBytes } from './lib/values';
 
 export interface FileUploadProps {
   value?: File[];
@@ -27,22 +30,6 @@ export interface FileUploadProps {
   required?: boolean;
   id?: string;
   className?: string;
-}
-
-const UNITS = ['B', 'KB', 'MB', 'GB'];
-
-export function formatBytes(bytes: number): string {
-  const unit = Math.min(UNITS.length - 1, bytes > 0 ? Math.floor(Math.log2(bytes) / 10) : 0);
-  const value = bytes / 1024 ** unit;
-  return `${unit === 0 || value >= 100 ? Math.round(value) : value.toFixed(1)} ${UNITS[unit]}`;
-}
-
-function accepts(file: File, accept: string): boolean {
-  const rules = accept.split(',').map((rule) => rule.trim().toLowerCase()).filter(Boolean);
-  const [name, type] = [file.name.toLowerCase(), file.type.toLowerCase()];
-  return rules.length === 0 || rules.some((rule) =>
-    rule.startsWith('.') ? name.endsWith(rule) : rule.endsWith('/*') ? type.startsWith(rule.slice(0, -1)) : type === rule,
-  );
 }
 
 /** ファイルを選ぶか、ドラッグして置く欄。送信は `onValueChange` で受け取った File で行う。 */

@@ -4,7 +4,10 @@ import { Field, fieldAria } from './Field';
 import { cx } from './lib/cx';
 import { MinusIcon, PlusIcon } from './lib/icons';
 import { useControllable } from './lib/useControllable';
+import { decimals, parseNumber } from './lib/values';
 import './NumberInput.css';
+
+export { parseNumber } from './lib/values';
 
 export interface NumberInputProps
   extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'size' | 'type' | 'min' | 'max' | 'step' | 'prefix'> {
@@ -27,15 +30,6 @@ export interface NumberInputProps
   error?: ReactNode;
   variant?: 'outline' | 'filled';
   size?: 'sm' | 'md' | 'lg';
-}
-
-const decimals = (value: number) => (String(value).split('.')[1] ?? '').length;
-
-/** 全角の数字や桁区切りを受け付けて数にする。空欄は `null`、数でなければ `undefined`。 */
-export function parseNumber(text: string): number | null | undefined {
-  const plain = text.normalize('NFKC').replace(/[,\s]/g, '').replace(/^[−ー]/, '-');
-  if (plain === '') return null;
-  return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : undefined;
 }
 
 /** 金額や数量の入力欄。確定時に範囲へ収め、桁を区切る。 */

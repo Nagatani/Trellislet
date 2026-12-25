@@ -1,6 +1,6 @@
 /** 画面に表示する実ファイルの中身。量が多いので、この単位で遅延読み込みする。 */
 const raw = import.meta.glob<string>(
-  ['../components/**/*.{ts,tsx,css}', '../react-layer/**/*.{ts,tsx,css}', '../web-components/*.ts', '../theme/tokens.css'],
+  ['../components/**/*.{ts,tsx,css}', '../react-layer/**/*.{ts,tsx,css}', '../web-components/*.ts', '../web-components/lib/*.ts', '../theme/tokens.css'],
   { query: '?raw', import: 'default', eager: true },
 );
 

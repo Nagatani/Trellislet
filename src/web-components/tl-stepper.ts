@@ -1,4 +1,5 @@
-import { icons, setAttribute, TlElement } from './tl-base';
+import { h, icon, patch, type Content } from './lib/render';
+import { TlElement } from './tl-base';
 
 // #region styles: Stepper
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
@@ -256,57 +257,77 @@ button.tl-stepper__body:focus-visible {
 `;
 // #endregion
 
+export interface StepItem {
+  id: string;
+  label: Content;
+  description?: Content;
+  /** 差し戻しや入力の不備。 */
+  error?: boolean;
+}
+
+const STATE_LABEL = { done: '完了', current: '現在', todo: '未着手', error: '要確認' };
+
 /**
  * `<tl-stepper steps="入力,確認,完了" current="1"></tl-stepper>`
  *
- * `current` は 0 から数える。段階の数を渡すとすべて完了になる。
+ * - `current` は 0 から数える。段階の数を渡すとすべて完了になる
+ * - 補足や不備を示すには、`steps` の代わりに `items`（`[{ id, label, description, error }]`）で渡す
+ * - `clickable` を付けると、済んだ段階を押せる。押すと `tl-select`（`detail.id`、`detail.index`）が届く
  */
 export class TlStepper extends TlElement {
   static override props = {
     steps: '',
     current: 0,
+    clickable: false,
     variant: 'circle',
     orientation: 'horizontal',
     size: 'md',
     label: '手順',
   };
+  static override data = { items: [] };
   static override styles = `${styles}
 :host { display: block; }`;
 
   declare steps: string;
   declare current: number;
+  declare clickable: boolean;
   declare variant: 'circle' | 'arrow' | 'bar';
   declare orientation: 'horizontal' | 'vertical';
   declare size: 'sm' | 'md' | 'lg';
   declare label: string;
+  declare items: StepItem[];
 
   protected template() {
-    return `
-      <ol class="tl-stepper" part="base"></ol>`;
+    return '<ol class="tl-stepper" part="base"></ol>';
   }
 
   protected update() {
+    const { current, variant } = this;
     const base = this.$('.tl-stepper');
-    base.dataset.variant = this.variant;
-    base.dataset.orientation = this.variant === 'arrow' ? 'horizontal' : this.orientation;
+    base.dataset.variant = variant;
+    base.dataset.orientation = variant === 'arrow' ? 'horizontal' : this.orientation;
     base.dataset.size = this.size;
     base.setAttribute('aria-label', this.label);
-    base.innerHTML = this.steps.split(',').filter(Boolean).map((_, index) => {
-      const state = index < this.current ? 'done' : index === this.current ? 'current' : 'todo';
-      const marker = `<span class="tl-stepper__marker" aria-hidden="true">${state === 'done' ? icons.check() : index + 1}</span>`;
-      return `
-        <li class="tl-stepper__step" data-state="${state}">
-          <span class="tl-stepper__body">${this.variant === 'bar' ? '' : marker}<span class="tl-stepper__text"
-            ><span class="tl-stepper__label"></span><span class="tl-stepper__state">（${{ done: '完了', current: '現在', todo: '未着手' }[state]}）</span></span></span>
-        </li>`;
-    }).join('');
-    // 利用者の文字は HTML として解釈しない
-    const labels = this.steps.split(',').filter(Boolean);
-    base.querySelectorAll('.tl-stepper__step').forEach((step, index) => {
-      setAttribute(step, 'data-passed', index < this.current);
-      setAttribute(step, 'aria-current', index === this.current && 'step');
-      step.querySelector('.tl-stepper__label')!.textContent = labels[index]!.trim();
-    });
+    const items: StepItem[] = this.items.length > 0
+      ? this.items
+      : this.steps.split(',').filter(Boolean).map((label) => ({ id: label.trim(), label: label.trim() }));
+    patch(base, items.map(({ id, label, description, error }, index) => {
+      const state = error ? 'error' : index < current ? 'done' : index === current ? 'current' : 'todo';
+      const button = this.clickable && index < current;
+      return h('li', {
+        class: 'tl-stepper__step', 'data-state': state, 'data-passed': index < current, 'aria-current': index === current ? 'step' : undefined,
+      },
+      h(button ? 'button' : 'span', {
+        class: 'tl-stepper__body', type: button ? 'button' : undefined,
+        onclick: button ? () => this.emit('tl-select', { id, index }) : undefined,
+      },
+      variant !== 'bar' && h('span', { class: 'tl-stepper__marker', 'aria-hidden': 'true' },
+        state === 'done' ? icon('check') : state === 'error' ? icon('close') : index + 1),
+      h('span', { class: 'tl-stepper__text' },
+        h('span', { class: 'tl-stepper__label' }, label),
+        h('span', { class: 'tl-stepper__state' }, `（${STATE_LABEL[state]}）`),
+        description !== undefined && h('span', { class: 'tl-stepper__description' }, description))));
+    }));
   }
 }
 
