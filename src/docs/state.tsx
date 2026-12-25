@@ -11,7 +11,7 @@ import * as elementSets from './element-icon-sets';
 import type { Format } from './lib/files';
 
 export type Lib = typeof modulesLib;
-export type Theme = 'minimal' | 'soft' | 'brutal' | 'formal' | 'classic' | 'cyber';
+export type Theme = 'minimal' | 'soft' | 'brutal' | 'formal' | 'classic' | 'cyber' | 'wa' | 'showa';
 export type IconSetName = 'standard' | 'modern' | 'organic' | 'retro' | 'cyberpunk';
 export type Mode = 'light' | 'dark';
 
@@ -22,6 +22,8 @@ export const THEMES: Array<{ value: Theme; label: string }> = [
   { value: 'formal', label: 'Formal' },
   { value: 'classic', label: 'Classic' },
   { value: 'cyber', label: 'Cyber' },
+  { value: 'wa', label: 'Wa' },
+  { value: 'showa', label: 'Showa' },
 ];
 
 export const ICON_SETS: Array<{ value: IconSetName; label: string; icons: IconSet }> = [

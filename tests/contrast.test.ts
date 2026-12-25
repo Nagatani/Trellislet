@@ -59,7 +59,7 @@ const UI_PAIRS: Array<[string, string]> = [
   ]),
 ];
 
-describe.each(['minimal', 'soft', 'brutal', 'formal', 'classic', 'cyber'])('%s', (theme) => {
+describe.each(['minimal', 'soft', 'brutal', 'formal', 'classic', 'cyber', 'wa', 'showa'])('%s', (theme) => {
   it.each(['light', 'dark'])('%s のコントラスト比が基準を満たす', (mode) => {
     const tokens = resolveTokens(theme, mode);
     const failures = [
