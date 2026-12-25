@@ -10,7 +10,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.4;
+  line-height: var(--tl-leading-snug);
 }
 
 .tl-tree-view[data-size='sm'] {
@@ -101,7 +101,7 @@ const styles = /* css */ `
   color: var(--tl-text-muted);
   font-size: 0.875em;
   font-variant-numeric: tabular-nums;
-  font-weight: 400;
+  font-weight: var(--tl-weight-regular);
 }
 
 @media (prefers-reduced-motion: reduce) {

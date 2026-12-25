@@ -18,10 +18,27 @@ const FORMS = 'フォーム';
 const FEEDBACK = 'フィードバック';
 const DATA = 'ナビゲーション・データ';
 export const DOCUMENTS = '帳票・書類';
+export const TYPOGRAPHY = '文字';
+
+export const ARTICLE = `<h2>活版印刷のはじまり</h2>
+<p>金属の<mark>活字を組んで刷る</mark>方法は、15 世紀に広まりました。文字の大きさは<em>号数</em>で呼ばれ、<a href="#/components/prose">今の組版</a>にも名残があります。</p>
+<h3>用語</h3>
+<ul>
+  <li><strong>字送り</strong>：隣の文字までの距離</li>
+  <li><ruby>行間<rt>ぎょうかん</rt></ruby>：行と行のあいだ</li>
+</ul>
+<blockquote><p>読みやすさは、余白で決まる。</p></blockquote>
+<table>
+  <thead><tr><th>号数</th><th>ポイント</th></tr></thead>
+  <tbody><tr><td>五号</td><td>10.5</td></tr><tr><td>四号</td><td>13.75</td></tr></tbody>
+</table>
+<p>CSS では <code>line-height</code> で指定します。</p>`;
 
 /** 空の文字列と false を除く。 */
 const filled = (all: Values): Attributes =>
   Object.fromEntries(Object.entries(all).filter(([, value]) => value !== '' && value !== false)) as Attributes;
+
+const headingProps = ({ level, align, ...all }: Values): Attributes => ({ ...(level !== 2 && { level }), ...filled(all), ...(align !== 'start' && { align }) });
 
 const field = (label: string, description = ''): Control[] => [
   select('variant', ['outline', 'filled'], 'outline', '見た目'),
@@ -230,6 +247,48 @@ ${jsx('Menu', { label, items: raw('items'), onSelect: raw('run'), ...omit(change
     files: ({ icons }) => (icons === 'standard' ? [] : [`icon-sets/${icons}`]),
   },
   // ---------- フォーム
+  {
+    id: 'heading', name: 'Heading', jp: '見出し', category: TYPOGRAPHY,
+    summary: '見出しです。階層と大きさを別々に決められ、7 種の飾りから選べます。theme はテーマごとに形が変わります。',
+    controls: [
+      text('children', '夏季休業のお知らせ', '見出しの文字'),
+      select('decoration', ['none', 'theme', 'underline', 'bar', 'double', 'marker', 'lines'], 'theme', '飾り'),
+      num('level', 2, 1, 6, '階層。h1〜h6 になる'),
+      select('size', ['', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl'], '', '文字の大きさ。省略時は階層で決まる'),
+      select('align', ['start', 'center', 'end'], 'start', '揃え'), text('eyebrow', '', '上に添える短い文字'),
+    ],
+    render: ({ size, ...props }, lib) => <div className="dx-wide"><lib.Heading {...props} size={size || undefined} /></div>,
+    code: (_changed, { children, ...all }) => jsx('Heading', headingProps(all), children),
+    element: { file: 'tl-heading', html: (_changed, { children, ...all }) => html('tl-heading', headingProps(all), escapeHtml(children)) },
+  },
+  {
+    id: 'text', name: 'Text', jp: '本文・強調', category: TYPOGRAPHY,
+    summary: '見出し以外の文字です。大きさ、色、太さに加えて、マーカーや圏点などの飾りを付けられます。',
+    controls: [
+      text('children', '提出の締め切りは 4 月 30 日です。', '文字'),
+      select('decoration', ['none', 'marker', 'underline', 'wavy', 'dots', 'strike'], 'none', '飾り。dots は圏点'),
+      select('size', ['', '2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'], '', '文字の大きさ。省略時は本文の大きさ'),
+      select('tone', ['', 'muted', 'accent', 'success', 'warning', 'danger', 'info'], '', '文字の色'),
+      select('weight', ['', 'regular', 'medium', 'bold'], '', '太さ'), select('font', ['', 'body', 'heading', 'mono'], '', '書体'),
+      select('align', ['', 'start', 'center', 'end', 'justify'], '', '揃え'),
+      bool('tabular', '数字の幅をそろえる'), num('lines', 0, 0, 5, '省略するまでの行数。0 なら省略しない'),
+    ],
+    props: [{ name: 'as', type: "'p' | 'div' | 'figcaption' | 'span' | 'strong' | 'em' | 'small' | 'label' | 'time'", description: '描画する要素。文中では span など（Web Components では inline 属性）' }],
+    render: ({ children, ...props }, lib) => <div className="dx-wide"><lib.Text {...filled(props)}>{children}</lib.Text></div>,
+    code: (changed, { children }) => jsx('Text', filled(omit(changed, 'children')), children),
+    element: { file: 'tl-text', html: (changed, { children }) => html('tl-text', filled(omit(changed, 'children')), escapeHtml(children)) },
+  },
+  {
+    id: 'prose', name: 'Prose', jp: '文章', category: TYPOGRAPHY,
+    summary: '記事や規約など、素の HTML をまとめて整えます。Markdown から作った HTML にもそのまま使えます。',
+    controls: [
+      size, select('headings', ['theme', 'plain'], 'theme', 'h2 と h3 の飾り。theme はテーマごとに形が変わる'),
+      bool('indent', '段落の頭を 1 字下げる'), bool('dropCap', '最初の 1 文字を大きくする'), bool('wide', '幅いっぱいに広げる'),
+    ],
+    render: (props, lib) => <lib.Prose {...props} dangerouslySetInnerHTML={{ __html: ARTICLE }} />,
+    code: (changed) => jsx('Prose', changed, ARTICLE),
+    element: { file: 'tl-prose', html: (changed) => html('tl-prose', changed, ARTICLE) },
+  },
   {
     id: 'number-input', name: 'NumberInput', jp: '数値入力', category: FORMS,
     summary: '金額や数量の欄です。全角の数字も受け付け、3 桁ごとに区切ります。',

@@ -9,6 +9,8 @@ export const FORMAT_DIR: Record<Format, string> = {
 };
 
 export const TOKENS = 'theme/tokens.css';
+/** 素の HTML の既定の文字。任意だが、書き出しには含める。 */
+export const BASE = 'theme/base.css';
 
 const IMPORT = /(?:\bfrom|\bimport)\s+'(\.[^']+)'/g;
 
@@ -21,7 +23,7 @@ function resolvePath(from: string, specifier: string): string {
   return parts.join('/');
 }
 
-/** 入口のファイルから相対 import をたどり、必要なファイルを近い順に返す。最後に tokens.css を加える。 */
+/** 入口のファイルから相対 import をたどり、必要なファイルを近い順に返す。最後に theme/ の CSS を加える。 */
 export function collectFiles(entries: string[], sources: Record<string, string>): string[] {
   const found = new Set<string>(entries);
   for (const path of found) {
@@ -34,5 +36,5 @@ export function collectFiles(entries: string[], sources: Record<string, string>)
       found.add(target);
     }
   }
-  return [...found, TOKENS];
+  return [...found, TOKENS, BASE];
 }

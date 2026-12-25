@@ -46,6 +46,7 @@ const TEXT_PAIRS: Array<[string, string]> = [
     ['text', `${tone}-soft`],
   ]),
   ['text', 'selected'],
+  ['text', 'marker'],
   ['on-accent', 'accent-hover'],
   ['on-danger', 'danger-hover'],
   ['on-inverse', 'inverse'],

@@ -2,10 +2,11 @@
 
 外部の UI ライブラリや CSS フレームワークに頼らない UI 部品集です。必要なファイルだけを自分のプロジェクトにコピーして使います。
 
-- **56 種の部品**を、React（2 形式）と Web Components の **3 つの形式すべて**で使える。見積書や稟議書を組める帳票の部品も含む
+- **59 種の部品**を、React（2 形式）と Web Components の **3 つの形式すべて**で使える。見積書や稟議書を組める帳票の部品も含む
 - どの形式でも同じ見た目
 - **8 テーマ × ライト / ダーク**を属性だけで切り替え
-- 部品が使うアイコンを、**5 種のセット**からまとめて切り替え
+- 部品が使うアイコンを、**6 種のセット**からまとめて切り替え
+- **文字の大きさを 4 段階**で切り替え。行間、字間、見出しの飾りもトークンで決まる
 - ランタイム依存なし（React 版が必要とするのは React 19 だけ）
 
 **ショーケース：https://nagatani.github.io/Trellislet/**
@@ -248,6 +249,49 @@ apply();
 
 `:root` への指定は全テーマと両モードに効きます。片方だけ変えるときは `[data-mode='dark']` のように絞ってください。
 
+## タイポグラフィ
+
+```html
+<html data-theme="soft" data-text-size="lg">
+```
+
+`data-text-size` は `sm`、`md`（既定）、`lg`、`xl` です。文字と一緒に、ボタンや入力欄の高さも変わります。`html` 以外の要素にも付けられます。単位は rem なので、ブラウザの文字サイズの設定にも従います。
+
+素の HTML（`body`、`h1`〜`h6`、`code` など）にも既定の書体と大きさを付けるには、`base.css` を部品より先に読み込みます。任意です。いちばん弱いレイヤーにあるので、自分の CSS で上書きできます。
+
+```ts
+import './trellislet/theme/tokens.css';
+import './trellislet/theme/base.css';
+```
+
+| トークン | 内容 |
+| --- | --- |
+| `--tl-text-scale` | 全体の倍率 |
+| `--tl-text-2xs`〜`--tl-text-4xl` | 文字の大きさ。部品の中の文字は `md`（14px）が基準 |
+| `--tl-text-body` | 本文の大きさ。既定は `lg`（16px） |
+| `--tl-leading-none` / `tight` / `snug` / `normal` / `relaxed` / `loose` | 行間（1〜1.8） |
+| `--tl-weight-regular` / `medium` / `bold` | 太さ |
+| `--tl-font` / `--tl-font-heading` / `--tl-font-mono` | 書体 |
+| `--tl-heading-tracking` | 見出しの字間 |
+| `--tl-heading-bar` / `line` / `pad-start` / `pad-end` | 見出しの飾り `theme` の、左の線、下の線、それぞれの余白 |
+| `--tl-marker` | マーカーの色 |
+
+部品は 3 つあります。
+
+```tsx
+<Heading level={2} decoration="theme" eyebrow="お知らせ">夏季休業について</Heading>
+<Text>締め切りは<Text as="span" decoration="marker">4 月 30 日</Text>です。</Text>
+<Prose>{/* 記事や規約など、素の HTML をまとめて整える */}</Prose>
+```
+
+```html
+<tl-heading level="2" decoration="theme" eyebrow="お知らせ">夏季休業について</tl-heading>
+<tl-text>締め切りは<tl-text inline decoration="marker">4 月 30 日</tl-text>です。</tl-text>
+<tl-prose><h2>見出し</h2><p>本文</p></tl-prose>
+```
+
+`Prose` の中身は要素名の強さで指定しているので、部品やクラスの指定が勝ちます。
+
 ## アイコン
 
 部品の中の ×、チェック、矢印、状態の印などは、まとめて差し替えられます。[Glyphlet](https://github.com/Nagatani/Glyphlet) の 6 セット（`modern`、`organic`、`retro`、`cyberpunk`、`wa`、`showa`）から、部品が使う分を同梱しています。
@@ -279,6 +323,7 @@ setIcons(retroIcons);
 | 分類 | 部品 |
 | --- | --- |
 | 基本・アクション | Button、IconButton（`<tl-button icon-only>`）、Badge、Tag、Avatar、ButtonGroup、Menu、Link、Kbd、Divider、IconSetProvider（`setIcons()`） |
+| 文字 | Heading（見出し）、Text（本文・強調）、Prose（文章） |
 | フォーム | TextInput（`<tl-input>`）、Textarea、Select、Checkbox、Switch、RadioGroup、Slider、NumberInput、Combobox、TagInput、Calendar、DatePicker、FileUpload、PinInput、SegmentedControl、FormSection |
 | フィードバック | Modal、Drawer、Toast、Tooltip、Alert、Skeleton、ProgressBar（`<tl-progress>`）、Banner、ConfirmDialog、Popover、EmptyState、Spinner |
 | ナビゲーション・データ | Tabs、Accordion、Card、DataTable、Pagination、CommandPalette、Breadcrumb、Stepper、Timeline、TreeView、SideNav、PageHeader、Stat |

@@ -1,5 +1,5 @@
 .root {
-  --_size: 1.5rem;
+  --_size: calc(1.5rem * var(--tl-text-scale));
 
   position: relative;
   display: inline-flex;
@@ -11,13 +11,13 @@
 }
 
 .root[data-size='sm'] {
-  --_size: 1rem;
+  --_size: calc(1rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-sm);
 }
 
 .root[data-size='lg'] {
-  --_size: 2.5rem;
+  --_size: calc(2.5rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-lg);
 }

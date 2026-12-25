@@ -1,6 +1,6 @@
 .root {
-  --_height: 1.375rem;
-  --_width: 2.375rem;
+  --_height: calc(1.375rem * var(--tl-text-scale));
+  --_width: calc(2.375rem * var(--tl-text-scale));
 
   position: relative;
   display: inline-grid;
@@ -9,19 +9,19 @@
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .root[data-size='sm'] {
-  --_height: 1.125rem;
-  --_width: 1.875rem;
+  --_height: calc(1.125rem * var(--tl-text-scale));
+  --_width: calc(1.875rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-sm);
 }
 
 .root[data-size='lg'] {
-  --_height: 1.75rem;
-  --_width: 3.125rem;
+  --_height: calc(1.75rem * var(--tl-text-scale));
+  --_width: calc(3.125rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-lg);
 }

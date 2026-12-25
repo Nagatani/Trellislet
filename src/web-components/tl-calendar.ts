@@ -6,7 +6,7 @@ import { TlElement } from './tl-base';
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
 const styles = /* css */ `
 .tl-calendar {
-  --_cell: 2.25rem;
+  --_cell: calc(2.25rem * var(--tl-text-scale));
 
   display: inline-block;
   box-sizing: border-box;
@@ -17,13 +17,13 @@ const styles = /* css */ `
 }
 
 .tl-calendar[data-size='sm'] {
-  --_cell: 1.875rem;
+  --_cell: calc(1.875rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-sm);
 }
 
 .tl-calendar[data-size='lg'] {
-  --_cell: 2.75rem;
+  --_cell: calc(2.75rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-lg);
 }
@@ -37,6 +37,7 @@ const styles = /* css */ `
 
 .tl-calendar__title {
   font-family: var(--tl-font-heading);
+  letter-spacing: var(--tl-heading-tracking);
   font-weight: var(--tl-weight-bold);
 }
 

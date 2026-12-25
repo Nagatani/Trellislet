@@ -3,6 +3,8 @@
  *
  *   <html data-theme="minimal | soft | brutal | formal | classic | cyber | wa | showa" data-mode="light | dark">
  *
+ *   文字の大きさは data-text-size="sm | md | lg | xl"。どの要素にも付けられる。
+ *
  * - 属性を省略すると minimal / light になる。
  * - data-theme と data-mode は同じ要素に付ける。html 以外の要素に付ければ部分適用もできる。
  * - すべて :where() で詳細度 0 にしてあるので、利用側は :root { --tl-accent: ... } だけで上書きできる。
@@ -13,12 +15,14 @@
 :where(:root) {
   --tl-font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
 
-  --tl-text-xs: 0.75rem;
-  --tl-text-sm: 0.8125rem;
-  --tl-text-md: 0.875rem;
-  --tl-text-lg: 1rem;
-  --tl-text-xl: 1.25rem;
-  --tl-text-2xl: 1.75rem;
+  --tl-weight-regular: 400;
+
+  --tl-leading-none: 1;
+  --tl-leading-tight: 1.25;
+  --tl-leading-snug: 1.4;
+  --tl-leading-normal: 1.5;
+  --tl-leading-relaxed: 1.6;
+  --tl-leading-loose: 1.8;
 
   --tl-space-1: 0.25rem;
   --tl-space-2: 0.5rem;
@@ -27,16 +31,48 @@
   --tl-space-5: 1.5rem;
   --tl-space-6: 2rem;
 
-  --tl-control-sm: 1.875rem;
-  --tl-control-md: 2.25rem;
-  --tl-control-lg: 2.75rem;
-
   --tl-duration-fast: 120ms;
   --tl-duration: 200ms;
   --tl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   --tl-z-overlay: 1000;
   --tl-z-toast: 1100;
+}
+
+/* ---------- 文字の大きさ：data-text-size="sm | md | lg | xl"。部品の高さも一緒に変わる ---------- */
+:where(:root, [data-text-size='md']) {
+  --tl-text-scale: 1;
+}
+
+:where([data-text-size='sm']) {
+  --tl-text-scale: 0.9375;
+}
+
+:where([data-text-size='lg']) {
+  --tl-text-scale: 1.125;
+}
+
+:where([data-text-size='xl']) {
+  --tl-text-scale: 1.25;
+}
+
+/* 倍率を変えた要素ごとに計算し直す */
+:where(:root, [data-text-size]) {
+  --tl-text-2xs: calc(0.6875rem * var(--tl-text-scale));
+  --tl-text-xs: calc(0.75rem * var(--tl-text-scale));
+  --tl-text-sm: calc(0.8125rem * var(--tl-text-scale));
+  --tl-text-md: calc(0.875rem * var(--tl-text-scale));
+  --tl-text-lg: calc(1rem * var(--tl-text-scale));
+  --tl-text-xl: calc(1.25rem * var(--tl-text-scale));
+  --tl-text-2xl: calc(1.75rem * var(--tl-text-scale));
+  --tl-text-3xl: calc(2.25rem * var(--tl-text-scale));
+  --tl-text-4xl: calc(3rem * var(--tl-text-scale));
+  /* 文章の既定の大きさ。部品の中の文字は md が基準 */
+  --tl-text-body: var(--tl-text-lg);
+
+  --tl-control-sm: calc(1.875rem * var(--tl-text-scale));
+  --tl-control-md: calc(2.25rem * var(--tl-text-scale));
+  --tl-control-lg: calc(2.75rem * var(--tl-text-scale));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -58,6 +94,11 @@
   --tl-focus-width: 2px;
   --tl-weight-medium: 500;
   --tl-weight-bold: 600;
+  --tl-heading-tracking: -0.01em;
+  --tl-heading-bar: 0 solid transparent;
+  --tl-heading-line: 1px solid var(--tl-border-strong);
+  --tl-heading-pad-start: 0em;
+  --tl-heading-pad-end: 0.35em;
   --tl-press: 0px;
   --tl-border-filled: transparent;
 }
@@ -75,6 +116,7 @@
   --tl-border-strong: #85858f;
   --tl-overlay: rgb(10 10 12 / 0.45);
   --tl-focus: #0b63d6;
+  --tl-marker: #ffe88a;
   --tl-inverse: #17171a;
   --tl-on-inverse: #fafafa;
 
@@ -121,6 +163,7 @@
   --tl-border-strong: #74747f;
   --tl-overlay: rgb(0 0 0 / 0.65);
   --tl-focus: #6aa9ff;
+  --tl-marker: #5c4a10;
   --tl-inverse: #ededf0;
   --tl-on-inverse: #17171a;
 
@@ -165,6 +208,11 @@
   --tl-focus-width: 3px;
   --tl-weight-medium: 600;
   --tl-weight-bold: 700;
+  --tl-heading-tracking: 0em;
+  --tl-heading-bar: 0.3em solid var(--tl-accent);
+  --tl-heading-line: 0 solid transparent;
+  --tl-heading-pad-start: 0.6em;
+  --tl-heading-pad-end: 0em;
   --tl-press: 0px;
   --tl-border-filled: transparent;
 
@@ -180,6 +228,7 @@
   --tl-border-strong: #728c8f;
   --tl-overlay: rgb(20 45 50 / 0.4);
   --tl-focus: #0a6f86;
+  --tl-marker: #bfeadf;
   --tl-inverse: #1c3135;
   --tl-on-inverse: #f3f9f9;
 
@@ -226,6 +275,7 @@
   --tl-border-strong: #7b9699;
   --tl-overlay: rgb(4 12 14 / 0.65);
   --tl-focus: #74d3dd;
+  --tl-marker: #1f5a50;
   --tl-inverse: #e4f0f0;
   --tl-on-inverse: #18262a;
 
@@ -271,6 +321,11 @@
   --tl-focus-width: 3px;
   --tl-weight-medium: 700;
   --tl-weight-bold: 800;
+  --tl-heading-tracking: -0.02em;
+  --tl-heading-bar: 0 solid transparent;
+  --tl-heading-line: 0.2em solid var(--tl-accent);
+  --tl-heading-pad-start: 0em;
+  --tl-heading-pad-end: 0.2em;
   --tl-press: 2px;
 
   color-scheme: light;
@@ -286,6 +341,7 @@
   --tl-border-filled: #000000;
   --tl-overlay: rgb(0 0 0 / 0.6);
   --tl-focus: #0037ff;
+  --tl-marker: #ffe14a;
   --tl-inverse: #000000;
   --tl-on-inverse: #ffffff;
 
@@ -333,6 +389,7 @@
   --tl-border-filled: #ffffff;
   --tl-overlay: rgb(0 0 0 / 0.75);
   --tl-focus: #5cd6ff;
+  --tl-marker: #6b4d00;
   --tl-inverse: #ffffff;
   --tl-on-inverse: #000000;
 
@@ -378,6 +435,11 @@
   --tl-focus-width: 2px;
   --tl-weight-medium: 600;
   --tl-weight-bold: 700;
+  --tl-heading-tracking: 0.01em;
+  --tl-heading-bar: 4px solid var(--tl-accent);
+  --tl-heading-line: 1px solid var(--tl-border-strong);
+  --tl-heading-pad-start: 0.6em;
+  --tl-heading-pad-end: 0.3em;
   --tl-press: 0px;
   --tl-border-filled: transparent;
 
@@ -393,6 +455,7 @@
   --tl-border-strong: #6f7e95;
   --tl-overlay: rgb(16 26 44 / 0.5);
   --tl-focus: #1a5fc4;
+  --tl-marker: #fbe6a2;
   --tl-inverse: #1a2436;
   --tl-on-inverse: #f5f7fa;
 
@@ -439,6 +502,7 @@
   --tl-border-strong: #7a8aa5;
   --tl-overlay: rgb(3 7 14 / 0.7);
   --tl-focus: #7fb0ff;
+  --tl-marker: #564512;
   --tl-inverse: #e6ebf3;
   --tl-on-inverse: #141b27;
 
@@ -484,6 +548,11 @@
   --tl-focus-width: 2px;
   --tl-weight-medium: 600;
   --tl-weight-bold: 700;
+  --tl-heading-tracking: 0.04em;
+  --tl-heading-bar: 0 solid transparent;
+  --tl-heading-line: 3px double var(--tl-accent);
+  --tl-heading-pad-start: 0em;
+  --tl-heading-pad-end: 0.35em;
   --tl-press: 0px;
   --tl-border-filled: transparent;
 
@@ -499,6 +568,7 @@
   --tl-border-strong: #857560;
   --tl-overlay: rgb(40 28 18 / 0.5);
   --tl-focus: #1d5c9e;
+  --tl-marker: #f3dca4;
   --tl-inverse: #2b241d;
   --tl-on-inverse: #faf6ec;
 
@@ -545,6 +615,7 @@
   --tl-border-strong: #928270;
   --tl-overlay: rgb(8 5 2 / 0.7);
   --tl-focus: #8ebdf0;
+  --tl-marker: #5a4420;
   --tl-inverse: #f1e9db;
   --tl-on-inverse: #1f1a15;
 
@@ -590,6 +661,11 @@
   --tl-focus-width: 2px;
   --tl-weight-medium: 600;
   --tl-weight-bold: 700;
+  --tl-heading-tracking: 0.02em;
+  --tl-heading-bar: 2px solid var(--tl-info);
+  --tl-heading-line: 1px dashed var(--tl-accent);
+  --tl-heading-pad-start: 0.6em;
+  --tl-heading-pad-end: 0.3em;
   --tl-press: 1px;
   --tl-border-filled: transparent;
 
@@ -605,6 +681,7 @@
   --tl-border-strong: #64748c;
   --tl-overlay: rgb(8 14 28 / 0.55);
   --tl-focus: #006c86;
+  --tl-marker: #a8f0fb;
   --tl-inverse: #0b1220;
   --tl-on-inverse: #eaf6fb;
 
@@ -651,6 +728,7 @@
   --tl-border-strong: #667f9f;
   --tl-overlay: rgb(2 4 10 / 0.75);
   --tl-focus: #27e0f5;
+  --tl-marker: #0a5564;
   --tl-inverse: #e4f1fb;
   --tl-on-inverse: #0b0f19;
 
@@ -696,6 +774,11 @@
   --tl-focus-width: 2px;
   --tl-weight-medium: 600;
   --tl-weight-bold: 700;
+  --tl-heading-tracking: 0.08em;
+  --tl-heading-bar: 0 solid transparent;
+  --tl-heading-line: 1px solid var(--tl-accent);
+  --tl-heading-pad-start: 0em;
+  --tl-heading-pad-end: 0.45em;
   --tl-press: 0px;
   --tl-border-filled: transparent;
 
@@ -711,6 +794,7 @@
   --tl-border-strong: #75806a;
   --tl-overlay: rgb(24 32 20 / 0.5);
   --tl-focus: #23549c;
+  --tl-marker: #f6d6cd;
   --tl-inverse: #20261d;
   --tl-on-inverse: #f6f7f0;
 
@@ -757,6 +841,7 @@
   --tl-border-strong: #858876;
   --tl-overlay: rgb(4 5 3 / 0.72);
   --tl-focus: #90b8f2;
+  --tl-marker: #5e3a34;
   --tl-inverse: #efeee4;
   --tl-on-inverse: #181916;
 
@@ -802,6 +887,11 @@
   --tl-focus-width: 3px;
   --tl-weight-medium: 600;
   --tl-weight-bold: 700;
+  --tl-heading-tracking: 0.02em;
+  --tl-heading-bar: 0 solid transparent;
+  --tl-heading-line: 3px dotted var(--tl-accent);
+  --tl-heading-pad-start: 0em;
+  --tl-heading-pad-end: 0.35em;
   --tl-press: 0px;
 
   color-scheme: light;
@@ -817,6 +907,7 @@
   --tl-border-filled: #3a2416;
   --tl-overlay: rgb(50 28 12 / 0.55);
   --tl-focus: #00629e;
+  --tl-marker: #ffd47a;
   --tl-inverse: #3a2416;
   --tl-on-inverse: #fff6e0;
 
@@ -864,6 +955,7 @@
   --tl-border-filled: #120a05;
   --tl-overlay: rgb(10 5 2 / 0.72);
   --tl-focus: #7cc8f0;
+  --tl-marker: #6b4410;
   --tl-inverse: #fbeed3;
   --tl-on-inverse: #2a1c13;
 

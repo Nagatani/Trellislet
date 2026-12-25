@@ -17,7 +17,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .tl-command-palette[data-size='sm'] {
@@ -74,7 +74,7 @@ const styles = /* css */ `
   flex: 1;
   box-sizing: border-box;
   min-width: 0;
-  height: 3.25rem;
+  height: calc(3.25rem * var(--tl-text-scale));
   margin: 0;
   padding: 0;
   border: 0;

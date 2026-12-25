@@ -20,7 +20,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .tl-data-table[data-size='sm'] {

@@ -16,7 +16,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-sm);
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .tl-field__label {
@@ -67,7 +67,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.4;
+  line-height: var(--tl-leading-snug);
 }
 
 .tl-number-input[data-size='sm'] {

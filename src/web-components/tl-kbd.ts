@@ -10,12 +10,12 @@ const styles = /* css */ `
   color: var(--tl-text-muted);
   font-family: var(--tl-font-mono);
   font-size: var(--tl-text-xs);
-  line-height: 1;
+  line-height: var(--tl-leading-none);
   white-space: nowrap;
 }
 
 .tl-kbd[data-size='sm'] {
-  font-size: 0.6875rem;
+  font-size: var(--tl-text-2xs);
 }
 
 .tl-kbd[data-size='lg'] {

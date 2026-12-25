@@ -13,7 +13,7 @@
   color: var(--_fg);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .root[data-size='sm'] {

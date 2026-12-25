@@ -6,7 +6,7 @@ import { setAttribute, TlFormElement } from './tl-base';
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
 const styles = /* css */ `
 .tl-radio-group {
-  --_dot: 1.125rem;
+  --_dot: calc(1.125rem * var(--tl-text-scale));
 
   box-sizing: border-box;
   min-width: 0;
@@ -16,17 +16,17 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .tl-radio-group[data-size='sm'] {
-  --_dot: 1rem;
+  --_dot: calc(1rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-sm);
 }
 
 .tl-radio-group[data-size='lg'] {
-  --_dot: 1.375rem;
+  --_dot: calc(1.375rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-lg);
 }

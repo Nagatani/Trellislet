@@ -5,7 +5,7 @@ import { TlElement } from './tl-base';
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
 const styles = /* css */ `
 .tl-stepper {
-  --_marker: 1.875rem;
+  --_marker: calc(1.875rem * var(--tl-text-scale));
 
   display: flex;
   margin: 0;
@@ -13,18 +13,18 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.4;
+  line-height: var(--tl-leading-snug);
   list-style: none;
 }
 
 .tl-stepper[data-size='sm'] {
-  --_marker: 1.5rem;
+  --_marker: calc(1.5rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-sm);
 }
 
 .tl-stepper[data-size='lg'] {
-  --_marker: 2.375rem;
+  --_marker: calc(2.375rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-lg);
 }

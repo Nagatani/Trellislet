@@ -13,7 +13,7 @@ import {
 } from '../../components';
 import { DownloadIcon } from '../../components/lib/icons';
 import { CodeBlock, CopyButton } from '../CodeBlock';
-import { collectFiles, FORMAT_DIR, TOKENS, type Format } from '../lib/files';
+import { collectFiles, FORMAT_DIR, type Format } from '../lib/files';
 import { createZip } from '../lib/zip';
 import { ENTRIES, type Control, type Entry } from '../registry';
 import { FORMATS, useSettings } from '../state';
@@ -170,7 +170,7 @@ function FilesSection({ entry, format, code, extra }: { entry: Entry; format: Fo
     <>
       <div className="dx-section-head">
         <p className="dx-muted">
-          フォルダ構成を保ったまま、次の {files.length} ファイルをプロジェクトに置きます。<code>{TOKENS}</code> は全部品で共通です。
+          フォルダ構成を保ったまま、次の {files.length} ファイルをプロジェクトに置きます。<code>theme/</code> は全部品で共通です。
         </p>
         <div className="dx-row">
           <CopyButton text={everything} label="全部コピー" />

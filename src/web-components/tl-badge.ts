@@ -21,13 +21,13 @@ const styles = /* css */ `
   font-family: var(--tl-font);
   font-size: var(--tl-text-xs);
   font-weight: var(--tl-weight-medium);
-  line-height: 1.4;
+  line-height: var(--tl-leading-snug);
   white-space: nowrap;
 }
 
 .tl-badge[data-size='sm'] {
   padding: 0.1em 0.5em;
-  font-size: 0.6875rem;
+  font-size: var(--tl-text-2xs);
 }
 
 .tl-badge[data-size='lg'] {

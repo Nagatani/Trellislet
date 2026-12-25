@@ -13,6 +13,7 @@
         try {
           const saved = JSON.parse(localStorage.getItem('trellislet') ?? '{}');
           root.theme = saved.theme ?? 'minimal';
+          root.textSize = saved.textSize ?? 'md';
           root.mode = saved.mode ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         } catch {}
       })();

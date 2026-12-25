@@ -16,7 +16,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.6;
+  line-height: var(--tl-leading-relaxed);
 }
 
 .tl-modal[data-state='closing'] {
@@ -72,12 +72,13 @@ const styles = /* css */ `
 
 .tl-modal__title {
   font-family: var(--tl-font-heading);
+  letter-spacing: var(--tl-heading-tracking);
   margin: 0;
   padding-inline-end: 2.5rem;
   color: inherit;
-  font-size: 1.125rem;
+  font-size: calc(1.125rem * var(--tl-text-scale));
   font-weight: var(--tl-weight-bold);
-  line-height: 1.4;
+  line-height: var(--tl-leading-snug);
 }
 
 .tl-modal__description {
@@ -185,17 +186,17 @@ const styles = /* css */ `
   flex: none;
   width: var(--tl-control-md);
   padding: 0;
-  font-size: 1.125rem;
+  font-size: calc(1.125rem * var(--tl-text-scale));
 }
 
 .tl-button[data-icon-only][data-size='sm'] {
   width: var(--tl-control-sm);
-  font-size: 1rem;
+  font-size: var(--tl-text-lg);
 }
 
 .tl-button[data-icon-only][data-size='lg'] {
   width: var(--tl-control-lg);
-  font-size: 1.375rem;
+  font-size: calc(1.375rem * var(--tl-text-scale));
 }
 
 .tl-button[data-variant='primary'] {

@@ -18,7 +18,7 @@ const styles = /* css */ `
   color: var(--_fg);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .tl-banner[data-size='sm'] {
@@ -137,17 +137,17 @@ const styles = /* css */ `
   flex: none;
   width: var(--tl-control-md);
   padding: 0;
-  font-size: 1.125rem;
+  font-size: calc(1.125rem * var(--tl-text-scale));
 }
 
 .tl-button[data-icon-only][data-size='sm'] {
   width: var(--tl-control-sm);
-  font-size: 1rem;
+  font-size: var(--tl-text-lg);
 }
 
 .tl-button[data-icon-only][data-size='lg'] {
   width: var(--tl-control-lg);
-  font-size: 1.375rem;
+  font-size: calc(1.375rem * var(--tl-text-scale));
 }
 
 .tl-button[data-variant='primary'] {

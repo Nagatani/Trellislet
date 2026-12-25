@@ -4,7 +4,7 @@ import { icons, setAttribute, TlFormElement } from './tl-base';
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
 const styles = /* css */ `
 .tl-checkbox {
-  --_box: 1.125rem;
+  --_box: calc(1.125rem * var(--tl-text-scale));
 
   position: relative;
   display: inline-grid;
@@ -13,17 +13,17 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .tl-checkbox[data-size='sm'] {
-  --_box: 1rem;
+  --_box: calc(1rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-sm);
 }
 
 .tl-checkbox[data-size='lg'] {
-  --_box: 1.375rem;
+  --_box: calc(1.375rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-lg);
 }

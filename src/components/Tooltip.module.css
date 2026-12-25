@@ -17,8 +17,8 @@
   color: var(--tl-on-inverse);
   font-family: var(--tl-font);
   font-size: var(--tl-text-sm);
-  font-weight: 400;
-  line-height: 1.5;
+  font-weight: var(--tl-weight-regular);
+  line-height: var(--tl-leading-normal);
   white-space: normal;
   overflow-wrap: anywhere;
   animation: tl-tooltip-in var(--tl-duration-fast) both;

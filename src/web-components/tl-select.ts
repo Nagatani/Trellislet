@@ -17,7 +17,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-sm);
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .tl-field__label {
@@ -71,7 +71,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.4;
+  line-height: var(--tl-leading-snug);
   text-align: start;
   cursor: pointer;
 }
@@ -158,7 +158,7 @@ const styles = /* css */ `
   gap: var(--tl-space-2);
   padding: 0.4375rem 0.5rem;
   border-radius: var(--tl-radius-sm);
-  line-height: 1.4;
+  line-height: var(--tl-leading-snug);
   cursor: pointer;
 }
 
@@ -183,7 +183,7 @@ const styles = /* css */ `
   display: block;
   color: var(--tl-text-muted);
   font-size: var(--tl-text-xs);
-  font-weight: 400;
+  font-weight: var(--tl-weight-regular);
 }
 
 .tl-select__check {
