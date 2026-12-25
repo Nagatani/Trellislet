@@ -59,7 +59,9 @@ src/components/Button.tsx + Button.module.css   ← 手で編集する原本
 | 線 | `--tl-border`（装飾） `--tl-border-strong`（入力欄の輪郭、3:1 以上） | |
 | 意味色 | `accent` `success` `warning` `danger` `info` × 塗り / `on-*` / `*-soft` / `*-text` | 4 点で 1 組 |
 | 形 | `--tl-radius-*` `--tl-border-width` `--tl-shadow-*` `--tl-press` | テーマの性格を決める |
-| 寸法 | `--tl-control-sm/md/lg` `--tl-space-*` `--tl-text-*` | テーマ間で共通 |
+| 寸法 | `--tl-control-sm/md/lg` `--tl-space-*` | テーマ間で共通 |
+| 文字 | `--tl-text-*` `--tl-leading-*` `--tl-weight-*` | 大きさと行間はテーマ間で共通 |
+| 見出し | `--tl-font-heading` `--tl-heading-*` `--tl-marker` | テーマの性格を決める |
 | 動き | `--tl-duration` `--tl-ease` | 動きを減らす設定では 0ms |
 
 ### テーマ
@@ -78,6 +80,14 @@ src/components/Button.tsx + Button.module.css   ← 手で編集する原本
 コントラスト基準：本文と各 `on-*` は 4.5:1 以上、入力欄の輪郭、塗り、フォーカスリングは 3:1 以上。全テーマの明暗を `tests/contrast.test.ts` で計算する。
 
 見出しは `--tl-font-heading` を使う。書体を変えるのは Classic・Wa（明朝体）、Cyber（等幅）、Showa（丸ゴシック）だけで、ほかは本文と同じ。
+
+### 文字
+
+- 文字の大きさと、文字に合わせて伸びる寸法（部品の高さ、チェックボックスなど）は `--tl-text-scale` を掛ける。余白には掛けない。
+- 倍率は `data-text-size` で選ぶ。CSS 変数は宣言した要素で計算が終わるので、大きさのトークンは `[data-text-size]` の付いた要素ごとに宣言し直す。
+- 部品の CSS に、文字の大きさと行間の数値を直接書かない。アイコンなど周りの文字に対する比率は `em` で書いてよい。
+- `base.css` は `@layer trellislet.base` に置く。親のレイヤーより必ず弱いので、読み込む順によらず部品に負ける。
+- `Prose` は詳細度 (0,0,1) を基本にし、リセット CSS に勝ってクラスに負ける。Web Components 版は中身が利用者の HTML なので、置かれた文書のほうにスタイルを加える。
 
 ### アイコンの差し替え
 

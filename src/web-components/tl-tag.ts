@@ -8,7 +8,7 @@ const styles = /* css */ `
   align-items: center;
   gap: 0.375rem;
   box-sizing: border-box;
-  min-height: 1.625rem;
+  min-height: calc(1.625rem * var(--tl-text-scale));
   padding: 0 0.625rem;
   border: var(--tl-border-width) solid var(--tl-border-filled);
   border-radius: var(--tl-radius-sm);
@@ -20,13 +20,13 @@ const styles = /* css */ `
 }
 
 .tl-tag[data-size='sm'] {
-  min-height: 1.375rem;
+  min-height: calc(1.375rem * var(--tl-text-scale));
   padding: 0 0.5rem;
   font-size: var(--tl-text-xs);
 }
 
 .tl-tag[data-size='lg'] {
-  min-height: 2rem;
+  min-height: calc(2rem * var(--tl-text-scale));
   padding: 0 0.75rem;
   font-size: var(--tl-text-md);
 }

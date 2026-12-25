@@ -16,7 +16,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.6;
+  line-height: var(--tl-leading-relaxed);
 }
 
 .tl-card[data-size='sm'] {
@@ -57,10 +57,11 @@ const styles = /* css */ `
 
 .tl-card__title {
   font-family: var(--tl-font-heading);
+  letter-spacing: var(--tl-heading-tracking);
   color: inherit;
   font-size: var(--tl-text-lg);
   font-weight: var(--tl-weight-bold);
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .tl-card__description {

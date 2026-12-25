@@ -6,7 +6,7 @@ import {
   bool, disabled, loading, num, omit, pick, select, size, text, useStateCode, type Control, type Entry, type Values,
 } from './lib/entry';
 import { ELEMENTS } from './entries-elements';
-import { DOCUMENTS, MORE_ENTRIES } from './entries-more';
+import { DOCUMENTS, MORE_ENTRIES, TYPOGRAPHY } from './entries-more';
 import type { Lib } from './state';
 
 export type { Control, Entry, PropDoc } from './lib/entry';
@@ -186,7 +186,7 @@ const FORMS = 'フォーム';
 const FEEDBACK = 'フィードバック';
 const DATA = 'ナビゲーション・データ';
 
-export const CATEGORIES = [ACTIONS, FORMS, FEEDBACK, DATA, DOCUMENTS];
+export const CATEGORIES = [ACTIONS, TYPOGRAPHY, FORMS, FEEDBACK, DATA, DOCUMENTS];
 
 const fieldControls: Control[] = [
   select('variant', ['outline', 'filled'], 'outline', '見た目'),

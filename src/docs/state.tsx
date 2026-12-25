@@ -15,6 +15,7 @@ import type { Format } from './lib/files';
 export type Lib = typeof modulesLib;
 export type Theme = 'minimal' | 'soft' | 'brutal' | 'formal' | 'classic' | 'cyber' | 'wa' | 'showa';
 export type IconSetName = 'standard' | 'modern' | 'organic' | 'retro' | 'cyberpunk' | 'wa' | 'showa';
+export type TextSize = 'sm' | 'md' | 'lg' | 'xl';
 export type Mode = 'light' | 'dark';
 
 export const THEMES: Array<{ value: Theme; label: string }> = [
@@ -26,6 +27,13 @@ export const THEMES: Array<{ value: Theme; label: string }> = [
   { value: 'cyber', label: 'Cyber' },
   { value: 'wa', label: 'Wa' },
   { value: 'showa', label: 'Showa' },
+];
+
+export const TEXT_SIZES: Array<{ value: TextSize; label: string }> = [
+  { value: 'sm', label: '文字 小' },
+  { value: 'md', label: '文字 標準' },
+  { value: 'lg', label: '文字 大' },
+  { value: 'xl', label: '文字 特大' },
 ];
 
 export const ICON_SETS: Array<{ value: IconSetName; label: string; icons: IconSet }> = [
@@ -49,6 +57,7 @@ interface Settings {
   mode: Mode;
   format: Format;
   iconSet: IconSetName;
+  textSize: TextSize;
 }
 
 interface SettingsApi extends Settings {
@@ -63,7 +72,7 @@ const SettingsContext = createContext<SettingsApi | null>(null);
 const STORAGE_KEY = 'trellislet';
 
 function load(): Settings {
-  const { theme, mode } = document.documentElement.dataset;
+  const { theme, mode, textSize } = document.documentElement.dataset;
   let format: Format = 'modules';
   let iconSet: IconSetName = 'standard';
   try {
@@ -78,6 +87,7 @@ function load(): Settings {
     mode: mode === 'dark' ? 'dark' : 'light',
     format,
     iconSet,
+    textSize: TEXT_SIZES.find(({ value }) => value === textSize)?.value ?? 'md',
   };
 }
 
@@ -87,6 +97,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
     document.documentElement.dataset.mode = settings.mode;
+    document.documentElement.dataset.textSize = settings.textSize;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     } catch {

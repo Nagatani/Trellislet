@@ -11,7 +11,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.6;
+  line-height: var(--tl-leading-relaxed);
 }
 
 .tl-accordion[data-size='sm'] {

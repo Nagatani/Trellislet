@@ -16,8 +16,9 @@ import { ComponentPage } from './pages/ComponentPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { HomePage } from './pages/HomePage';
 import { SettingsPage } from './pages/SettingsPage';
+import { TypographyPage } from './pages/TypographyPage';
 import { CATEGORIES, ENTRIES } from './registry';
-import { FORMATS, ICON_SETS, navigate, THEMES, useRoute, useSettings, type IconSetName, type Theme } from './state';
+import { FORMATS, ICON_SETS, navigate, TEXT_SIZES, THEMES, useRoute, useSettings, type IconSetName, type TextSize, type Theme } from './state';
 import type { Format } from './lib/files';
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
@@ -46,6 +47,7 @@ function Nav({ route, onNavigate }: { route: string; onNavigate?: () => void }) 
     <nav aria-label="ドキュメント">
       <ul className="dx-nav">
         {link('', 'はじめに')}
+        {link('typography', 'タイポグラフィ')}
         {link('templates/settings', '設定画面の例')}
         {link('templates/dashboard', 'ダッシュボードの例')}
         {link('templates/application', '稟議書の例')}
@@ -66,14 +68,14 @@ function Nav({ route, onNavigate }: { route: string; onNavigate?: () => void }) 
 
 export function App() {
   const route = useRoute();
-  const { theme, mode, format, iconSet, set } = useSettings();
+  const { theme, mode, format, iconSet, textSize, set } = useSettings();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
 
   const entry = ENTRIES.find(({ id }) => route === `components/${id}`);
-  const title = entry?.name ?? { 'templates/settings': '設定画面の例', 'templates/dashboard': 'ダッシュボードの例', 'templates/application': '稟議書の例' }[route];
+  const title = entry?.name ?? { typography: 'タイポグラフィ', 'templates/settings': '設定画面の例', 'templates/dashboard': 'ダッシュボードの例', 'templates/application': '稟議書の例' }[route];
 
   useEffect(() => {
     document.title = title ? `${title} — Trellislet` : 'Trellislet';
@@ -95,6 +97,14 @@ export function App() {
         group: item.category,
         keywords: `${item.jp} ${item.id}`,
         onSelect: () => navigate(`components/${item.id}`),
+      })),
+      { id: 'typography', label: 'タイポグラフィ', group: '表示', keywords: 'typography font 文字', onSelect: () => navigate('typography') },
+      ...TEXT_SIZES.map((item) => ({
+        id: `text-${item.value}`,
+        label: `${item.label}にする`,
+        group: '表示',
+        keywords: 'text size 文字の大きさ',
+        onSelect: () => set({ textSize: item.value }),
       })),
       { id: 'settings', label: '設定画面の例', group: 'テンプレート', icon: <SettingsIcon />, keywords: 'settings', onSelect: () => navigate('templates/settings') },
       { id: 'dashboard', label: 'ダッシュボードの例', group: 'テンプレート', icon: <GridIcon />, keywords: 'dashboard', onSelect: () => navigate('templates/dashboard') },
@@ -175,6 +185,15 @@ export function App() {
                   onValueChange={(value) => set({ iconSet: value as IconSetName })}
                 />
               </div>
+              <div className="dx-theme dx-text-size">
+                <Select
+                  aria-label="文字の大きさ"
+                  size="sm"
+                  options={TEXT_SIZES}
+                  value={textSize}
+                  onValueChange={(value) => set({ textSize: value as TextSize })}
+                />
+              </div>
               <Tooltip content={modeLabel} placement="bottom">
                 <IconButton
                   size="sm"
@@ -188,6 +207,8 @@ export function App() {
           <main ref={mainRef} className="dx-main" tabIndex={-1}>
             {entry ? (
               <ComponentPage key={entry.id} entry={entry} />
+            ) : route === 'typography' ? (
+              <TypographyPage />
             ) : route === 'templates/settings' ? (
               <SettingsPage />
             ) : route === 'templates/dashboard' ? (

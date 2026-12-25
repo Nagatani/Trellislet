@@ -95,3 +95,10 @@ describe('形式の変換', () => {
     expect(fillStyleRegion(once, () => css)).toBe(once);
   });
 });
+
+it('部品の CSS に、文字の大きさと行間の固定値を書いていない', () => {
+  const fixed = filesIn('src/components')
+    .filter((file) => file.endsWith('.css'))
+    .flatMap((file) => [...read(`src/components/${file}`).matchAll(/font-size: [\d.]+(?:rem|px);|line-height: (?:1|1\.25|1\.4|1\.5|1\.6|1\.8);/g)].map(([found]) => `${file}: ${found}`));
+  expect(fixed).toEqual([]);
+});

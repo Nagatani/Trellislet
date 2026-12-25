@@ -15,7 +15,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.6;
+  line-height: var(--tl-leading-relaxed);
   text-align: center;
 }
 
@@ -51,6 +51,7 @@ const styles = /* css */ `
 
 .tl-empty-state__title {
   font-family: var(--tl-font-heading);
+  letter-spacing: var(--tl-heading-tracking);
   font-size: 1.125em;
   font-weight: var(--tl-weight-bold);
 }

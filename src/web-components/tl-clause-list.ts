@@ -10,7 +10,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.8;
+  line-height: var(--tl-leading-loose);
 }
 
 .tl-clause-list[data-size='sm'] {
@@ -28,6 +28,7 @@ const styles = /* css */ `
 .tl-clause-list__title {
   margin: 0 0 var(--tl-space-1);
   font-family: var(--tl-font-heading);
+  letter-spacing: var(--tl-heading-tracking);
   font-size: 1.0625em;
   font-weight: var(--tl-weight-bold);
 }

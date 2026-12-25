@@ -1,0 +1,162 @@
+.root {
+  margin: 0;
+  color: var(--tl-text);
+  font-family: var(--tl-font);
+  font-size: var(--tl-text-body);
+  font-weight: var(--tl-weight-regular);
+  line-height: var(--tl-leading-loose);
+  overflow-wrap: anywhere;
+}
+
+.root[data-inline] {
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.root[data-size='2xs'] {
+  font-size: var(--tl-text-2xs);
+}
+
+.root[data-size='xs'] {
+  font-size: var(--tl-text-xs);
+}
+
+.root[data-size='sm'] {
+  font-size: var(--tl-text-sm);
+}
+
+.root[data-size='md'] {
+  font-size: var(--tl-text-md);
+}
+
+.root[data-size='lg'] {
+  font-size: var(--tl-text-lg);
+}
+
+.root[data-size='xl'] {
+  font-size: var(--tl-text-xl);
+}
+
+.root[data-size='2xl'] {
+  font-size: var(--tl-text-2xl);
+}
+
+.root:is([data-size='xl'], [data-size='2xl']):not([data-inline]) {
+  line-height: var(--tl-leading-relaxed);
+}
+
+.root[data-weight='regular'] {
+  font-weight: var(--tl-weight-regular);
+}
+
+.root[data-weight='medium'] {
+  font-weight: var(--tl-weight-medium);
+}
+
+.root[data-weight='bold'] {
+  font-weight: var(--tl-weight-bold);
+}
+
+.root[data-tone='default'] {
+  color: var(--tl-text);
+}
+
+.root[data-tone='muted'] {
+  color: var(--tl-text-muted);
+}
+
+.root[data-tone='accent'] {
+  color: var(--tl-accent-text);
+}
+
+.root[data-tone='success'] {
+  color: var(--tl-success-text);
+}
+
+.root[data-tone='warning'] {
+  color: var(--tl-warning-text);
+}
+
+.root[data-tone='danger'] {
+  color: var(--tl-danger-text);
+}
+
+.root[data-tone='info'] {
+  color: var(--tl-info-text);
+}
+
+.root[data-font='body'] {
+  font-family: var(--tl-font);
+}
+
+.root[data-font='heading'] {
+  font-family: var(--tl-font-heading);
+  letter-spacing: var(--tl-heading-tracking);
+}
+
+.root[data-font='mono'] {
+  font-family: var(--tl-font-mono);
+}
+
+.root[data-align='start'] {
+  text-align: start;
+}
+
+.root[data-align='center'] {
+  text-align: center;
+}
+
+.root[data-align='end'] {
+  text-align: end;
+}
+
+.root[data-align='justify'] {
+  text-align: justify;
+}
+
+/* 塗りの上でも読めるよう、文字色は本文の色に固定する。行内で使うと、文字のある所だけが塗られる */
+.root[data-decoration='marker'] {
+  background: linear-gradient(transparent 60%, var(--tl-marker) 60%);
+  color: var(--tl-text);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.root[data-decoration='marker']:not([data-inline]) {
+  width: fit-content;
+  background: var(--tl-marker);
+}
+
+.root[data-decoration='underline'] {
+  text-decoration: underline max(1px, 0.08em);
+  text-underline-offset: 0.25em;
+}
+
+.root[data-decoration='wavy'] {
+  text-decoration: underline wavy var(--tl-danger) max(1px, 0.08em);
+  text-underline-offset: 0.25em;
+}
+
+/* 圏点 */
+.root[data-decoration='dots'] {
+  -webkit-text-emphasis: filled dot;
+  text-emphasis: filled dot;
+}
+
+.root[data-decoration='strike'] {
+  text-decoration: line-through;
+}
+
+.root[data-tabular] {
+  font-variant-numeric: tabular-nums;
+}
+
+.root[data-clamp] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--_lines);
+}

@@ -5,7 +5,7 @@ import { TlElement } from './tl-base';
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
 const styles = /* css */ `
 .tl-approval-stamps {
-  --_cell: 5rem;
+  --_cell: calc(5rem * var(--tl-text-scale));
 
   display: inline-flex;
   max-width: 100%;
@@ -14,17 +14,17 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-sm);
-  line-height: 1.4;
+  line-height: var(--tl-leading-snug);
 }
 
 .tl-approval-stamps[data-size='sm'] {
-  --_cell: 4rem;
+  --_cell: calc(4rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-xs);
 }
 
 .tl-approval-stamps[data-size='lg'] {
-  --_cell: 6.25rem;
+  --_cell: calc(6.25rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-md);
 }
@@ -91,7 +91,7 @@ const styles = /* css */ `
   color: var(--_ink);
   font-size: calc(var(--_cell) * 0.155);
   font-weight: var(--tl-weight-bold);
-  line-height: 1.25;
+  line-height: var(--tl-leading-tight);
   white-space: nowrap;
   transform: rotate(-4deg);
 }
@@ -138,7 +138,7 @@ const styles = /* css */ `
   display: block;
   color: var(--tl-text);
   font-size: 0.9em;
-  font-weight: 400;
+  font-weight: var(--tl-weight-regular);
 }
 
 /* 見た目からは隠し、読み上げには残す */

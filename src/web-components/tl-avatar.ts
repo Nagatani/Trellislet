@@ -10,8 +10,8 @@ const styles = /* css */ `
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: calc(2.25rem * var(--tl-text-scale));
+  height: calc(2.25rem * var(--tl-text-scale));
   border: var(--tl-border-width) solid var(--tl-border-filled);
   border-radius: 50%;
   background: var(--tl-accent-soft);
@@ -19,7 +19,7 @@ const styles = /* css */ `
   font-family: var(--tl-font);
   font-size: var(--tl-text-sm);
   font-weight: var(--tl-weight-bold);
-  line-height: 1;
+  line-height: var(--tl-leading-none);
   user-select: none;
 }
 
@@ -28,14 +28,14 @@ const styles = /* css */ `
 }
 
 .tl-avatar[data-size='sm'] {
-  width: 1.625rem;
-  height: 1.625rem;
-  font-size: 0.6875rem;
+  width: calc(1.625rem * var(--tl-text-scale));
+  height: calc(1.625rem * var(--tl-text-scale));
+  font-size: var(--tl-text-2xs);
 }
 
 .tl-avatar[data-size='lg'] {
-  width: 3.25rem;
-  height: 3.25rem;
+  width: calc(3.25rem * var(--tl-text-scale));
+  height: calc(3.25rem * var(--tl-text-scale));
   font-size: var(--tl-text-lg);
 }
 

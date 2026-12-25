@@ -1,30 +1,15 @@
 /* ショーケース自身のレイアウト。部品の見た目はここで変えない。 */
-@layer base, trellislet;
-
-@layer base {
+@layer trellislet.base {
   html {
     scroll-padding-top: 5rem;
   }
 
   body {
-    margin: 0;
-    background: var(--tl-bg);
-    color: var(--tl-text);
-    font-family: var(--tl-font);
-    font-size: 0.9375rem;
-    line-height: 1.75;
-  }
-
-  code,
-  kbd,
-  pre {
-    font-family: var(--tl-font-mono);
-    font-size: 0.875em;
+    font-size: calc(0.9375rem * var(--tl-text-scale));
   }
 
   a {
     color: inherit;
-    text-underline-offset: 0.2em;
   }
 
   :focus-visible {
@@ -40,7 +25,7 @@
 /* ---------- 骨組み ---------- */
 .dx-shell {
   display: grid;
-  grid-template-columns: 16rem minmax(0, 1fr);
+  grid-template-columns: calc(16rem * var(--tl-text-scale)) minmax(0, 1fr);
 }
 
 .dx-sidebar {
@@ -64,7 +49,7 @@
   margin: 0 -0.25rem var(--tl-space-2);
   padding: 0 0.75rem;
   background: var(--tl-surface);
-  font-size: 1.0625rem;
+  font-size: calc(1.0625rem * var(--tl-text-scale));
   font-weight: var(--tl-weight-bold);
   text-decoration: none;
 }
@@ -102,7 +87,7 @@
 
 .dx-nav-link small {
   color: var(--tl-text-muted);
-  font-size: 0.6875rem;
+  font-size: calc(0.6875rem * var(--tl-text-scale));
   white-space: nowrap;
 }
 
@@ -189,7 +174,7 @@
 
 .dx-article > section > h2 {
   margin: 0 0 var(--tl-space-3);
-  font-size: 1.1875rem;
+  font-size: calc(1.1875rem * var(--tl-text-scale));
   font-weight: var(--tl-weight-bold);
   line-height: 1.5;
 }
@@ -203,7 +188,7 @@
 
 .dx-title h1 {
   margin: 0;
-  font-size: 2rem;
+  font-size: calc(2rem * var(--tl-text-scale));
   font-weight: var(--tl-weight-bold);
   letter-spacing: -0.01em;
   line-height: 1.35;
@@ -213,7 +198,7 @@
 .dx-title h1 span {
   margin-left: 0.25em;
   color: var(--tl-text-muted);
-  font-size: 1rem;
+  font-size: calc(1rem * var(--tl-text-scale));
   font-weight: 400;
   letter-spacing: 0;
 }
@@ -230,7 +215,7 @@
 
 .dx-title-home p {
   color: var(--tl-text);
-  font-size: 1.0625rem;
+  font-size: calc(1.0625rem * var(--tl-text-scale));
 }
 
 .dx-muted {
@@ -333,7 +318,7 @@
   width: min(22rem, 100%);
 }
 
-.dx-element-preview > :is(tl-tabs, tl-accordion, tl-alert, tl-form-section, tl-data-table, tl-timeline, tl-page-header, tl-description-list, tl-ledger-table, tl-clause-list, tl-document-sheet, [full-width]) {
+.dx-element-preview > :is(tl-tabs, tl-accordion, tl-alert, tl-form-section, tl-data-table, tl-timeline, tl-page-header, tl-description-list, tl-ledger-table, tl-heading, tl-text:not([inline]), tl-clause-list, tl-document-sheet, [full-width]) {
   width: 100%;
 }
 
@@ -554,7 +539,7 @@
 
 .dx-stat {
   margin: 0;
-  font-size: 1.625rem;
+  font-size: calc(1.625rem * var(--tl-text-scale));
   font-weight: var(--tl-weight-bold);
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
@@ -605,6 +590,11 @@
     padding-inline: var(--tl-space-4);
   }
 
+  /* 狭い画面では、タイポグラフィのページか検索から変える */
+  .dx-text-size {
+    display: none;
+  }
+
   .dx-format {
     order: 1;
     width: 100%;
@@ -639,6 +629,40 @@
   .dx-keys > div,
   .dx-props > div,
   .dx-index {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- 文字 ---------- */
+.dx-scale {
+  display: grid;
+  margin: 0;
+}
+
+.dx-scale > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--tl-space-1) var(--tl-space-4);
+  padding: 0.5rem 0;
+}
+
+.dx-scale > div + div {
+  border-top: 1px solid var(--tl-border);
+}
+
+.dx-scale dt {
+  color: var(--tl-text-muted);
+}
+
+.dx-scale dd {
+  margin: 0;
+  line-height: var(--tl-leading-snug);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48rem) {
+  .dx-scale > div {
     grid-template-columns: minmax(0, 1fr);
   }
 }

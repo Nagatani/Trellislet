@@ -14,7 +14,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-sm);
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .tl-progress-bar[data-variant='success'] {

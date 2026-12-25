@@ -5,7 +5,7 @@ import { TlFormElement } from './tl-base';
 const styles = /* css */ `
 .tl-slider {
   --_track: 0.375rem;
-  --_thumb: 1.125rem;
+  --_thumb: calc(1.125rem * var(--tl-text-scale));
   --_fill: var(--tl-accent);
   --_rest: color-mix(in srgb, var(--tl-border-strong) 35%, transparent);
 
@@ -17,17 +17,17 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-sm);
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .tl-slider[data-size='sm'] {
   --_track: 0.25rem;
-  --_thumb: 0.875rem;
+  --_thumb: calc(0.875rem * var(--tl-text-scale));
 }
 
 .tl-slider[data-size='lg'] {
   --_track: 0.625rem;
-  --_thumb: 1.5rem;
+  --_thumb: calc(1.5rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-md);
 }

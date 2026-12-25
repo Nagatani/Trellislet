@@ -4,8 +4,8 @@ import { icons, setAttribute, TlFormElement } from './tl-base';
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
 const styles = /* css */ `
 .tl-switch {
-  --_height: 1.375rem;
-  --_width: 2.375rem;
+  --_height: calc(1.375rem * var(--tl-text-scale));
+  --_width: calc(2.375rem * var(--tl-text-scale));
 
   position: relative;
   display: inline-grid;
@@ -14,19 +14,19 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .tl-switch[data-size='sm'] {
-  --_height: 1.125rem;
-  --_width: 1.875rem;
+  --_height: calc(1.125rem * var(--tl-text-scale));
+  --_width: calc(1.875rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-sm);
 }
 
 .tl-switch[data-size='lg'] {
-  --_height: 1.75rem;
-  --_width: 3.125rem;
+  --_height: calc(1.75rem * var(--tl-text-scale));
+  --_width: calc(3.125rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-lg);
 }

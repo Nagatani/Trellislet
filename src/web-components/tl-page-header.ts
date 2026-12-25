@@ -5,22 +5,22 @@ import { TlElement } from './tl-base';
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
 const styles = /* css */ `
 .tl-page-header {
-  --_title: 1.5rem;
+  --_title: calc(1.5rem * var(--tl-text-scale));
 
   display: grid;
   gap: var(--tl-space-3);
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.6;
+  line-height: var(--tl-leading-relaxed);
 }
 
 .tl-page-header[data-size='sm'] {
-  --_title: 1.25rem;
+  --_title: calc(1.25rem * var(--tl-text-scale));
 }
 
 .tl-page-header[data-size='lg'] {
-  --_title: 2rem;
+  --_title: calc(2rem * var(--tl-text-scale));
 }
 
 .tl-page-header[data-variant='rule'] {
@@ -63,9 +63,10 @@ const styles = /* css */ `
 .tl-page-header__title {
   margin: 0;
   font-family: var(--tl-font-heading);
+  letter-spacing: var(--tl-heading-tracking);
   font-size: var(--_title);
   font-weight: var(--tl-weight-bold);
-  line-height: 1.4;
+  line-height: var(--tl-leading-snug);
 }
 
 .tl-page-header__description {

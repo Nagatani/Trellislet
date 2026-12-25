@@ -16,7 +16,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-sm);
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .tl-field__label {
@@ -70,7 +70,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.4;
+  line-height: var(--tl-leading-snug);
 }
 
 .tl-tag-input[data-size='sm'] {
@@ -106,7 +106,7 @@ const styles = /* css */ `
   flex: 1 1 6rem;
   box-sizing: border-box;
   min-width: 0;
-  min-height: 1.625rem;
+  min-height: calc(1.625rem * var(--tl-text-scale));
   margin: 0;
   padding: 0 0.375rem;
   border: 0;

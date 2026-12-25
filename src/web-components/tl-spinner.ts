@@ -4,7 +4,7 @@ import { icons, setAttribute, TlElement } from './tl-base';
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
 const styles = /* css */ `
 .tl-spinner {
-  --_size: 1.5rem;
+  --_size: calc(1.5rem * var(--tl-text-scale));
 
   position: relative;
   display: inline-flex;
@@ -16,13 +16,13 @@ const styles = /* css */ `
 }
 
 .tl-spinner[data-size='sm'] {
-  --_size: 1rem;
+  --_size: calc(1rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-sm);
 }
 
 .tl-spinner[data-size='lg'] {
-  --_size: 2.5rem;
+  --_size: calc(2.5rem * var(--tl-text-scale));
 
   font-size: var(--tl-text-lg);
 }

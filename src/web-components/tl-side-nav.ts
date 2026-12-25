@@ -25,7 +25,7 @@ const styles = /* css */ `
   color: var(--_text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.4;
+  line-height: var(--tl-leading-snug);
 }
 
 .tl-side-nav[data-variant='solid'] {
@@ -51,6 +51,7 @@ const styles = /* css */ `
 .tl-side-nav__header {
   padding: var(--tl-space-1) var(--tl-space-2);
   font-family: var(--tl-font-heading);
+  letter-spacing: var(--tl-heading-tracking);
   font-weight: var(--tl-weight-bold);
 }
 

@@ -13,7 +13,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-sm);
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .tl-field__label {
@@ -113,7 +113,7 @@ const styles = /* css */ `
   background: transparent;
   color: inherit;
   font: inherit;
-  line-height: 1.4;
+  line-height: var(--tl-leading-snug);
   appearance: none;
 }
 
@@ -151,7 +151,7 @@ const styles = /* css */ `
   border-radius: var(--tl-radius-sm);
   background: transparent;
   color: var(--tl-text-muted);
-  font-size: 1rem;
+  font-size: var(--tl-text-lg);
   cursor: pointer;
 }
 

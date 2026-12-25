@@ -8,6 +8,7 @@
   "sideEffects": ["**/*.css", "./src/web-components/*.ts", "./src/docs/main.tsx"],
   "exports": {
     "./tokens.css": "./src/theme/tokens.css",
+    "./base.css": "./src/theme/base.css",
     "./react": "./src/components/index.ts",
     "./react/*": "./src/components/*.tsx",
     "./react-layer": "./src/react-layer/index.ts",

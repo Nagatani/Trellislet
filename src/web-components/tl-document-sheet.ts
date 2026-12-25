@@ -17,7 +17,7 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
-  line-height: 1.8;
+  line-height: var(--tl-leading-loose);
 }
 
 .tl-document-sheet[data-size='sm'] {
@@ -79,7 +79,7 @@ const styles = /* css */ `
   font-size: 1.625em;
   font-weight: var(--tl-weight-bold);
   letter-spacing: 0.12em;
-  line-height: 1.5;
+  line-height: var(--tl-leading-normal);
 }
 
 .tl-document-sheet[data-variant='letter'] .tl-document-sheet__title {
@@ -114,7 +114,7 @@ const styles = /* css */ `
   font-size: clamp(5rem, 22vw, 11rem);
   font-weight: var(--tl-weight-bold);
   letter-spacing: 0.2em;
-  line-height: 1;
+  line-height: var(--tl-leading-none);
   opacity: 0.06;
   pointer-events: none;
   transform: translate(-50%, -50%) rotate(-24deg);

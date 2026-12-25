@@ -24,12 +24,14 @@ describe('collectFiles', () => {
       'components/Button.tsx',
       'components/lib/cx.ts',
       'components/lib/icons.tsx',
+      'theme/base.css',
       'theme/tokens.css',
     ]);
     expect(collectFiles(['web-components/tl-button.ts'], sources)).toEqual([
       'web-components/tl-button.ts',
       'web-components/tl-base.ts',
       'theme/tokens.css',
+      'theme/base.css',
     ]);
   });
 });
