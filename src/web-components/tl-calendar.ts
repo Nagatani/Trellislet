@@ -1,0 +1,257 @@
+import { addDays, addMonths, formatDate, monthGrid, parseIso, today, weekday } from './lib/date';
+import { h, icon, patch } from './lib/render';
+import { TlElement } from './tl-base';
+
+// #region styles: Calendar
+// この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
+const styles = /* css */ `
+.tl-calendar {
+  --_cell: 2.25rem;
+
+  display: inline-block;
+  box-sizing: border-box;
+  color: var(--tl-text);
+  font-family: var(--tl-font);
+  font-size: var(--tl-text-md);
+  line-height: 1.2;
+}
+
+.tl-calendar[data-size='sm'] {
+  --_cell: 1.875rem;
+
+  font-size: var(--tl-text-sm);
+}
+
+.tl-calendar[data-size='lg'] {
+  --_cell: 2.75rem;
+
+  font-size: var(--tl-text-lg);
+}
+
+.tl-calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--tl-space-2);
+}
+
+.tl-calendar__title {
+  font-family: var(--tl-font-heading);
+  font-weight: var(--tl-weight-bold);
+}
+
+.tl-calendar__nav,
+.tl-calendar__day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--_cell);
+  height: var(--_cell);
+  margin: 0;
+  padding: 0;
+  border: var(--tl-border-width) solid transparent;
+  border-radius: var(--tl-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.tl-calendar__nav:hover:not(:disabled),
+.tl-calendar__day:hover:not([aria-disabled='true'], [data-selected]) {
+  background: var(--tl-accent-soft);
+}
+
+.tl-calendar__nav:focus-visible,
+.tl-calendar__day:focus-visible {
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: 1px;
+}
+
+.tl-calendar__nav:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.tl-calendar__grid {
+  border-collapse: collapse;
+}
+
+.tl-calendar__weekday {
+  width: var(--_cell);
+  padding: 0 0 var(--tl-space-1);
+  color: var(--tl-text-muted);
+  font-size: 0.875em;
+  font-weight: var(--tl-weight-medium);
+  text-align: center;
+}
+
+.tl-calendar__cell {
+  padding: 1px;
+}
+
+.tl-calendar__weekday[data-day='0'],
+.tl-calendar__day[data-day='0'] {
+  color: var(--tl-danger-text);
+}
+
+.tl-calendar__weekday[data-day='6'],
+.tl-calendar__day[data-day='6'] {
+  color: var(--tl-info-text);
+}
+
+.tl-calendar__day[data-outside] {
+  opacity: 0.55;
+}
+
+.tl-calendar__day[aria-current='date'] {
+  border-color: var(--tl-border-strong);
+  font-weight: var(--tl-weight-bold);
+}
+
+.tl-calendar__day[data-selected] {
+  background: var(--tl-accent);
+  color: var(--tl-on-accent);
+  font-weight: var(--tl-weight-bold);
+  opacity: 1;
+}
+
+.tl-calendar__day[aria-disabled='true'] {
+  opacity: 0.35;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+`;
+// #endregion
+
+const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+
+/**
+ * `<tl-calendar value="2026-04-01" min="2026-04-01" blocked-dates='["2026-04-29"]'></tl-calendar>`
+ *
+ * - 日付は `YYYY-MM-DD`。未選択は空文字
+ * - 選べない日は `blocked-dates` の配列か、`isBlocked` プロパティの関数で決める
+ * - イベント：`tl-change`（`detail.value`）
+ */
+export class TlCalendar extends TlElement {
+  static override props = { value: '', min: '', max: '', weekStart: 0, era: false, size: 'md', label: 'カレンダー' };
+  static override data = { blockedDates: [], isBlocked: undefined };
+  static override styles = `${styles}
+:host { display: inline-block; }`;
+
+  declare value: string;
+  declare min: string;
+  declare max: string;
+  /** 週の始まり。0 が日曜、1 が月曜。 */
+  declare weekStart: 0 | 1;
+  /** 年を和暦で表示する。 */
+  declare era: boolean;
+  declare size: 'sm' | 'md' | 'lg';
+  declare label: string;
+  declare blockedDates: string[];
+  declare isBlocked: ((date: string) => boolean) | undefined;
+  private cursor = '';
+  private known = '';
+
+  protected template() {
+    return '<div class="tl-calendar" part="base" role="group"></div>';
+  }
+
+  /** カーソルのある日へフォーカスする。 */
+  override focus(options?: FocusOptions) {
+    this.root.querySelector<HTMLElement>('[tabindex="0"]')?.focus(options);
+  }
+
+  private clamp(date: string): string {
+    const { min, max } = this;
+    return min && date < min ? min : max && date > max ? max : date;
+  }
+
+  private show(date: string, focus = false) {
+    this.cursor = this.clamp(date);
+    this.redraw();
+    if (focus) this.focus();
+  }
+
+  private onKeyDown(event: KeyboardEvent) {
+    const { cursor } = this;
+    const offset = (weekday(cursor) - this.weekStart + 7) % 7;
+    const months = event.shiftKey ? 12 : 1;
+    const moves: Record<string, () => string> = {
+      ArrowLeft: () => addDays(cursor, -1),
+      ArrowRight: () => addDays(cursor, 1),
+      ArrowUp: () => addDays(cursor, -7),
+      ArrowDown: () => addDays(cursor, 7),
+      Home: () => addDays(cursor, -offset),
+      End: () => addDays(cursor, 6 - offset),
+      PageUp: () => addMonths(cursor, -months),
+      PageDown: () => addMonths(cursor, months),
+    };
+    const move = moves[event.key];
+    if (!move) return;
+    event.preventDefault();
+    this.show(move(), true);
+  }
+
+  protected update() {
+    const { value, min, max, era, weekStart } = this;
+    // 値が外から変わったら、その月を表示する
+    if (!this.cursor || value !== this.known) this.cursor = this.clamp(parseIso(value) ? value : this.cursor || today());
+    this.known = value;
+    const { cursor } = this;
+    const base = this.$('.tl-calendar');
+    base.dataset.size = this.size;
+    base.setAttribute('aria-label', this.label);
+    const blocked = (date: string) =>
+      Boolean((min && date < min) || (max && date > max) || this.blockedDates.includes(date) || this.isBlocked?.(date));
+    const now = today();
+    const month = cursor.slice(0, 7);
+    const first = `${month}-01`;
+    const next = addMonths(first, 1);
+    const heading = formatDate(first, { year: 'numeric', month: 'long' }, era);
+    patch(base, [
+      h('div', { class: 'tl-calendar__header' },
+        h('button', {
+          type: 'button', class: 'tl-calendar__nav', 'aria-label': '前の月', disabled: Boolean(min && addDays(first, -1) < min),
+          onclick: () => this.show(addMonths(first, -1)),
+        }, icon('chevron-left')),
+        h('span', { class: 'tl-calendar__title', 'aria-live': 'polite' }, heading),
+        h('button', {
+          type: 'button', class: 'tl-calendar__nav', 'aria-label': '次の月', disabled: Boolean(max && next > max),
+          onclick: () => this.show(next),
+        }, icon('chevron-right'))),
+      h('table', { role: 'grid', 'aria-label': heading, class: 'tl-calendar__grid', onkeydown: (event: KeyboardEvent) => this.onKeyDown(event) },
+        h('thead', null, h('tr', null, WEEKDAYS.map((_, index) => {
+          const day = (index + weekStart) % 7;
+          return h('th', { scope: 'col', class: 'tl-calendar__weekday', 'data-day': day, abbr: `${WEEKDAYS[day]}曜日` }, WEEKDAYS[day]);
+        }))),
+        h('tbody', null, monthGrid(cursor, weekStart).map((week) =>
+          h('tr', { key: week[0] }, week.map((date) =>
+            h('td', { key: date, class: 'tl-calendar__cell', 'aria-selected': date === value },
+              h('button', {
+                type: 'button', class: 'tl-calendar__day', tabindex: date === cursor ? 0 : -1,
+                'data-day': weekday(date), 'data-outside': date.slice(0, 7) !== month, 'data-selected': date === value,
+                'aria-current': date === now ? 'date' : undefined,
+                'aria-label': formatDate(date, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }, era),
+                'aria-disabled': blocked(date) || undefined,
+                onclick: () => {
+                  if (blocked(date)) return;
+                  this.show(date, true);
+                  if (date === value) return;
+                  this.value = date;
+                  this.emit('tl-change', { value: date });
+                },
+              }, Number(date.slice(8))))))))),
+    ]);
+  }
+}
+
+TlCalendar.define('tl-calendar');
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'tl-calendar': TlCalendar;
+  }
+}

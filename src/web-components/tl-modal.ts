@@ -1,4 +1,5 @@
-import { icons, setAttribute, TlElement } from './tl-base';
+import { DialogElement, dialogStyles } from './lib/dialog';
+import { icons, setAttribute } from './tl-base';
 
 // #region styles: Modal, Button
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
@@ -285,23 +286,6 @@ const styles = /* css */ `
 `;
 // #endregion
 
-let openCount = 0;
-let restoreScroll = () => {};
-
-function lockScroll() {
-  if (openCount++ > 0) return;
-  const { body, documentElement } = document;
-  const { overflow, paddingRight } = body.style;
-  const scrollbar = window.innerWidth - documentElement.clientWidth;
-  body.style.overflow = 'hidden';
-  if (scrollbar > 0) body.style.paddingRight = `calc(${getComputedStyle(body).paddingRight || '0px'} + ${scrollbar}px)`;
-  restoreScroll = () => Object.assign(body.style, { overflow, paddingRight });
-}
-
-function unlockScroll() {
-  if (--openCount === 0) restoreScroll();
-}
-
 /**
  * ```html
  * <tl-modal id="confirm" heading="削除しますか？">
@@ -315,7 +299,7 @@ function unlockScroll() {
  * - 中の要素に `data-tl-close` を付けると、クリックで閉じる
  * - イベント：`tl-open`、`tl-close`（`detail.reason`）。`tl-close` は `preventDefault()` で取り消せる
  */
-export class TlModal extends TlElement {
+export class TlModal extends DialogElement {
   static override props = {
     open: false,
     heading: '',
@@ -327,27 +311,14 @@ export class TlModal extends TlElement {
   };
   static override styles = `${styles}
 :host { display: contents; }
-dialog {
-  width: 100vw;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  background: transparent;
-}
-dialog::backdrop { background: transparent; }`;
+${dialogStyles}`;
 
-  declare open: boolean;
   declare heading: string;
   declare description: string;
   declare variant: 'default' | 'alert';
   declare size: 'sm' | 'md' | 'lg';
   declare closeLabel: string;
   declare noOverlayClose: boolean;
-  private shown = false;
 
   protected template() {
     return `
@@ -371,46 +342,14 @@ dialog::backdrop { background: transparent; }`;
       </dialog>`;
   }
 
-  show() {
-    this.open = true;
-  }
-
-  close() {
-    this.open = false;
-  }
-
-  /** 利用者の操作による終了。`tl-close` が取り消されたら開いたままにする。 */
-  private requestClose(reason: 'escape' | 'overlay' | 'button') {
-    if (this.emit('tl-close', { reason })) this.open = false;
-  }
-
   protected override setup() {
     this.hideWhenEmpty(this.$('.tl-modal__footer'));
     this.hideWhenEmpty(this.$('.tl-modal__body'));
-    const dialog = this.$<HTMLDialogElement>('dialog');
-    dialog.addEventListener('cancel', (event) => {
-      if (event.target !== dialog) return;
-      event.preventDefault();
-      this.requestClose('escape');
-    });
-    // ブラウザが強制的に閉じた場合にも、属性を実際の状態へ合わせる
-    dialog.addEventListener('close', () => {
-      if (this.shown) this.open = false;
-    });
+    super.setup();
     this.$('.tl-modal__overlay').addEventListener('click', () => {
       if (!this.noOverlayClose && this.variant !== 'alert') this.requestClose('overlay');
     });
     this.$('.tl-modal__close button').addEventListener('click', () => this.requestClose('button'));
-    this.addEventListener('click', (event) => {
-      const target = event.target as Element;
-      if (target.closest('[data-tl-close]')?.closest('tl-modal') === this) this.requestClose('button');
-    });
-  }
-
-  disconnectedCallback() {
-    if (!this.shown) return;
-    this.shown = false;
-    unlockScroll();
   }
 
   protected update() {
@@ -424,17 +363,7 @@ dialog::backdrop { background: transparent; }`;
     this.$('#description').textContent = this.description;
     this.$('#description').hidden = !this.description;
     this.$('.tl-modal__close button').setAttribute('aria-label', this.closeLabel);
-
-    if (this.open === this.shown) return;
-    this.shown = this.open;
-    if (this.open) {
-      dialog.showModal();
-      lockScroll();
-      this.emit('tl-open');
-    } else {
-      if (dialog.open) dialog.close();
-      unlockScroll();
-    }
+    this.syncDialog();
   }
 }
 

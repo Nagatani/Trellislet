@@ -2,6 +2,7 @@
  * src/components（原本）から次を作る。
  *   - src/react-layer/            React + @layer 版の全体
  *   - src/web-components/tl-*.ts  埋め込み CSS の区間
+ *   - src/web-components/lib/     React を使わない計算（date / position / values）の写し
  *
  * --check を付けると書き込まず、差分があれば終了コード 1 で終わる。
  */
@@ -47,6 +48,10 @@ for (const file of readdirSync(elementDir).filter((name) => name.endsWith('.ts')
   );
   problems.push(...findElementClassProblems(next, file));
   output.set(join(elementDir, file), next);
+}
+
+for (const name of ['date.ts', 'position.ts', 'values.ts']) {
+  output.set(join(elementDir, 'lib', name), `// ${NOTICE}\n${read(join(from, 'lib', name))}`);
 }
 
 if (problems.length > 0) {

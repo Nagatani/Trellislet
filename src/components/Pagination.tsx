@@ -1,18 +1,10 @@
 import { cx } from './lib/cx';
 import { ChevronLeftIcon, ChevronRightIcon } from './lib/icons';
 import { useControllable } from './lib/useControllable';
+import { getPageRange } from './lib/values';
 import styles from './Pagination.module.css';
 
-/** 表示するページ番号を求める。`null` は省略記号。表示数を一定に保ち、押す位置が動かないようにする。 */
-export function getPageRange(page: number, pageCount: number, siblings = 1): Array<number | null> {
-  const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
-  const slots = siblings * 2 + 5;
-  if (pageCount <= slots) return range(1, pageCount);
-  const edge = slots - 2;
-  if (page <= edge - siblings) return [...range(1, edge), null, pageCount];
-  if (page > pageCount - edge + siblings) return [1, null, ...range(pageCount - edge + 1, pageCount)];
-  return [1, null, ...range(page - siblings, page + siblings), null, pageCount];
-}
+export { getPageRange } from './lib/values';
 
 export interface PaginationProps {
   pageCount: number;

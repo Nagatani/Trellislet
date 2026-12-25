@@ -4,9 +4,12 @@ import { cx } from './lib/cx';
 import { Pagination } from './Pagination';
 import { Skeleton } from './Skeleton';
 import { TextInput } from './TextInput';
+import { compareValues, isBlank, type Comparable } from './lib/values';
 import styles from './DataTable.module.css';
 
-export type SortValue = string | number | boolean | Date | null | undefined;
+export { compareValues } from './lib/values';
+
+export type SortValue = Comparable;
 
 export interface DataTableColumn<Row> {
   key: string;
@@ -57,16 +60,6 @@ export interface DataTableProps<Row> {
   empty?: ReactNode;
   className?: string;
 }
-
-const collator = new Intl.Collator('ja', { numeric: true, sensitivity: 'base' });
-
-/** 昇順の比較。数値と日付は大小で、文字列は自然順で比べる。 */
-export function compareValues(a: SortValue, b: SortValue): number {
-  if (typeof a === 'string' || typeof b === 'string') return collator.compare(String(a), String(b));
-  return Number(a) - Number(b);
-}
-
-const isBlank = (value: SortValue) => value === null || value === undefined || value === '';
 
 export function DataTable<Row>({
   columns,

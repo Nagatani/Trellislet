@@ -6,6 +6,7 @@ import { CheckIcon, ChevronDownIcon } from './lib/icons';
 import { useControllable } from './lib/useControllable';
 import { useDismiss } from './lib/useDismiss';
 import { useFloating } from './lib/useFloating';
+import { normalize } from './lib/values';
 import './Combobox.css';
 
 export interface ComboboxOption {
@@ -37,13 +38,6 @@ export interface ComboboxProps {
   id?: string;
   className?: string;
 }
-
-/** 全角と半角、ひらがなとカタカナ、大文字と小文字の違いを無視する。 */
-const normalize = (text: string) =>
-  text
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[\u30a1-\u30f6]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60));
 
 /** 文字を打って候補を絞り込む選択欄。候補が多いときに使う。 */
 export function Combobox({
