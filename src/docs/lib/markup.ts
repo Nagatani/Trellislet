@@ -5,7 +5,13 @@ export interface Raw {
 }
 export const raw = (code: string): Raw => ({ raw: code });
 
-type Value = string | number | boolean | Raw | null | undefined;
+/** Web Components の属性に JSON で書く配列。1 要素を 1 行にする。 */
+export interface Json {
+  json: readonly unknown[];
+}
+export const json = (list: readonly unknown[]): Json => ({ json: list });
+
+type Value = string | number | boolean | Raw | Json | null | undefined;
 export type Attributes = Record<string, Value>;
 
 const WIDTH = 76;
@@ -30,7 +36,7 @@ export function jsx(name: string, attributes: Attributes = {}, children?: string
     .map(([key, value]) => {
       if (value === true) return key;
       if (typeof value === 'string' && !/["\\\n]/.test(value)) return `${key}="${value}"`;
-      return `${key}={${typeof value === 'object' ? value!.raw : JSON.stringify(value)}}`;
+      return `${key}={${typeof value === 'object' && 'raw' in value! ? value.raw : JSON.stringify(value)}}`;
     });
   return element(name, parts, children);
 }
@@ -44,6 +50,10 @@ export function html(tag: string, attributes: Attributes = {}, children?: string
     .filter(([, value]) => value !== false && value !== '')
     .map(([key, value]) => {
       if (value === true) return kebab(key);
+      if (typeof value === 'object' && 'json' in value!) {
+        const lines = value.json.map((item) => `  ${JSON.stringify(item).replaceAll('&', '&amp;').replaceAll("'", '&#39;')}`);
+        return `${kebab(key)}='[\n${lines.join(',\n')}\n]'`;
+      }
       return `${kebab(key)}="${escapeHtml(typeof value === 'object' ? value!.raw : String(value))}"`;
     });
   return element(tag, parts, children, `></${tag}>`);
