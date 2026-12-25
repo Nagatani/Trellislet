@@ -112,7 +112,7 @@ export function HomePage() {
       <section aria-labelledby="icons">
         <h2 id="icons">{ICON_SETS.length} 種のアイコンセット</h2>
         <p className="dx-muted">
-          部品が使うアイコンを、<code>IconSetProvider</code>（Web Components では <code>setIcons()</code>）でまとめて差し替えられます。Glyphlet の 4 セットを同梱しています。
+          部品が使うアイコンを、<code>IconSetProvider</code>（Web Components では <code>setIcons()</code>）でまとめて差し替えられます。Glyphlet の 6 セットを同梱しています。
         </p>
         <div className="dx-samples">
           {ICON_SETS.map((item) => (

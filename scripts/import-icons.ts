@@ -30,12 +30,18 @@ const ROOT: Record<string, string> = {
   organic: 'fill="currentColor" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"',
   retro: 'fill="currentColor" shape-rendering="crispEdges"',
   cyberpunk: 'fill="none" stroke="currentColor" stroke-width="2"',
+  wa: 'fill="currentColor" fill-rule="evenodd"',
+  showa: 'fill="none" fill-rule="evenodd" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"',
 };
+/** 部品が指定する線幅を使わず、この値に固定するセット。 */
+const FIXED_WIDTH: Record<string, string> = { organic: '1.3', retro: 'undefined', wa: 'undefined', showa: '2.25' };
 const NOTE: Record<string, string> = {
   modern: '丸みのある細い線と、淡く添える線',
   organic: '筆で描いたような、太さのゆらぐ線',
   retro: '16×16 のドット絵。1 ドットが整数の画素になるよう、大きさを 16px の倍数にそろえる',
   cyberpunk: '直線だけの角張った形',
+  wa: '切り絵や家紋のような、塗りつぶした形',
+  showa: 'ホーロー看板のような、太く丸い線と右下の影',
 };
 
 /** ドット絵の 1 ドットを、必ず整数の画素にする。 */
@@ -64,7 +70,7 @@ import type { IconProps, IconSet } from '../lib/icons';
 const icon = (children: ReactNode) =>
   function Icon(props: IconProps) {
     return (
-      <svg viewBox="0 0 24 24" ${toJsx(ROOT[set]!.replace(set === 'organic' ? / stroke-width="[\d.]+"/ : /$^/, ''))} {...props}${set === 'retro' || set === 'organic' ? ` strokeWidth={${set === 'retro' ? 'undefined' : '1.3'}}` : ''}${set === 'retro' ? ` style={{ width: '${SNAP}', height: '${SNAP}', ...props.style }}` : ''}>
+      <svg viewBox="0 0 24 24" ${toJsx(ROOT[set]!.replace(set in FIXED_WIDTH ? / stroke-width="[\d.]+"/ : /$^/, ''))} {...props}${set in FIXED_WIDTH ? ` strokeWidth={${FIXED_WIDTH[set]}}` : ''}${set === 'retro' ? ` style={{ width: '${SNAP}', height: '${SNAP}', ...props.style }}` : ''}>
         {children}
       </svg>
     );

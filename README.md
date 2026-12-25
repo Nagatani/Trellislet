@@ -232,7 +232,7 @@ apply();
 
 ## アイコン
 
-部品の中の ×、チェック、矢印、状態の印などは、まとめて差し替えられます。[Glyphlet](https://github.com/Nagatani/Glyphlet) の 4 セット（`modern`、`organic`、`retro`、`cyberpunk`）から、部品が使う分を同梱しています。
+部品の中の ×、チェック、矢印、状態の印などは、まとめて差し替えられます。[Glyphlet](https://github.com/Nagatani/Glyphlet) の 6 セット（`modern`、`organic`、`retro`、`cyberpunk`、`wa`、`showa`）から、部品が使う分を同梱しています。
 
 ```tsx
 import { IconSetProvider } from './trellislet/components/IconSetProvider';

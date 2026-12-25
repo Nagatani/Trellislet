@@ -4,6 +4,8 @@ import { cyberpunkIcons } from '../components/icon-sets/cyberpunk';
 import { modernIcons } from '../components/icon-sets/modern';
 import { organicIcons } from '../components/icon-sets/organic';
 import { retroIcons } from '../components/icon-sets/retro';
+import { showaIcons } from '../components/icon-sets/showa';
+import { waIcons } from '../components/icon-sets/wa';
 import type { LedgerColumn, TreeNode } from '../components';
 import {
   bool, disabled, num, omit, select, size, text, useStateCode, type Control, type Entry, type Values,
@@ -35,7 +37,7 @@ const valueProps = (type: string) => [
   { name: 'onValueChange', type: `(value: ${type}) => void`, description: '値が変わったときに呼ばれる' },
 ];
 
-const SETS = { standard: undefined, modern: modernIcons, organic: organicIcons, retro: retroIcons, cyberpunk: cyberpunkIcons };
+const SETS = { standard: undefined, modern: modernIcons, organic: organicIcons, retro: retroIcons, cyberpunk: cyberpunkIcons, wa: waIcons, showa: showaIcons };
 
 const departments = [
   { value: 'general', label: '総務部', keywords: 'そうむぶ' },
@@ -203,7 +205,7 @@ ${jsx('Menu', { label, items: raw('items'), onSelect: raw('run'), ...omit(change
   },
   {
     id: 'icon-set-provider', name: 'IconSetProvider', jp: 'アイコンの切り替え', category: ACTIONS,
-    summary: '内側の部品が使うアイコンをまとめて差し替えます。Glyphlet の 4 セットを同梱しています。Web Components では setIcons() を呼びます。',
+    summary: '内側の部品が使うアイコンをまとめて差し替えます。Glyphlet の 6 セットを同梱しています。Web Components では setIcons() を呼びます。',
     controls: [select('icons', Object.keys(SETS), 'retro', 'IconSet（名前と SVG 部品の対応）。省いた名前は標準の線画のまま')],
     render: ({ icons }, lib) => (
       <lib.IconSetProvider icons={SETS[icons as keyof typeof SETS] ?? {}}>
