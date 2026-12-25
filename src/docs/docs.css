@@ -333,7 +333,7 @@
   width: min(22rem, 100%);
 }
 
-.dx-element-preview > :is(tl-tabs, tl-accordion, tl-alert, tl-form-section, tl-data-table, tl-timeline, tl-page-header, tl-description-list, tl-ledger-table, tl-clause-list, tl-document-sheet, tl-breadcrumb, [full-width]) {
+.dx-element-preview > :is(tl-tabs, tl-accordion, tl-alert, tl-form-section, tl-data-table, tl-timeline, tl-page-header, tl-description-list, tl-ledger-table, tl-clause-list, tl-document-sheet, [full-width]) {
   width: 100%;
 }
 

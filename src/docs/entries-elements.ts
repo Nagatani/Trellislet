@@ -50,7 +50,7 @@ export const ELEMENTS: Record<string, NonNullable<Entry['element']>> = {
   textarea: {
     file: 'tl-textarea',
     html: (changed, { label, maxLength }) =>
-      html('tl-textarea', { label, name: 'bio', maxlength: maxLength, ...off(omit(changed, 'label', 'maxLength'), { autoResize: 'fixed' }) }),
+      html('tl-textarea', { label, name: 'bio', placeholder: '改行すると高さが伸びます', maxlength: maxLength, ...off(omit(changed, 'label', 'maxLength'), { autoResize: 'fixed' }) }),
   },
   select: {
     file: 'tl-select',
@@ -213,9 +213,11 @@ ${html('tl-confirm-dialog', {
   popover: {
     file: 'tl-popover',
     html: (changed, all) =>
-      html('tl-popover', { label: all.label, ...heading(all, omit(changed, 'label')) }, `<tl-checkbox checked>承認待ち</tl-checkbox>
-<tl-checkbox>差戻し</tl-checkbox>
-<tl-button size="sm" data-tl-close>適用</tl-button>`),
+      html('tl-popover', { label: all.label, ...heading(all, omit(changed, 'label')) }, `<div style="display: grid; gap: 0.75rem">
+  <tl-checkbox checked>承認待ち</tl-checkbox>
+  <tl-checkbox>差戻し</tl-checkbox>
+  <tl-button size="sm" data-tl-close>適用</tl-button>
+</div>`),
   },
   breadcrumb: {
     file: 'tl-breadcrumb',
