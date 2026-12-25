@@ -1,7 +1,7 @@
 /*
  * Trellislet デザイントークン
  *
- *   <html data-theme="minimal | soft | brutal | formal | classic | cyber" data-mode="light | dark">
+ *   <html data-theme="minimal | soft | brutal | formal | classic | cyber | wa | showa" data-mode="light | dark">
  *
  * - 属性を省略すると minimal / light になる。
  * - data-theme と data-mode は同じ要素に付ける。html 以外の要素に付ければ部分適用もできる。
@@ -682,4 +682,217 @@
   --tl-shadow-sm: 0 0 0 1px rgb(39 224 245 / 0.14), 0 0 14px rgb(39 224 245 / 0.1);
   --tl-shadow-md: 0 0 0 1px rgb(39 224 245 / 0.28), 0 0 24px rgb(39 224 245 / 0.18);
   --tl-shadow-lg: 0 0 0 1px rgb(39 224 245 / 0.4), 0 0 48px rgb(39 224 245 / 0.25);
+}
+
+/* ---------- Wa：明朝体の見出し、和紙の白、浮いた面は二重罫、松葉色（ダークは金）のアクセント ---------- */
+:where([data-theme='wa']) {
+  --tl-font: system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', sans-serif;
+  --tl-font-heading: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', Georgia, 'Times New Roman', serif;
+  --tl-radius-sm: 2px;
+  --tl-radius-md: 3px;
+  --tl-radius-lg: 4px;
+  --tl-radius-full: 999px;
+  --tl-border-width: 1px;
+  --tl-focus-width: 2px;
+  --tl-weight-medium: 600;
+  --tl-weight-bold: 700;
+  --tl-press: 0px;
+  --tl-border-filled: transparent;
+
+  color-scheme: light;
+  --tl-bg: #f3f3ec;
+  --tl-surface: #fdfdf9;
+  --tl-surface-raised: #fdfdf9;
+  --tl-surface-sunken: #e6e8db;
+  --tl-selected: #fdfdf9;
+  --tl-text: #20261d;
+  --tl-text-muted: #545c4e;
+  --tl-border: #cfd3c1;
+  --tl-border-strong: #75806a;
+  --tl-overlay: rgb(24 32 20 / 0.5);
+  --tl-focus: #23549c;
+  --tl-inverse: #20261d;
+  --tl-on-inverse: #f6f7f0;
+
+  --tl-accent: #40592b;
+  --tl-accent-hover: #2f431f;
+  --tl-on-accent: #ffffff;
+  --tl-accent-soft: #e0e8d2;
+  --tl-accent-text: #3a5227;
+  --tl-success: #0d6b5c;
+  --tl-on-success: #ffffff;
+  --tl-success-soft: #d8eee8;
+  --tl-success-text: #0b5a4d;
+  --tl-warning: #865600;
+  --tl-on-warning: #ffffff;
+  --tl-warning-soft: #f8ebc8;
+  --tl-warning-text: #6b4500;
+  --tl-danger: #b5322a;
+  --tl-danger-hover: #922620;
+  --tl-on-danger: #ffffff;
+  --tl-danger-soft: #f9e1dc;
+  --tl-danger-text: #9b2a23;
+  --tl-info: #2f4f94;
+  --tl-on-info: #ffffff;
+  --tl-info-soft: #e1e7f4;
+  --tl-info-text: #28447f;
+
+  --tl-shadow-control: none;
+  --tl-shadow-control-active: none;
+  --tl-shadow-sm: 0 1px 2px rgb(40 52 30 / 0.1);
+  --tl-shadow-md: inset 0 0 0 3px var(--tl-surface-raised), inset 0 0 0 4px var(--tl-border), 0 3px 12px rgb(40 52 30 / 0.14);
+  --tl-shadow-lg: inset 0 0 0 3px var(--tl-surface-raised), inset 0 0 0 4px var(--tl-border), 0 16px 40px rgb(30 40 22 / 0.26);
+}
+
+:where([data-theme='wa'][data-mode='dark']) {
+  color-scheme: dark;
+  --tl-bg: #0f100e;
+  --tl-surface: #181916;
+  --tl-surface-raised: #21231e;
+  --tl-surface-sunken: #292c25;
+  --tl-selected: #454a3d;
+  --tl-text: #efeee4;
+  --tl-text-muted: #b4b5a5;
+  --tl-border: #393c32;
+  --tl-border-strong: #858876;
+  --tl-overlay: rgb(4 5 3 / 0.72);
+  --tl-focus: #90b8f2;
+  --tl-inverse: #efeee4;
+  --tl-on-inverse: #181916;
+
+  --tl-accent: #d2b46a;
+  --tl-accent-hover: #e3cb8f;
+  --tl-on-accent: #241a02;
+  --tl-accent-soft: #3d3519;
+  --tl-accent-text: #e0c888;
+  --tl-success: #6fc7b0;
+  --tl-on-success: #04231c;
+  --tl-success-soft: #173a32;
+  --tl-success-text: #94d8c6;
+  --tl-warning: #e5a94f;
+  --tl-on-warning: #2a1a00;
+  --tl-warning-soft: #452f0d;
+  --tl-warning-text: #efc280;
+  --tl-danger: #ee8a7c;
+  --tl-danger-hover: #f4a99e;
+  --tl-on-danger: #350b06;
+  --tl-danger-soft: #4a221d;
+  --tl-danger-text: #f5b0a6;
+  --tl-info: #9db8ee;
+  --tl-on-info: #0a1a3a;
+  --tl-info-soft: #26365a;
+  --tl-info-text: #bccff4;
+
+  --tl-shadow-control: none;
+  --tl-shadow-control-active: none;
+  --tl-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45);
+  --tl-shadow-md: inset 0 0 0 3px var(--tl-surface-raised), inset 0 0 0 4px var(--tl-border), 0 4px 16px rgb(0 0 0 / 0.5);
+  --tl-shadow-lg: inset 0 0 0 3px var(--tl-surface-raised), inset 0 0 0 4px var(--tl-border), 0 18px 46px rgb(0 0 0 / 0.65);
+}
+
+/* ---------- Showa：丸ゴシック、焦げ茶の太枠、家電のような厚みのあるボタン、煉瓦橙のアクセント ---------- */
+:where([data-theme='showa']) {
+  --tl-font: 'Hiragino Maru Gothic ProN', 'Zen Maru Gothic', 'BIZ UDPGothic', Meiryo, system-ui, sans-serif;
+  --tl-font-heading: 'Hiragino Maru Gothic ProN', 'Zen Maru Gothic', 'BIZ UDPGothic', Meiryo, system-ui, sans-serif;
+  --tl-radius-sm: 6px;
+  --tl-radius-md: 10px;
+  --tl-radius-lg: 16px;
+  --tl-radius-full: 999px;
+  --tl-border-width: 2px;
+  --tl-focus-width: 3px;
+  --tl-weight-medium: 600;
+  --tl-weight-bold: 700;
+  --tl-press: 0px;
+
+  color-scheme: light;
+  --tl-bg: #f7ecd2;
+  --tl-surface: #fffaec;
+  --tl-surface-raised: #fffaec;
+  --tl-surface-sunken: #ecdcb8;
+  --tl-selected: #fffaec;
+  --tl-text: #3a2416;
+  --tl-text-muted: #6a5140;
+  --tl-border: #8a6a4e;
+  --tl-border-strong: #7d5e44;
+  --tl-border-filled: #3a2416;
+  --tl-overlay: rgb(50 28 12 / 0.55);
+  --tl-focus: #00629e;
+  --tl-inverse: #3a2416;
+  --tl-on-inverse: #fff6e0;
+
+  --tl-accent: #b0430f;
+  --tl-accent-hover: #8f340a;
+  --tl-on-accent: #ffffff;
+  --tl-accent-soft: #fbd9b0;
+  --tl-accent-text: #8f360c;
+  --tl-success: #3f6b1e;
+  --tl-on-success: #ffffff;
+  --tl-success-soft: #e0ebb8;
+  --tl-success-text: #355a19;
+  --tl-warning: #8a5600;
+  --tl-on-warning: #ffffff;
+  --tl-warning-soft: #fde08c;
+  --tl-warning-text: #664000;
+  --tl-danger: #b3203a;
+  --tl-danger-hover: #8f182d;
+  --tl-on-danger: #ffffff;
+  --tl-danger-soft: #fad3cf;
+  --tl-danger-text: #931a2f;
+  --tl-info: #1b6472;
+  --tl-on-info: #ffffff;
+  --tl-info-soft: #cfe8e2;
+  --tl-info-text: #17545f;
+
+  --tl-shadow-control: inset 0 -3px 0 rgb(60 30 10 / 0.28);
+  --tl-shadow-control-active: inset 0 2px 0 rgb(60 30 10 / 0.34);
+  --tl-shadow-sm: 0 2px 0 rgb(58 36 22 / 0.22);
+  --tl-shadow-md: 0 4px 0 rgb(58 36 22 / 0.3);
+  --tl-shadow-lg: 0 8px 0 rgb(58 36 22 / 0.34);
+}
+
+:where([data-theme='showa'][data-mode='dark']) {
+  color-scheme: dark;
+  --tl-bg: #1d130d;
+  --tl-surface: #2a1c13;
+  --tl-surface-raised: #35251a;
+  --tl-surface-sunken: #402e20;
+  --tl-selected: #5e4530;
+  --tl-text: #fbeed3;
+  --tl-text-muted: #cfb795;
+  --tl-border: #846549;
+  --tl-border-strong: #a5866a;
+  --tl-border-filled: #120a05;
+  --tl-overlay: rgb(10 5 2 / 0.72);
+  --tl-focus: #7cc8f0;
+  --tl-inverse: #fbeed3;
+  --tl-on-inverse: #2a1c13;
+
+  --tl-accent: #f0924e;
+  --tl-accent-hover: #f7b07c;
+  --tl-on-accent: #2c1202;
+  --tl-accent-soft: #59300f;
+  --tl-accent-text: #f8b682;
+  --tl-success: #a9cc6a;
+  --tl-on-success: #18260a;
+  --tl-success-soft: #37431a;
+  --tl-success-text: #c0db8f;
+  --tl-warning: #f0bf4a;
+  --tl-on-warning: #2a1c00;
+  --tl-warning-soft: #503b0c;
+  --tl-warning-text: #f5d07c;
+  --tl-danger: #f58d8d;
+  --tl-danger-hover: #f9adac;
+  --tl-on-danger: #380a0c;
+  --tl-danger-soft: #57252a;
+  --tl-danger-text: #fab2b1;
+  --tl-info: #7fc6cc;
+  --tl-on-info: #04252a;
+  --tl-info-soft: #1f4347;
+  --tl-info-text: #a2d8dc;
+
+  --tl-shadow-control: inset 0 -3px 0 rgb(0 0 0 / 0.3);
+  --tl-shadow-control-active: inset 0 2px 0 rgb(0 0 0 / 0.36);
+  --tl-shadow-sm: 0 2px 0 rgb(0 0 0 / 0.4);
+  --tl-shadow-md: 0 4px 0 rgb(0 0 0 / 0.5);
+  --tl-shadow-lg: 0 8px 0 rgb(0 0 0 / 0.55);
 }
