@@ -6,13 +6,15 @@ import { cyberpunkIcons } from '../components/icon-sets/cyberpunk';
 import { modernIcons } from '../components/icon-sets/modern';
 import { organicIcons } from '../components/icon-sets/organic';
 import { retroIcons } from '../components/icon-sets/retro';
+import { showaIcons } from '../components/icon-sets/showa';
+import { waIcons } from '../components/icon-sets/wa';
 import { setIcons } from '../web-components';
 import * as elementSets from './element-icon-sets';
 import type { Format } from './lib/files';
 
 export type Lib = typeof modulesLib;
 export type Theme = 'minimal' | 'soft' | 'brutal' | 'formal' | 'classic' | 'cyber' | 'wa' | 'showa';
-export type IconSetName = 'standard' | 'modern' | 'organic' | 'retro' | 'cyberpunk';
+export type IconSetName = 'standard' | 'modern' | 'organic' | 'retro' | 'cyberpunk' | 'wa' | 'showa';
 export type Mode = 'light' | 'dark';
 
 export const THEMES: Array<{ value: Theme; label: string }> = [
@@ -32,6 +34,8 @@ export const ICON_SETS: Array<{ value: IconSetName; label: string; icons: IconSe
   { value: 'organic', label: 'Organic', icons: organicIcons },
   { value: 'retro', label: 'Retro 8-bit', icons: retroIcons },
   { value: 'cyberpunk', label: 'Cyberpunk', icons: cyberpunkIcons },
+  { value: 'wa', label: 'Wa', icons: waIcons },
+  { value: 'showa', label: 'Showa', icons: showaIcons },
 ];
 
 export const FORMATS: Array<{ value: Format; label: string }> = [
