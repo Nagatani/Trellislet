@@ -113,6 +113,7 @@ const styles = /* css */ `
 }
 
 .tl-calendar__day[data-selected] {
+  border-color: var(--tl-border-filled);
   background: var(--tl-accent);
   color: var(--tl-on-accent);
   font-weight: var(--tl-weight-bold);

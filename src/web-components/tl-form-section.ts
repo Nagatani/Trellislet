@@ -54,7 +54,7 @@ const styles = /* css */ `
 }
 
 .tl-form-section__requirement[data-requirement='required'] {
-  border-color: var(--tl-danger);
+  border-color: var(--tl-border-filled);
   background: var(--tl-danger);
   color: var(--tl-on-danger);
 }

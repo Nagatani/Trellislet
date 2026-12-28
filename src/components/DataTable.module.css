@@ -114,7 +114,7 @@
 }
 
 .row:hover .cell {
-  background: var(--tl-surface-sunken);
+  background: color-mix(in srgb, var(--tl-accent) 6%, var(--tl-surface-sunken));
 }
 
 .root[data-variant='striped'] .row:nth-child(even) .cell {

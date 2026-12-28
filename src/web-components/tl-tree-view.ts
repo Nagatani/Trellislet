@@ -43,7 +43,7 @@ const styles = /* css */ `
 
 .tl-tree-view__item:focus-visible {
   outline: var(--tl-focus-width) solid var(--tl-focus);
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--tl-focus-width));
 }
 
 .tl-tree-view__item[aria-disabled='true'] {

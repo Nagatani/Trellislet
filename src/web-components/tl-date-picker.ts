@@ -138,13 +138,13 @@ const styles = /* css */ `
 }
 
 .tl-date-picker__toggle:hover:not(:disabled) {
-  background: var(--tl-surface-sunken);
+  background: color-mix(in srgb, var(--tl-text) 8%, transparent);
   color: var(--tl-text);
 }
 
 .tl-date-picker__toggle:focus-visible {
   outline: var(--tl-focus-width) solid var(--tl-focus);
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--tl-focus-width));
 }
 
 .tl-date-picker__toggle:disabled {
@@ -154,6 +154,7 @@ const styles = /* css */ `
 
 .tl-date-picker__era {
   flex: none;
+  padding-inline: var(--tl-space-2);
   color: var(--tl-text-muted);
   font-size: 0.875em;
   white-space: nowrap;

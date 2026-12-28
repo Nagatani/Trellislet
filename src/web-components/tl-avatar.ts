@@ -13,7 +13,7 @@ const styles = /* css */ `
   width: calc(2.25rem * var(--tl-text-scale));
   height: calc(2.25rem * var(--tl-text-scale));
   border: var(--tl-border-width) solid var(--tl-border-filled);
-  border-radius: 50%;
+  border-radius: var(--tl-radius-full);
   background: var(--tl-accent-soft);
   color: var(--tl-accent-text);
   font-family: var(--tl-font);
@@ -69,13 +69,13 @@ const styles = /* css */ `
 
 .tl-avatar__status {
   position: absolute;
-  right: -1px;
-  bottom: -1px;
+  right: calc(-1 * var(--tl-border-width));
+  bottom: calc(-1 * var(--tl-border-width));
   box-sizing: border-box;
   width: 32%;
   height: 32%;
-  border: 2px solid var(--tl-surface);
-  border-radius: 50%;
+  border: max(2px, var(--tl-border-width)) solid var(--tl-surface);
+  border-radius: var(--tl-radius-full);
   background: var(--tl-text-muted);
 }
 

@@ -12,7 +12,7 @@
     max-width: min(22rem, calc(100vw - 1rem));
     max-height: min(24rem, calc(100vh - 1rem));
     margin: 0;
-    padding: var(--tl-space-1);
+    padding: var(--tl-space-2);
     overflow-y: auto;
     border: var(--tl-border-width) solid var(--tl-border);
     border-radius: var(--tl-radius-md);
