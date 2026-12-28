@@ -18,16 +18,17 @@ const NAMES: Record<string, string> = {
   'arrow-up': 'arrow-up', 'arrow-down': 'arrow-down', sort: 'chevrons-up-down', search: 'search',
   info: 'info', success: 'check-circle', warning: 'alert-triangle', danger: 'x-circle',
   menu: 'menu', sun: 'sun', moon: 'moon', copy: 'copy', download: 'download', upload: 'upload',
+  // Trellislet の settings は調整スライダー（Glyphlet の sliders）を使う。歯車アイコンと区別するため意図的に固定
   settings: 'sliders', trash: 'trash', grid: 'grid', bell: 'bell', user: 'user',
   calendar: 'calendar', clock: 'clock', 'external-link': 'external-link', file: 'file', folder: 'folder',
-  inbox: 'inbox', 'trend-down': 'trending-down', 'trend-up': 'trending-up',
+  inbox: 'inbox', 'trend-down': 'trending-down', 'trend-up': 'trending-up', more: 'more-horizontal',
 };
 /** Web Components 版の部品が使うもの。 */
 const ELEMENT_NAMES = ['check', 'minus', 'plus', 'close', 'chevron-down', 'info', 'success', 'warning', 'danger', 'inbox', 'trend-up', 'trend-down',
   'chevron-left', 'chevron-right', 'arrow-up', 'arrow-down', 'sort', 'search', 'calendar', 'external-link', 'file', 'folder', 'upload'];
 
 const ROOT: Record<string, string> = {
-  modern: 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"',
+  modern: 'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"',
   organic: 'fill="currentColor" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"',
   retro: 'fill="currentColor" shape-rendering="crispEdges"',
   cyberpunk: 'fill="none" stroke="currentColor" stroke-width="2"',

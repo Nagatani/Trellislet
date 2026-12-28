@@ -48,4 +48,5 @@ export const cyberpunkIcons: IconSet = {
   inbox: icon(<><path d="M6 4h12l3 9v7H3v-7zM3 13h5l2 3h4l2-3h5"/></>),
   'trend-down': icon(<><path d="M3 7l6 6 4-4 6 6"/><path fill="currentColor" stroke="none" d="M13 19h8v-8z"/></>),
   'trend-up': icon(<><path d="M3 17l6-6 4 4 6-6"/><path fill="currentColor" stroke="none" d="M13 5h8v8z"/></>),
+  more: icon(<><path fill="currentColor" stroke="none" d="M3.5 10.5h3v3h-3zM10.5 10.5h3v3h-3zM17.5 10.5h3v3h-3z"/></>),
 };

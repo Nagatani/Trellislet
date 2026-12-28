@@ -1,7 +1,7 @@
 // Glyphlet の modern セットから scripts/import-icons.ts で取り込んだもの。直接編集しない。
 import type { ElementIconSet } from '../tl-base';
 
-const svg = (body: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const svg = (body: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 
 /** 丸みのある細い線と、淡く添える線。`setIcons(modernIcons)` で使う。 */
 export const modernIcons: ElementIconSet = {
