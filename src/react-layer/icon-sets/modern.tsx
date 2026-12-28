@@ -6,7 +6,7 @@ import type { IconProps, IconSet } from '../lib/icons';
 const icon = (children: ReactNode) =>
   function Icon(props: IconProps) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
         {children}
       </svg>
     );
@@ -48,4 +48,5 @@ export const modernIcons: IconSet = {
   inbox: icon(<><path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9-9 9-9-1.8-9-9 1.8-9 9-9zM3 13h3.5c1.2 0 1.7.4 2.2 1.5.7 1.5 1.5 2 3.3 2s2.6-.5 3.3-2c.5-1.1 1-1.5 2.2-1.5H21"/></>),
   'trend-down': icon(<><path d="M3 7c2.5 4 4 6 6 6s2.5-3.5 4.5-3.5S18 13 20.5 17M15 17h5.5v-5.5"/></>),
   'trend-up': icon(<><path d="M3 17c2.5-4 4-6 6-6s2.5 3.5 4.5 3.5S18 11 20.5 7M15 7h5.5v5.5"/></>),
+  more: icon(<><path d="M6.8 12a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0zM13.8 12a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0zM20.8 12a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0z"/></>),
 };
