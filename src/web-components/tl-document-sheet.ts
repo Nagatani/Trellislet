@@ -22,7 +22,7 @@ const styles = /* css */ `
 
 .tl-document-sheet[data-size='sm'] {
   max-width: 36rem;
-  padding: clamp(1rem, 4vw, 2rem);
+  padding: clamp(1.5rem, 4vw, 2.25rem);
   font-size: var(--tl-text-sm);
 }
 

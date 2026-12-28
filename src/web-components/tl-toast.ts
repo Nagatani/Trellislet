@@ -14,7 +14,7 @@ const styles = /* css */ `
   gap: var(--tl-space-3);
   box-sizing: border-box;
   width: 23rem;
-  max-width: calc(100vw - 2rem);
+  max-width: calc(100vw - var(--tl-space-6));
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
   line-height: var(--tl-leading-normal);
@@ -49,7 +49,7 @@ const styles = /* css */ `
   align-items: flex-start;
   gap: var(--tl-space-3);
   box-sizing: border-box;
-  padding: var(--tl-space-3) var(--tl-space-3) var(--tl-space-3) var(--tl-space-4);
+  padding: var(--tl-space-3) var(--tl-space-4);
   border: var(--tl-border-width) solid var(--tl-border);
   border-radius: var(--tl-radius-md);
   background: var(--tl-surface-raised);

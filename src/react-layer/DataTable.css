@@ -116,7 +116,7 @@
   }
 
   .tl-data-table__row:hover .tl-data-table__cell {
-    background: var(--tl-surface-sunken);
+    background: color-mix(in srgb, var(--tl-accent) 6%, var(--tl-surface-sunken));
   }
 
   .tl-data-table[data-variant='striped'] .tl-data-table__row:nth-child(even) .tl-data-table__cell {

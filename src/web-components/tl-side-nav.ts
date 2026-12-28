@@ -104,7 +104,7 @@ const styles = /* css */ `
   position: absolute;
   inset-block: 0.35em;
   inset-inline-start: 0;
-  width: 3px;
+  width: max(3px, calc(var(--tl-border-width) * 2));
   border-radius: var(--tl-radius-full);
   background: var(--_mark);
   content: '';
@@ -112,7 +112,7 @@ const styles = /* css */ `
 
 .tl-side-nav__item:focus-visible {
   outline: var(--tl-focus-width) solid var(--tl-focus);
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--tl-focus-width));
 }
 
 .tl-side-nav[data-variant='solid'] .tl-side-nav__item:focus-visible {

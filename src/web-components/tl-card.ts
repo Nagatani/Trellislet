@@ -123,7 +123,7 @@ const styles = /* css */ `
 .tl-skeleton[data-variant='circle'] .tl-skeleton__bone {
   width: 2.75em;
   height: 2.75em;
-  border-radius: 50%;
+  border-radius: var(--tl-radius-full);
 }
 
 @media (prefers-reduced-motion: reduce) {

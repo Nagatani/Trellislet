@@ -84,7 +84,7 @@ const styles = /* css */ `
   flex: none;
   width: 0.5em;
   height: 0.5em;
-  border-radius: 50%;
+  border-radius: var(--tl-radius-full);
   background: currentcolor;
 }
 `;

@@ -55,7 +55,7 @@ const styles = /* css */ `
 }
 
 .tl-modal[data-variant='alert'] .tl-modal__panel {
-  border-top: 4px solid var(--tl-danger);
+  border-top: calc(var(--tl-border-width) * 2 + 2px) solid var(--tl-danger);
 }
 
 .tl-modal[data-state='closing'] .tl-modal__overlay {
@@ -74,7 +74,7 @@ const styles = /* css */ `
   font-family: var(--tl-font-heading);
   letter-spacing: var(--tl-heading-tracking);
   margin: 0;
-  padding-inline-end: 2.5rem;
+  padding-inline-end: calc(var(--tl-control-sm) + var(--tl-space-2));
   color: inherit;
   font-size: calc(1.125rem * var(--tl-text-scale));
   font-weight: var(--tl-weight-bold);

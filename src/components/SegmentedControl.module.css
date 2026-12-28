@@ -57,13 +57,13 @@
 }
 
 .option:first-child {
-  border-start-start-radius: calc(var(--tl-radius-md) - var(--tl-border-width));
-  border-end-start-radius: calc(var(--tl-radius-md) - var(--tl-border-width));
+  border-start-start-radius: max(0px, calc(var(--tl-radius-md) - var(--tl-border-width)));
+  border-end-start-radius: max(0px, calc(var(--tl-radius-md) - var(--tl-border-width)));
 }
 
 .option:last-child {
-  border-start-end-radius: calc(var(--tl-radius-md) - var(--tl-border-width));
-  border-end-end-radius: calc(var(--tl-radius-md) - var(--tl-border-width));
+  border-start-end-radius: max(0px, calc(var(--tl-radius-md) - var(--tl-border-width)));
+  border-end-end-radius: max(0px, calc(var(--tl-radius-md) - var(--tl-border-width)));
 }
 
 .option:hover {
@@ -90,8 +90,12 @@
 .root[data-variant='soft'] {
   gap: 2px;
   padding: 2px;
-  border-color: transparent;
+  border: 0;
   background: var(--tl-surface-sunken);
+}
+
+.root[data-variant='soft'] .option:hover {
+  background: color-mix(in srgb, var(--tl-text) 7%, transparent);
 }
 
 .root[data-variant='soft'] .option {

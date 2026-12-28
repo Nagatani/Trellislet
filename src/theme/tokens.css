@@ -191,6 +191,7 @@
   --tl-info-text: #93c0ff;
 
   --tl-shadow-control: none;
+  --tl-shadow-control-active: none;
   --tl-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --tl-shadow-md: 0 6px 16px rgb(0 0 0 / 0.45);
   --tl-shadow-lg: 0 20px 48px rgb(0 0 0 / 0.6);

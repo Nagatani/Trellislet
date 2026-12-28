@@ -122,11 +122,11 @@ const styles = /* css */ `
 }
 
 .tl-tabs[data-variant='line'] .tl-tabs__indicator {
-  border-bottom: 2px solid var(--tl-accent);
+  border-bottom: max(2px, calc(var(--tl-border-width) * 1.5)) solid var(--tl-accent);
 }
 
 .tl-tabs[data-variant='line'][data-orientation='vertical'] .tl-tabs__indicator {
-  border-right: 2px solid var(--tl-accent);
+  border-right: max(2px, calc(var(--tl-border-width) * 1.5)) solid var(--tl-accent);
   border-bottom: 0;
 }
 
