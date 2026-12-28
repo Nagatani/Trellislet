@@ -67,6 +67,7 @@
     border-radius: var(--tl-radius-full);
     appearance: none;
     cursor: pointer;
+    touch-action: pan-y;
   }
 
   .tl-slider__input:focus-visible {

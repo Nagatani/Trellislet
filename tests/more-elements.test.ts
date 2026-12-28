@@ -380,4 +380,49 @@ describe('一覧と案内', () => {
     inner(tag, 'button').click();
     expect(tag.isConnected).toBe(false);
   });
+
+  it('tl-slider は touch-action: pan-y を持ち、thumb-only-touch でつまみ外のタッチを無視する', () => {
+    const slider = create('tl-slider', 'label="音量" value="50" min="0" max="100" thumb-only-touch');
+    expect(slider.shadowRoot!.querySelector('style')?.textContent ?? (slider.constructor as { styles?: string }).styles).toContain(
+      'touch-action: pan-y;',
+    );
+    const input = inner<HTMLInputElement>(slider, 'input');
+    vi.spyOn(input, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 200,
+      bottom: 18,
+      width: 200,
+      height: 18,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    const onInput = listen(slider, 'tl-input');
+    const onChange = listen(slider, 'tl-change');
+
+    // つまみ中心（約 100px）から離れた位置（20px）をタッチ
+    const farTouch = new Event('touchstart', { bubbles: true });
+    Object.defineProperty(farTouch, 'touches', { value: [{ clientX: 20 }] });
+    input.dispatchEvent(farTouch);
+    input.value = '10';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('change'));
+    expect(slider.value).toBe(50);
+    expect(input.value).toBe('50');
+    expect(onInput.spy).not.toHaveBeenCalled();
+    expect(onChange.spy).not.toHaveBeenCalled();
+
+    // つまみ付近（105px）をタッチした場合は値が更新される
+    const nearTouch = new Event('touchstart', { bubbles: true });
+    Object.defineProperty(nearTouch, 'touches', { value: [{ clientX: 105 }] });
+    input.dispatchEvent(nearTouch);
+    input.value = '80';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('change'));
+    expect(slider.value).toBe(80);
+    expect(onInput.detail()).toEqual({ value: 80 });
+    expect(onChange.detail()).toEqual({ value: 80 });
+  });
 });
