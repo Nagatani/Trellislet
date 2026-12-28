@@ -99,8 +99,8 @@ export const SuccessIcon = icon('success', <>
 );
 export const WarningIcon = icon('warning', <path d="M12 4 2.8 20h18.4L12 4ZM12 10v4.5M12 17.2v.01" />);
 export const DangerIcon = icon('danger', <>
-    <path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2L8.2 3Z" />
-    <path d="M12 7.5v5.5M12 16.2v.01" />
+    <circle cx="12" cy="12" r="9" />
+    <path d="m9 9 6 6M15 9l-6 6" />
   </>,
 );
 export const MenuIcon = icon('menu', <path d="M4 7h16M4 12h16M4 17h16" />);
