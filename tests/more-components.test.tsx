@@ -62,6 +62,12 @@ describe('Combobox', () => {
     expect(input.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('候補の一覧にも大きさを伝える', () => {
+    render(<Combobox aria-label="部署" options={options} size="sm" />);
+    type($<HTMLInputElement>('[role="combobox"]'), 'ケイリ');
+    expect($('[role="listbox"]').dataset.size).toBe('sm');
+  });
+
   it('選べない候補は選ばず、一致しなければその旨を出す', () => {
     const onChange = vi.fn();
     render(<Combobox aria-label="部署" options={options} onValueChange={onChange} />);

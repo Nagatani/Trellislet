@@ -386,7 +386,7 @@ export class TlCombobox extends TlFormElement {
         },
       }, icon('chevron-down'))),
       open && h('div', {
-        id: 'list', role: 'listbox', popover: 'manual', class: 'tl-combobox__list', part: 'list',
+        id: 'list', role: 'listbox', popover: 'manual', class: 'tl-combobox__list', part: 'list', 'data-size': this.size,
         'aria-label': this.label || this.getAttribute('aria-label') || '候補',
         onmousedown: (event: Event) => event.preventDefault(),
       },
