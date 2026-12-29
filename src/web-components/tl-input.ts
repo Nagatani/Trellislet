@@ -157,8 +157,8 @@ const styles = /* css */ `
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--tl-target);
+  height: var(--tl-target);
   margin: 0 calc(var(--tl-space-1) * -1) 0 0;
   padding: 0;
   border: 0;

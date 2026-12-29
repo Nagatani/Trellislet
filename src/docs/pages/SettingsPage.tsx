@@ -30,7 +30,7 @@ function Profile({ lib }: { lib: Lib }) {
         if (!error && !saving) save();
       }}
     >
-      <lib.Card
+      <lib.Card headingLevel={2}
         title="プロフィール"
         description="ほかのメンバーに表示されます"
         footer={
@@ -63,7 +63,7 @@ function Profile({ lib }: { lib: Lib }) {
 function Notifications({ lib }: { lib: Lib }) {
   const [enabled, setEnabled] = useState(true);
   return (
-    <lib.Card title="通知" description="変更はすぐに反映されます">
+    <lib.Card headingLevel={2} title="通知" description="変更はすぐに反映されます">
       <div className="dx-stack">
         <lib.Switch variant="card" label="通知を受け取る" description="オフにすると、すべての通知が止まります" checked={enabled} onCheckedChange={setEnabled} />
         <lib.Switch variant="card" label="コメント" description="自分の投稿への返信" defaultChecked disabled={!enabled} />
@@ -98,7 +98,7 @@ function Security({ lib }: { lib: Lib }) {
       <lib.Alert variant="warning" title="2 段階認証が無効です">
         パスワードだけでログインできる状態です。認証アプリの登録をおすすめします。
       </lib.Alert>
-      <lib.Card title="ログイン">
+      <lib.Card headingLevel={2} title="ログイン">
         <lib.Accordion
           items={[
             { value: 'session', title: 'ログイン中の端末', content: 'MacBook Pro（東京）、iPhone（東京）の 2 台です。' },
@@ -106,7 +106,7 @@ function Security({ lib }: { lib: Lib }) {
           ]}
         />
       </lib.Card>
-      <lib.Card
+      <lib.Card headingLevel={2}
         title="アカウントの削除"
         description="作成したデータもすべて削除されます"
         footer={

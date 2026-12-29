@@ -131,6 +131,8 @@ const styles = /* css */ `
 .tl-command-palette__item {
   display: flex;
   align-items: center;
+  box-sizing: border-box;
+  min-height: var(--tl-target);
   gap: var(--tl-space-3);
   padding: var(--tl-space-2) var(--tl-space-3);
   border-radius: var(--tl-radius-sm);

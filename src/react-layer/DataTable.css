@@ -81,6 +81,8 @@
     align-items: center;
     gap: 0.25rem;
     box-sizing: border-box;
+    min-width: var(--tl-target);
+    min-height: var(--tl-target);
     margin: 0 -0.375rem;
     padding: 0.125rem 0.375rem;
     border: 0;

@@ -3,7 +3,7 @@
  *
  *   <html data-theme="minimal | soft | brutal | formal | classic | cyber | wa | showa" data-mode="light | dark">
  *
- *   文字の大きさは data-text-size="sm | md | lg | xl"。どの要素にも付けられる。
+ *   文字の大きさは data-text-size="sm | md | lg | xl"、押せる範囲は data-density="normal | touch | auto"。どの要素にも付けられる。
  *
  * - 属性を省略すると minimal / light になる。
  * - data-theme と data-mode は同じ要素に付ける。html 以外の要素に付ければ部分適用もできる。
@@ -64,8 +64,24 @@
   --tl-text-scale: 1.25;
 }
 
-/* 倍率を変えた要素ごとに計算し直す */
-:where(:root, [data-text-size]) {
+/* ---------- 押せる範囲：data-density="normal | touch | auto"。auto は、指で操作する端末だけ touch にする ---------- */
+/* 枠の内側だけが反応する入力欄でも足りるよう、部品の高さには枠の分を足す */
+:where(:root, [data-density]) {
+  --tl-target: 1.5rem;
+}
+
+:where([data-density='touch']) {
+  --tl-target: 3rem;
+}
+
+@media (pointer: coarse) {
+  :where([data-density='auto']) {
+    --tl-target: 3rem;
+  }
+}
+
+/* 倍率・押せる範囲・枠の太さを変えた要素ごとに計算し直す */
+:where(:root, [data-text-size], [data-density], [data-theme]) {
   --tl-text-2xs: max(0.6875rem, calc(0.6875rem * var(--tl-text-scale)));
   --tl-text-xs: max(0.75rem, calc(0.75rem * var(--tl-text-scale)));
   --tl-text-sm: calc(0.8125rem * var(--tl-text-scale));
@@ -78,9 +94,9 @@
   /* 文章の既定の大きさ。部品の中の文字は md が基準 */
   --tl-text-body: var(--tl-text-lg);
 
-  --tl-control-sm: calc(1.875rem * var(--tl-text-scale));
-  --tl-control-md: calc(2.25rem * var(--tl-text-scale));
-  --tl-control-lg: calc(2.75rem * var(--tl-text-scale));
+  --tl-control-sm: max(1.875rem * var(--tl-text-scale), var(--tl-target) + var(--tl-border-width) * 2);
+  --tl-control-md: max(2.25rem * var(--tl-text-scale), var(--tl-target) + var(--tl-border-width) * 2);
+  --tl-control-lg: max(2.75rem * var(--tl-text-scale), var(--tl-target) + var(--tl-border-width) * 2);
 }
 
 @media (prefers-reduced-motion: reduce) {

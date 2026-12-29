@@ -41,6 +41,7 @@ const styles = /* css */ `
 }
 
 .tl-breadcrumb__link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   margin: 0;
@@ -53,6 +54,17 @@ const styles = /* css */ `
   text-align: start;
   text-decoration: none;
   cursor: pointer;
+}
+
+/* 見た目を変えずに、押せる範囲だけを広げる */
+.tl-breadcrumb__link::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--tl-target));
+  height: max(100%, var(--tl-target));
+  transform: translate(-50%, -50%);
 }
 
 .tl-breadcrumb__link:hover {

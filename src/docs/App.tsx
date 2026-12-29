@@ -68,7 +68,7 @@ function Nav({ route, onNavigate }: { route: string; onNavigate?: () => void }) 
 
 export function App() {
   const route = useRoute();
-  const { theme, mode, format, iconSet, textSize, set } = useSettings();
+  const { theme, mode, format, iconSet, textSize, density, set } = useSettings();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
@@ -106,6 +106,20 @@ export function App() {
         keywords: 'text size 文字の大きさ',
         onSelect: () => set({ textSize: item.value }),
       })),
+      {
+        id: 'density',
+        label: density === 'touch' ? '押せる範囲を通常に戻す' : '押せる範囲をタッチ向けに広げる',
+        group: '表示',
+        keywords: 'density touch タッチ 48px',
+        onSelect: () => set({ density: density === 'touch' ? 'normal' : 'touch' }),
+      },
+      {
+        id: 'inspector',
+        label: 'この画面を校正する',
+        group: '表示',
+        keywords: 'inspector guideline ガイドライン 検査',
+        onSelect: () => void import('../guidelines/inspector').then(({ startInspector }) => startInspector()),
+      },
       { id: 'settings', label: '設定画面の例', group: 'テンプレート', icon: <SettingsIcon />, keywords: 'settings', onSelect: () => navigate('templates/settings') },
       { id: 'dashboard', label: 'ダッシュボードの例', group: 'テンプレート', icon: <GridIcon />, keywords: 'dashboard', onSelect: () => navigate('templates/dashboard') },
       { id: 'application', label: '稟議書の例', group: 'テンプレート', icon: <FileIcon />, keywords: 'application', onSelect: () => navigate('templates/application') },
@@ -132,7 +146,7 @@ export function App() {
         onSelect: () => set({ mode: mode === 'dark' ? 'light' : 'dark' }),
       },
     ],
-    [mode, set],
+    [mode, set, density],
   );
 
   const modeLabel = mode === 'dark' ? 'ライトモードにする' : 'ダークモードにする';

@@ -1,5 +1,5 @@
 .root {
-  --_cell: calc(2.5rem * var(--tl-text-scale));
+  --_cell: max(2.5rem * var(--tl-text-scale), var(--tl-target));
 
   display: grid;
   gap: 0.375rem;
@@ -11,11 +11,11 @@
 }
 
 .root[data-size='sm'] {
-  --_cell: calc(2rem * var(--tl-text-scale));
+  --_cell: max(2rem * var(--tl-text-scale), var(--tl-target));
 }
 
 .root[data-size='lg'] {
-  --_cell: calc(3.25rem * var(--tl-text-scale));
+  --_cell: max(3.25rem * var(--tl-text-scale), var(--tl-target));
 }
 
 .label {

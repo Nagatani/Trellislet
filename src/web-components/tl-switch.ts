@@ -4,6 +4,8 @@ import { icons, setAttribute, TlFormElement } from './tl-base';
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
 const styles = /* css */ `
 .tl-switch {
+  /* タッチでは行を高くする。通常は 0 */
+  --_grow: calc((var(--tl-target) - 1.5rem) * 0.6);
   --_height: calc(1.375rem * var(--tl-text-scale));
   --_width: calc(2.375rem * var(--tl-text-scale));
 
@@ -32,6 +34,8 @@ const styles = /* css */ `
 }
 
 .tl-switch[data-variant='card'] {
+  --_grow: calc((var(--tl-target) - 1.5rem) * 0.1);
+
   display: grid;
   grid-template-columns: 1fr auto;
   column-gap: var(--tl-space-3);
@@ -52,6 +56,7 @@ const styles = /* css */ `
   align-items: center;
   width: var(--_width);
   height: 1.5em;
+  margin-block: var(--_grow);
 }
 
 .tl-switch[data-variant='card'] .tl-switch__track {
@@ -119,8 +124,17 @@ const styles = /* css */ `
 
 .tl-switch__label {
   /* 間隔はラベル側の余白で取り、押しても反応しない隙間を作らない */
+  padding-block: var(--_grow);
   padding-inline-start: 0.625rem;
   cursor: pointer;
+}
+
+/* 記号の列も含めて、行のどこを押しても反応させる */
+.tl-switch__label::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(1.5em + var(--_grow) * 2);
 }
 
 .tl-switch[data-variant='card'] .tl-switch__label {
@@ -131,9 +145,8 @@ const styles = /* css */ `
 }
 
 .tl-switch[data-variant='card'] .tl-switch__label::after {
-  position: absolute;
   inset: 0;
-  content: '';
+  height: auto;
 }
 
 .tl-switch:has(.tl-switch__input:disabled) .tl-switch__label {

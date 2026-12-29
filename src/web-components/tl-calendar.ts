@@ -6,10 +6,13 @@ import { TlElement } from './tl-base';
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
 const styles = /* css */ `
 .tl-calendar {
-  --_cell: calc(2.25rem * var(--tl-text-scale));
+  --_cell: max(2.25rem * var(--tl-text-scale), var(--tl-target));
 
   display: inline-block;
   box-sizing: border-box;
+  /* 置いた場所が狭ければ、7 日分が収まるまで日付の幅を縮める */
+  width: calc((var(--_cell) + 2px) * 7);
+  max-width: 100%;
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
@@ -17,13 +20,13 @@ const styles = /* css */ `
 }
 
 .tl-calendar[data-size='sm'] {
-  --_cell: calc(1.875rem * var(--tl-text-scale));
+  --_cell: max(1.875rem * var(--tl-text-scale), var(--tl-target));
 
   font-size: var(--tl-text-sm);
 }
 
 .tl-calendar[data-size='lg'] {
-  --_cell: calc(2.75rem * var(--tl-text-scale));
+  --_cell: max(2.75rem * var(--tl-text-scale), var(--tl-target));
 
   font-size: var(--tl-text-lg);
 }
@@ -76,12 +79,17 @@ const styles = /* css */ `
   cursor: not-allowed;
 }
 
+.tl-calendar__day {
+  width: 100%;
+}
+
 .tl-calendar__grid {
+  width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
 }
 
 .tl-calendar__weekday {
-  width: var(--_cell);
   padding: 0 0 var(--tl-space-1);
   color: var(--tl-text-muted);
   font-size: 0.875em;

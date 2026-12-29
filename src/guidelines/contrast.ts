@@ -1,7 +1,7 @@
 /** 色のトークンの組み合わせと、コントラスト比の計算。 */
 import { parseCss, splitTop } from './css.ts';
 
-type Rgb = [number, number, number];
+export type Rgb = [number, number, number];
 
 /** 不透明な色だけを読む。読めないものは null。 */
 export function parseColor(value: string): Rgb | null {

@@ -83,22 +83,22 @@ function Dashboard({ lib }: { lib: Lib }) {
   return (
     <div className="dx-stack-lg">
       <div className="dx-stats">
-        <lib.Card size="sm" title="売上" description="返金を除く合計">
+        <lib.Card headingLevel={2} size="sm" title="売上" description="返金を除く合計">
           <p className="dx-stat">{yen(total)}</p>
         </lib.Card>
-        <lib.Card size="sm" title="注文" description="12 月 12 日から">
+        <lib.Card headingLevel={2} size="sm" title="注文" description="12 月 12 日から">
           <p className="dx-stat">{ORDERS.length} 件</p>
         </lib.Card>
-        <lib.Card size="sm" title="発送待ち" description="3 日以内に発送">
+        <lib.Card headingLevel={2} size="sm" title="発送待ち" description="3 日以内に発送">
           <p className="dx-stat">{waiting} 件</p>
         </lib.Card>
-        <lib.Card size="sm" title="返金" description={`注文の ${Math.round((refunded / ORDERS.length) * 100)}%`}>
+        <lib.Card headingLevel={2} size="sm" title="返金" description={`注文の ${Math.round((refunded / ORDERS.length) * 100)}%`}>
           <p className="dx-stat">{refunded} 件</p>
         </lib.Card>
       </div>
 
       <div className="dx-split">
-        <lib.Card
+        <lib.Card headingLevel={2}
           title="注文"
           action={
             <div className="dx-row">
@@ -136,7 +136,7 @@ function Dashboard({ lib }: { lib: Lib }) {
         </lib.Card>
 
         <div className="dx-stack">
-          <lib.Card title="今月の目標">
+          <lib.Card headingLevel={2} title="今月の目標">
             <div className="dx-stack">
               <lib.ProgressBar label="売上" value={total} max={120000} showValue />
               <lib.ProgressBar label="発送の完了" value={ORDERS.length - waiting} max={ORDERS.length} showValue variant="success" />

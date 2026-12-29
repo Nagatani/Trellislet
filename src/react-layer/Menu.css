@@ -44,6 +44,7 @@
     gap: var(--tl-space-2);
     box-sizing: border-box;
     width: 100%;
+    min-height: var(--tl-target);
     margin: 0;
     padding: 0.4375rem 0.5rem;
     border: 0;

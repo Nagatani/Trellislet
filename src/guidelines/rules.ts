@@ -13,7 +13,7 @@ export interface Rule {
   ref: { label: string; url: string };
 }
 
-const wcag = (criterion: string, page: string) => ({
+export const wcag = (criterion: string, page: string) => ({
   label: `WCAG 2.2 ${criterion}`,
   url: `https://www.w3.org/WAI/WCAG22/Understanding/${page}.html`,
 });
@@ -166,4 +166,5 @@ export const PRINCIPLES = [
   '一覧が空のときは EmptyState で、理由と次にすることを示す。',
   '見出しは階層の順に使う。大きさを変えたいだけなら、Heading の `level` は変えずに `size` を変える。',
   '同じ役割のものは、どの画面でも同じ部品・同じ言葉・同じ位置にする。',
+  '押せる範囲は 24px 四方以上にする。スマートフォンでも使う画面は、`<html data-density="auto">` で、指で操作する端末だけ 48px 以上に広げる。',
 ];

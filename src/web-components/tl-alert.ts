@@ -91,6 +91,7 @@ const styles = /* css */ `
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  min-width: var(--tl-target);
   min-height: var(--tl-control-md);
   margin: 0;
   padding: 0 0.875rem;

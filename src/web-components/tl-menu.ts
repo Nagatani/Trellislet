@@ -49,6 +49,7 @@ const styles = /* css */ `
   gap: var(--tl-space-2);
   box-sizing: border-box;
   width: 100%;
+  min-height: var(--tl-target);
   margin: 0;
   padding: 0.4375rem 0.5rem;
   border: 0;
@@ -125,6 +126,7 @@ const styles = /* css */ `
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  min-width: var(--tl-target);
   min-height: var(--tl-control-md);
   margin: 0;
   padding: 0 0.875rem;

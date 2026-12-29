@@ -63,6 +63,7 @@
 }
 
 button.body {
+  min-height: var(--tl-target);
   cursor: pointer;
 }
 

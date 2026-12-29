@@ -45,6 +45,19 @@ const styles = /* css */ `
   opacity: var(--tl-disabled-opacity);
 }
 
+/* タッチでは、上下に並んだ × の範囲が重ならない高さにする（通常は 0 になり、変わらない） */
+.tl-tag:has(.tl-tag__remove) {
+  min-height: max(1.375rem * var(--tl-text-scale), (var(--tl-target) - 1.5rem) * 2);
+}
+
+.tl-tag:not([data-size='sm']):has(.tl-tag__remove) {
+  min-height: max(1.625rem * var(--tl-text-scale), (var(--tl-target) - 1.5rem) * 2);
+}
+
+.tl-tag[data-size='lg']:has(.tl-tag__remove) {
+  min-height: max(2rem * var(--tl-text-scale), (var(--tl-target) - 1.5rem) * 2);
+}
+
 .tl-tag__remove {
   position: relative;
   display: inline-flex;
@@ -68,8 +81,8 @@ const styles = /* css */ `
   position: absolute;
   top: 50%;
   left: 50%;
-  width: max(100%, 1.5rem);
-  height: max(100%, 1.5rem);
+  width: max(100%, var(--tl-target));
+  height: max(100%, var(--tl-target));
   transform: translate(-50%, -50%);
 }
 

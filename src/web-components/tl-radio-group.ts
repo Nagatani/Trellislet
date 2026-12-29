@@ -6,6 +6,8 @@ import { setAttribute, TlFormElement } from './tl-base';
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
 const styles = /* css */ `
 .tl-radio-group {
+  /* タッチでは行を高くする。通常は 0 */
+  --_grow: calc((var(--tl-target) - 1.5rem) * 0.6);
   --_dot: calc(1.125rem * var(--tl-text-scale));
 
   box-sizing: border-box;
@@ -78,6 +80,8 @@ const styles = /* css */ `
 }
 
 .tl-radio-group[data-variant='card'] .tl-radio-group__option {
+  --_grow: calc((var(--tl-target) - 1.5rem) * 0.1);
+
   padding: var(--tl-space-3) var(--tl-space-4);
   border: var(--tl-border-width) solid var(--tl-border-strong);
   border-radius: var(--tl-radius-md);
@@ -101,7 +105,7 @@ const styles = /* css */ `
   box-sizing: border-box;
   width: var(--_dot);
   height: var(--_dot);
-  margin: calc((1.5em - var(--_dot)) / 2) 0;
+  margin: calc((1.5em - var(--_dot)) / 2 + var(--_grow)) 0;
   border: var(--tl-border-width) solid var(--tl-border-strong);
   border-radius: 50%;
   background: var(--tl-surface);
@@ -122,14 +126,22 @@ const styles = /* css */ `
 
 .tl-radio-group__label {
   /* 間隔はラベル側の余白で取り、押しても反応しない隙間を作らない */
+  padding-block: var(--_grow);
   padding-inline-start: 0.625rem;
   cursor: pointer;
 }
 
-.tl-radio-group[data-variant='card'] .tl-radio-group__label::after {
-  position: absolute;
-  inset: 0;
+/* 記号の列も含めて、行のどこを押しても反応させる */
+.tl-radio-group__label::after {
   content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(1.5em + var(--_grow) * 2);
+}
+
+.tl-radio-group[data-variant='card'] .tl-radio-group__label::after {
+  inset: 0;
+  height: auto;
 }
 
 .tl-radio-group__option:has(.tl-radio-group__input:disabled) .tl-radio-group__label,

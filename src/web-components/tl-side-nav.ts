@@ -78,6 +78,7 @@ const styles = /* css */ `
   gap: 0.6em;
   box-sizing: border-box;
   width: 100%;
+  min-height: var(--tl-target);
   margin: 0;
   padding: 0.5em 0.625em;
   border: 0;
