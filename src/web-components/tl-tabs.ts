@@ -82,6 +82,10 @@ const styles = /* css */ `
   transition: color var(--tl-duration-fast);
 }
 
+.tl-tabs[data-orientation='vertical'] .tl-tabs__tab {
+  justify-content: flex-start;
+}
+
 .tl-tabs[data-size='sm'] .tl-tabs__tab {
   min-height: var(--tl-control-sm);
   padding: 0 0.625rem;

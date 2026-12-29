@@ -1,4 +1,5 @@
 /** コードを書く人と AI に渡す、守り方の指示書（Markdown）。 */
+import { TEMPLATES } from '../templates/catalog.ts';
 import { PRINCIPLES, RULES } from './rules.ts';
 import { tagName, USAGE } from './usage.ts';
 
@@ -57,6 +58,17 @@ export function renderGuide({ installed, elements, dir, theme, checkCommand, add
     '',
     ...PRINCIPLES.map((text) => `- ${text}`),
     '',
+    // ひな形は React 版だけにある
+    ...(elements
+      ? []
+      : [
+          '### 画面のひな形',
+          '',
+          `新しい画面は、近いものから始める。\`${addCommand} --templates <名前>\` で置き、見本のデータと処理を置き換える。`,
+          '',
+          ...TEMPLATES.map(({ name, label, summary }) => `- \`${name}\`（${label}）：${summary}`),
+          '',
+        ]),
     '### トークン',
     '',
     '| 用途 | 名前 |',

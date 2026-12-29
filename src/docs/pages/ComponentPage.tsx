@@ -12,6 +12,7 @@ import {
   useToast,
 } from '../../components';
 import { DownloadIcon } from '../../components/lib/icons';
+import { UsageSection } from '../Usage';
 import { CodeBlock, CopyButton } from '../CodeBlock';
 import { collectFiles, FORMAT_DIR, type Format } from '../lib/files';
 import { createZip } from '../lib/zip';
@@ -227,6 +228,8 @@ export function ComponentPage({ entry }: { entry: Entry }) {
           <Badge variant="success">{element ? `<${element.file}>` : entry.elementCode?.name}</Badge>
         </div>
       </header>
+
+      <UsageSection name={entry.name} />
 
       {unsupported ? (
         <section aria-labelledby="usage">

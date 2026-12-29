@@ -77,6 +77,10 @@
   transition: color var(--tl-duration-fast);
 }
 
+.root[data-orientation='vertical'] .tab {
+  justify-content: flex-start;
+}
+
 .root[data-size='sm'] .tab {
   min-height: var(--tl-control-sm);
   padding: 0 0.625rem;

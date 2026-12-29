@@ -76,6 +76,19 @@ export const USAGE: Readonly<Record<string, Usage>> = {
   ClauseList: u('規約や契約書の条文'),
 };
 
+/** 迷いやすい部品の組。説明は USAGE にあるので、ここでは問いと並びだけを決める。よく使う順に並べる。 */
+export const CHOICES: ReadonlyArray<{ id: string; question: string; hint: string; components: readonly string[] }> = [
+  { id: 'one', question: '1 つを選んでもらう', hint: '候補の数で決めます。少なければ、開かなくても見比べられる部品を選びます。', components: ['RadioGroup', 'SegmentedControl', 'Select', 'Combobox'] },
+  { id: 'toggle', question: 'オンとオフを切り替えてもらう', hint: 'いつ反映されるかで決めます。', components: ['Switch', 'Checkbox'] },
+  { id: 'action', question: '操作や移動の入口を置く', hint: '何かが変わるならボタン、場所が変わるならリンクです。', components: ['Button', 'IconButton', 'Menu', 'Link'] },
+  { id: 'notify', question: '結果や状況を知らせる', hint: '消えても困らないか、画面のどこまで関わるかで決めます。', components: ['Toast', 'Alert', 'Banner', 'EmptyState'] },
+  { id: 'overlay', question: '画面の上に重ねて出す', hint: '今の作業を止める必要があるかで決めます。止めるほど、使う回数を減らします。', components: ['Tooltip', 'Popover', 'Drawer', 'Modal', 'ConfirmDialog'] },
+  { id: 'wait', question: '待ってもらう', hint: '進み具合と、出てくる内容の形が分かるかで決めます。', components: ['Spinner', 'Skeleton', 'ProgressBar'] },
+  { id: 'switch', question: '内容を切り替える、順に進める', hint: '順番があるか、別の画面かで決めます。', components: ['Tabs', 'Stepper', 'SideNav', 'Accordion'] },
+  { id: 'data', question: '情報を並べて見せる', hint: '1 件か複数件か、何のために見るかで決めます。', components: ['DataTable', 'LedgerTable', 'DescriptionList', 'Stat', 'Timeline'] },
+  { id: 'label', question: '状態や分類を添える', hint: '利用者が外せるかで決めます。', components: ['Badge', 'Tag'] },
+];
+
 /** Web Components 版で名前が違うもの。 */
 const TAGS: Readonly<Record<string, string>> = { TextInput: 'tl-input', ProgressBar: 'tl-progress', IconButton: 'tl-button' };
 

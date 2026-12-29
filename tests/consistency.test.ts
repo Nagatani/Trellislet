@@ -48,6 +48,10 @@ describe('部品どうしの一貫性', () => {
     expect(size('Drawer')).toBe(size('Modal'));
   });
 
+  it('縦に並べたタブは、文字を左にそろえる', () => {
+    expect(readFileSync('src/components/Tabs.module.css', 'utf8')).toMatch(/\[data-orientation='vertical'\] \.tab \{\s*justify-content: flex-start/);
+  });
+
   it('フォーカスの枠には、必ず位置を書く', () => {
     const missing = sheets.flatMap(({ name, css }) =>
       [...css.matchAll(/\{[^{}]*outline: var\(--tl-focus-width\)[^{}]*\}/g)]
