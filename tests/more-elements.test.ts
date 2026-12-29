@@ -89,12 +89,13 @@ describe('選ぶ部品', () => {
   });
 
   it('tl-combobox は読みで絞り込み、消して離れると空になる', () => {
-    const box = create('tl-combobox', 'label="果物" value="a"', OPTIONS);
+    const box = create('tl-combobox', 'label="果物" value="a" size="sm"', OPTIONS);
     const input = inner<HTMLInputElement>(box, 'input');
     expect(input.value).toBe('Apple');
     input.focus();
     type(input, 'サクラ');
     expect(texts(box, '[role="option"]')).toEqual(['Cherry']);
+    expect(inner(box, '[role="listbox"]').dataset.size).toBe('sm');
     press('Enter', {}, input);
     expect(box.value).toBe('c');
     expect(input.value).toBe('Cherry');

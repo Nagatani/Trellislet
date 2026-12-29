@@ -255,10 +255,7 @@ export const icons = {
   info: svg('info', '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/>'),
   success: svg('success', '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/>'),
   warning: svg('warning', '<path d="M12 4 2.8 20h18.4L12 4ZM12 10v4.5M12 17.2v.01"/>'),
-  danger: svg(
-    'danger',
-    '<path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2L8.2 3Z"/><path d="M12 7.5v5.5M12 16.2v.01"/>',
-  ),
+  danger: svg('danger', '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>'),
   inbox: svg('inbox', '<path d="M6.5 5h11L21 13v6H3v-6L6.5 5ZM3 13h5l1.5 2.5h5L16 13h5"/>'),
   trendUp: svg('trend-up', '<path d="m3.5 17 6-6 4 4 7-8M20.5 12.5V7H15"/>'),
   trendDown: svg('trend-down', '<path d="m3.5 7 6 6 4-4 7 8M20.5 11.5V17H15"/>'),

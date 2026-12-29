@@ -178,6 +178,7 @@ export function Combobox({
           role="listbox"
           popover="manual"
           className={styles.list}
+          data-size={size}
           aria-label={ariaLabel ?? '候補'}
           onMouseDown={(event) => event.preventDefault()}
         >

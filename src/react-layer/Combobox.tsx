@@ -179,6 +179,7 @@ export function Combobox({
           role="listbox"
           popover="manual"
           className="tl-combobox__list"
+          data-size={size}
           aria-label={ariaLabel ?? '候補'}
           onMouseDown={(event) => event.preventDefault()}
         >
