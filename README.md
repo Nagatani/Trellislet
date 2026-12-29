@@ -249,6 +249,44 @@ apply();
 
 `:root` への指定は全テーマと両モードに効きます。片方だけ変えるときは `[data-mode='dark']` のように絞ってください。
 
+### 動き
+
+Modal・Drawer・ConfirmDialog・CommandPalette・Toast・Menu・Popover・Tooltip と、Select などの候補の一覧は、テーマに合った動きで出入りします。設定は要りません。
+
+| テーマ | 出るとき | 消えるとき |
+| --- | --- | --- |
+| Minimal | 少しだけ持ち上がる | 少しだけ沈む |
+| Soft | ふくらんで、行きすぎてから落ち着く | 一度ふくらんで縮む |
+| Brutal | こま送りで置かれる | こま送りで落ちる |
+| Formal | ほとんど動かず、静かに現れる | その場で薄くなる |
+| Classic | 紙を置くように、手前から収まる | 手前へ離れる |
+| Cyber | 光って横に伸びた像が結ばれる | 横に伸びて消える |
+| Wa | 霞が晴れるように現れる | 霞んで消える |
+| Showa | ブラウン管のように縦に開く | 横一線になって消える |
+
+色や形と別の動きにするには `data-motion` を付けます。値は `data-theme` と同じ名前か、動きを止める `none` です。
+
+```html
+<html data-theme="formal" data-motion="soft">
+```
+
+細かく変えるときは、トークンを上書きします。登場は `--tl-enter-*` の状態から元の姿へ、退場は元の姿から `--tl-exit-*` の状態へ動きます。
+
+```css
+:root {
+  --tl-enter-duration: 260ms; /* 長さ */
+  --tl-enter-ease: cubic-bezier(0.34, 1.56, 0.64, 1); /* 緩急 */
+  --tl-enter-distance: 20px; /* 動く距離 */
+  --tl-enter-scale: 0.9; /* 大きさ */
+  --tl-enter-filter: none; /* blur() など */
+  --tl-slide-ease: ease-out; /* Drawer の緩急。行きすぎると端にすき間が見える */
+}
+```
+
+長さを直接書いたときは、動きを減らす設定で止まらなくなります。`calc(var(--tl-duration) * 1.3)` のように書けば、その設定で 0 になります。
+
+Web Components 版の Modal・Drawer・CommandPalette が消えるときの動きは、CSS の `overlay` に対応したブラウザ（Chrome や Edge など）だけで見られます。ほかのブラウザでは、すぐに閉じます。
+
 ## タイポグラフィ
 
 ```html

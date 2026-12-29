@@ -44,7 +44,7 @@ export function Modal({
 }: ModalProps) {
   const id = useId();
   const panelRef = useRef<HTMLDivElement>(null);
-  const { mounted, state } = usePresence(open);
+  const { mounted, state } = usePresence(open, panelRef);
   useModalLayer({ open, onClose, containerRef: panelRef, initialFocusRef, closeOnEscape });
 
   if (!mounted || typeof document === 'undefined') return null;

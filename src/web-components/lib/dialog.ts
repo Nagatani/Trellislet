@@ -13,7 +13,12 @@ dialog {
   border: 0;
   background: transparent;
 }
-dialog::backdrop { background: transparent; }`;
+dialog::backdrop { background: transparent; }
+dialog:not([open]) { position: fixed; inset: 0; pointer-events: none; }
+/* 閉じた直後も、消える動きが終わるまで最前面に見せておく。フォーカスと背面の操作はすぐに戻る */
+@supports (overlay: auto) {
+  dialog { transition: display var(--tl-exit-duration) allow-discrete, overlay var(--tl-exit-duration) allow-discrete; }
+}`;
 
 let openCount = 0;
 let restoreScroll = () => {};
@@ -81,6 +86,7 @@ export abstract class DialogElement extends TlElement {
     if (this.open === this.shown) return;
     this.shown = this.open;
     const dialog = this.$<HTMLDialogElement>('dialog');
+    dialog.querySelector<HTMLElement>('[data-state]')!.dataset.state = this.open ? 'open' : 'closing';
     if (this.open) {
       dialog.showModal();
       lockScroll();

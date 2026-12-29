@@ -28,6 +28,13 @@ const styles = /* css */ `
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
   line-height: var(--tl-leading-relaxed);
+  animation: tl-popover-in calc(var(--tl-enter-duration) * 0.6) var(--tl-enter-ease) backwards;
+  transform-origin: top;
+}
+
+.tl-popover__panel[data-side='top'] {
+  --_toward: 1;
+  transform-origin: bottom;
 }
 
 .tl-popover__panel:focus {
@@ -39,6 +46,15 @@ const styles = /* css */ `
   font-family: var(--tl-font-heading);
   letter-spacing: var(--tl-heading-tracking);
   font-weight: var(--tl-weight-bold);
+}
+
+@keyframes tl-popover-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--tl-enter-distance) * 0.35 * var(--_toward, -1));
+    scale: var(--tl-enter-scale);
+    filter: var(--tl-enter-filter);
+  }
 }
 
 .tl-button {

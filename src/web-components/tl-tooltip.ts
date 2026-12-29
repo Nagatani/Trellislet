@@ -26,7 +26,13 @@ const styles = /* css */ `
   line-height: var(--tl-leading-normal);
   white-space: normal;
   overflow-wrap: anywhere;
-  animation: tl-tooltip-in var(--tl-duration-fast) both;
+  animation: tl-tooltip-in calc(var(--tl-enter-duration) * 0.6) var(--tl-enter-ease) backwards;
+  transform-origin: top;
+}
+
+.tl-tooltip__tip[data-side='top'] {
+  --_toward: 1;
+  transform-origin: bottom;
 }
 
 .tl-tooltip__tip[data-variant='surface'] {
@@ -49,6 +55,9 @@ const styles = /* css */ `
 @keyframes tl-tooltip-in {
   from {
     opacity: 0;
+    translate: 0 calc(var(--tl-enter-distance) * 0.35 * var(--_toward, -1));
+    scale: var(--tl-enter-scale);
+    filter: var(--tl-enter-filter);
   }
 }
 `;

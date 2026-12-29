@@ -40,6 +40,34 @@ describe('依存ゼロの維持', () => {
   });
 });
 
+describe('テーマごとの動き', () => {
+  const css = read('src/theme/tokens.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const blocks = new Map(
+    [...css.matchAll(/\[data-motion='(\w+)'\]\) \{([^}]*)\}/g)].map(([, name, body]) => [
+      name!,
+      new Map([...body!.matchAll(/(--tl-[\w-]+): ([^;]+);/g)].map(([, token, value]) => [token!, value!])),
+    ]),
+  );
+  const themes = [...new Set([...css.matchAll(/\[data-theme='(\w+)'\]/g)].map(([, name]) => name!))];
+
+  it.each(themes)('%s に、同じ種類のトークンがそろっている', (theme) => {
+    expect([...blocks.get(theme)!.keys()]).toEqual([...blocks.get('minimal')!.keys()]);
+  });
+
+  it.each(themes)('%s の長さは --tl-duration への倍率（動きを減らす設定で 0 になる）', (theme) => {
+    for (const phase of ['enter', 'exit']) {
+      expect(blocks.get(theme)!.get(`--tl-${phase}-duration`)).toMatch(/^(calc\(var\(--tl-duration\) \* [\d.]+\)|var\(--tl-duration\))$/);
+    }
+  });
+
+  it.each(themes)('%s の Drawer の緩急は行きすぎない', (theme) => {
+    const ease = blocks.get(theme)!.get('--tl-slide-ease')!;
+    const [, y1, , y2] = [...ease.matchAll(/[\d.-]+(?=[,)])/g)].map(([value]) => Number(value));
+    if (ease.startsWith('cubic-bezier')) expect([y1! >= 0 && y1! <= 1, y2! >= 0 && y2! <= 1]).toEqual([true, true]);
+    else expect(ease).toMatch(/^(steps\(\d+, end\)|var\(--tl-ease\))$/);
+  });
+});
+
 it('React の部品には、すべて Web Components 版がある', () => {
   // 名前の違うものと、要素ではなく setIcons() で受け持つもの
   const renamed: Record<string, string> = { IconButton: 'button', TextInput: 'input', ProgressBar: 'progress', IconSetProvider: 'base' };

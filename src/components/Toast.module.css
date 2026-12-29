@@ -50,7 +50,17 @@
   color: var(--tl-text);
   box-shadow: var(--tl-shadow-md);
   pointer-events: auto;
-  animation: tl-toast-in var(--tl-duration) var(--tl-ease) both;
+  animation: tl-toast-in var(--tl-enter-duration) var(--tl-enter-ease) backwards;
+}
+
+.toast[data-state='closing'] {
+  pointer-events: none;
+  animation: tl-toast-out var(--tl-exit-duration) var(--tl-exit-ease) forwards;
+}
+
+/* 画面の端のほうから出入りする */
+.root[data-position^='top'] {
+  --_toward: -1;
 }
 
 .toast[data-variant='success'] {
@@ -97,6 +107,17 @@
 @keyframes tl-toast-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    translate: 0 calc(var(--tl-enter-distance) * var(--_toward, 1));
+    scale: var(--tl-enter-scale);
+    filter: var(--tl-enter-filter);
+  }
+}
+
+@keyframes tl-toast-out {
+  to {
+    opacity: 0;
+    translate: 0 calc(var(--tl-exit-distance) * var(--_toward, 1));
+    scale: var(--tl-exit-scale);
+    filter: var(--tl-exit-filter);
   }
 }

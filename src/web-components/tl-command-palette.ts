@@ -28,10 +28,15 @@ const styles = /* css */ `
   font-size: var(--tl-text-lg);
 }
 
+.tl-command-palette[data-state='closing'] {
+  pointer-events: none;
+}
+
 .tl-command-palette__overlay {
   position: absolute;
   inset: 0;
   background: var(--tl-overlay);
+  animation: tl-command-fade calc(var(--tl-enter-duration) * 0.6) backwards;
 }
 
 .tl-command-palette__panel {
@@ -48,7 +53,15 @@ const styles = /* css */ `
   outline: 0;
   background: var(--tl-surface-raised);
   box-shadow: var(--tl-shadow-lg);
-  animation: tl-command-in var(--tl-duration-fast) var(--tl-ease) both;
+  animation: tl-command-in calc(var(--tl-enter-duration) * 0.6) var(--tl-enter-ease) backwards;
+}
+
+.tl-command-palette[data-state='closing'] .tl-command-palette__overlay {
+  animation: tl-command-fade-out calc(var(--tl-exit-duration) * 0.6) forwards;
+}
+
+.tl-command-palette[data-state='closing'] .tl-command-palette__panel {
+  animation: tl-command-out calc(var(--tl-exit-duration) * 0.6) var(--tl-exit-ease) forwards;
 }
 
 .tl-command-palette[data-size='sm'] .tl-command-palette__panel {
@@ -145,10 +158,33 @@ const styles = /* css */ `
   text-align: center;
 }
 
+@keyframes tl-command-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tl-command-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes tl-command-in {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    translate: 0 calc(var(--tl-enter-distance) * -1);
+    scale: var(--tl-enter-scale);
+    filter: var(--tl-enter-filter);
+  }
+}
+
+@keyframes tl-command-out {
+  to {
+    opacity: 0;
+    translate: 0 calc(var(--tl-exit-distance) * -1);
+    scale: var(--tl-exit-scale);
+    filter: var(--tl-exit-filter);
   }
 }
 `;
@@ -199,7 +235,7 @@ ${dialogStyles}`;
   protected template() {
     return `
       <dialog>
-        <div class="tl-command-palette">
+        <div class="tl-command-palette" data-state="open">
           <div class="tl-command-palette__overlay" part="overlay"></div>
           <div class="tl-command-palette__panel" part="panel"></div>
         </div>
@@ -285,9 +321,11 @@ ${dialogStyles}`;
     const { active, label, loading } = this;
     this.$('.tl-command-palette').dataset.size = this.size;
     setAttribute(this.$('dialog'), 'aria-label', label);
-    const groups = this.open ? this.groups() : [];
+    // 閉じるときは、消える動きの間も中身を残す
+    if (!this.open) return this.syncDialog();
+    const groups = this.groups();
     const items = groups.flatMap(([, members]) => members);
-    patch(this.$('.tl-command-palette__panel'), this.open ? [
+    patch(this.$('.tl-command-palette__panel'), [
       h('div', { class: 'tl-command-palette__search' },
         icon(loading ? 'spinner' : 'search'),
         h('input', {
@@ -320,7 +358,7 @@ ${dialogStyles}`;
             command.hint && h('span', { class: 'tl-command-palette__hint' }, command.hint));
           })))),
       items.length === 0 && !loading && h('p', { class: 'tl-command-palette__empty', role: 'status' }, this.empty),
-    ] : []);
+    ]);
     this.syncDialog();
   }
 }

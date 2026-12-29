@@ -640,6 +640,7 @@ ${html(
       { name: 'action', type: '{ label, onClick }', description: '「元に戻す」などの操作' },
       { name: 'icon', type: 'ReactNode', description: 'アイコンの差し替え。省略時は variant に応じたもの' },
       { name: 'loading', type: 'boolean', description: '進行中の表示。自動では消えない' },
+      { name: 'onClose', type: '(reason) => void', description: '閉じるボタン（button）、Esc（escape）、時間切れ（timeout）で消えるときに呼ばれる' },
       { name: 'limit', type: 'number', description: '同時に表示する件数（ToastProvider）' },
     ],
     keys: [['Tab', '通知の中の操作へ移動する'], ['Esc', 'フォーカス中の通知を閉じる']],

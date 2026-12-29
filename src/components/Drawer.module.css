@@ -27,7 +27,7 @@
   position: absolute;
   inset: 0;
   background: var(--tl-overlay);
-  animation: tl-drawer-fade var(--tl-duration) both;
+  animation: tl-drawer-fade var(--tl-enter-duration) backwards;
 }
 
 .panel {
@@ -42,7 +42,7 @@
   outline: 0;
   background: var(--tl-surface-raised);
   box-shadow: var(--tl-shadow-lg);
-  animation: tl-drawer-in var(--tl-duration) var(--tl-ease) both;
+  animation: tl-drawer-in var(--tl-enter-duration) var(--tl-slide-ease) backwards;
 }
 
 .root[data-size='sm'] .panel {
@@ -76,11 +76,11 @@
 }
 
 .root[data-state='closing'] .overlay {
-  animation: tl-drawer-fade-out var(--tl-duration) both;
+  animation: tl-drawer-fade-out var(--tl-exit-duration) forwards;
 }
 
 .root[data-state='closing'] .panel {
-  animation: tl-drawer-out var(--tl-duration) both;
+  animation: tl-drawer-out var(--tl-exit-duration) var(--tl-slide-ease) forwards;
 }
 
 .header {

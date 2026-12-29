@@ -168,6 +168,13 @@ const styles = /* css */ `
   overflow-y: auto;
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
+  animation: tl-combobox-in calc(var(--tl-enter-duration) * 0.6) var(--tl-enter-ease) backwards;
+  transform-origin: top;
+}
+
+.tl-combobox__list[data-side='top'] {
+  --_toward: 1;
+  transform-origin: bottom;
 }
 
 .tl-combobox__list[data-size='sm'] {
@@ -217,6 +224,15 @@ const styles = /* css */ `
   margin: 0;
   padding: var(--tl-space-2);
   color: var(--tl-text-muted);
+}
+
+@keyframes tl-combobox-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--tl-enter-distance) * 0.35 * var(--_toward, -1));
+    scale: var(--tl-enter-scale);
+    filter: var(--tl-enter-filter);
+  }
 }
 `;
 // #endregion
