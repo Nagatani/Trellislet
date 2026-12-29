@@ -15,6 +15,7 @@
     "./react-layer/*": "./src/react-layer/*.tsx",
     "./web-components": "./src/web-components/index.ts",
     "./web-components/*": "./src/web-components/*.ts",
+    "./guidelines": "./src/guidelines/index.ts",
     "./package.json": "./package.json"
   },
   "engines": {

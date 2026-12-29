@@ -1,0 +1,161 @@
+// @vitest-environment node
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { check, renderGuide, RULE_IDS, tagName, USAGE, type CheckOptions, type RuleId } from '../src/guidelines/index';
+
+const tokens = { path: 'theme/tokens.css', text: readFileSync('src/theme/tokens.css', 'utf8') };
+const run = (path: string, text: string, options: Partial<CheckOptions> = {}) => check({ files: [{ path, text }], tokens, ...options });
+const ids = (path: string, text: string, options?: Partial<CheckOptions>) => run(path, text, options).map(({ rule }) => rule);
+const tsx = (body: string) => `import { Button, IconButton, TextInput, Link } from './letforge';\nexport const A = () => (<>${body}</>);`;
+
+describe('規則ごとの検査', () => {
+  const cases: Array<[rule: RuleId, path: string, bad: string, good: string]> = [
+    ['icon-button-label', 'a.tsx', tsx('<IconButton icon={<X />} />'), tsx('<IconButton icon={<X />} label="閉じる" />')],
+    ['icon-button-label', 'a.html', '<tl-button icon-only><svg/></tl-button>', '<tl-button icon-only aria-label="閉じる"><svg/></tl-button>'],
+    ['icon-button-label', 'a.tsx', tsx('<Button iconOnly><X /></Button>'), tsx('<Button iconOnly {...rest}><X /></Button>')],
+    ['field-label', 'a.tsx', tsx('<TextInput placeholder="お名前" />'), tsx('<TextInput label="お名前" />')],
+    ['field-label', 'a.vue', '<template><tl-input name="a" /></template>', '<template><tl-input :label="text" /></template>'],
+    ['field-label', 'a.html', '<tl-checkbox label="同意する"></tl-checkbox>', '<tl-checkbox>同意する</tl-checkbox>'],
+    ['icon-button-label', 'a.html', '<tl-button icon-only title="閉じる"><svg/></tl-button>', '<tl-button title="閉じる">閉じる</tl-button>'],
+    ['img-alt', 'a.html', '<img src="a.png">', '<img src="a.png" alt="">'],
+    ['click-target', 'a.tsx', tsx('<div onClick={() => go()}>開く</div>'), tsx('<div onClick={(e) => e.stopPropagation()}>開く</div>')],
+    ['click-target', 'a.vue', '<template><li @click="go">開く</li></template>', '<template><li role="option" @click="go">開く</li></template>'],
+    ['focus-removed', 'a.css', '.a:focus { outline: none; }', '.a:focus { outline: none; } .a:focus-visible { outline: 2px solid var(--tl-focus); }'],
+    ['focus-removed', 'a.css', '.a { outline: 0; }', '.a:focus:not(:focus-visible) { outline: 0; }'],
+    ['focus-removed', 'a.tsx', tsx("<Button style={{ outline: 'none' }}>a</Button>"), tsx('<Button style={{ opacity: 1 }}>a</Button>')],
+    ['tab-order', 'a.tsx', tsx('<Button tabIndex={2}>a</Button>'), tsx('<Button tabIndex={-1}>a</Button>')],
+    ['token-unknown', 'a.css', '.a { color: var(--tl-txt); }', ':root { --tl-txt: red; } .a { color: var(--tl-txt); }'],
+    ['token-unknown', 'a.tsx', "const a = 'var(--tl-colour)';", 'const a = `var(--tl-space-${n})`;'],
+    ['page-lang', 'a.html', '<html><head></head></html>', '<html lang="ja"><head></head></html>'],
+    ['page-zoom', 'a.html', '<meta name="viewport" content="width=device-width, user-scalable=no">', '<meta name="viewport" content="width=device-width, maximum-scale=10">'],
+    ['link-text', 'a.tsx', tsx('<Link href="/a">こちら</Link>'), tsx('<Link href="/a">料金表を見る</Link>')],
+    ['native-control', 'a.tsx', tsx('<button type="button">a</button>'), tsx('<input type="hidden" />')],
+    ['raw-color', 'a.css', '.a { background: #fff; }', '.a { background: color-mix(in srgb, var(--tl-accent) 20%, transparent); }'],
+    ['raw-color', 'a.css', '.a { border: 1px solid white; }', '@media print { .a { color: black; } }'],
+    ['raw-color', 'a.tsx', tsx("<p style={{ color: '#f00' }}>a</p>"), tsx('<p style={{ color }}>a</p>')],
+    ['raw-space', 'a.css', '.a { padding: 8px 12px; }', '.a { padding: 1px 2px; margin: 0 auto; gap: 64px; }'],
+    ['raw-space', 'a.tsx', tsx('<p style={{ padding: 8 }}>a</p>'), tsx('<p style={{ padding: 0, zIndex: 8 }}>a</p>')],
+    ['raw-font-size', 'a.scss', '.a { .b { font-size: 14px; } } // 注', '.a { .b { font-size: 1.2em; } }'],
+    ['raw-radius', 'a.css', '.a { border-radius: 6px; }', '.a { border-radius: 50%; }'],
+    ['raw-duration', 'a.css', '.a { transition: color 0.2s ease; }', '.a { transition: color var(--tl-duration) cubic-bezier(0.2, 0, 0, 1); }'],
+    ['raw-duration', 'a.css', '.a { animation: x 1s; }', '.a { animation: x 1s; } @media (prefers-reduced-motion: reduce) { .a { animation: none; } }'],
+    ['token-contrast', 'a.css', ':root { --tl-accent: #9ad0ff; }', ".x { --tl-accent: #9ad0ff; }"],
+  ];
+  it.each(cases)('%s（%s）', (rule, path, bad, good) => {
+    expect(ids(path, bad)).toEqual([rule]);
+    expect(ids(path, good)).toEqual([]);
+  });
+
+  it('すべての規則に、検査の例がある', () => {
+    const covered = new Set<string>([...cases.map(([rule]) => rule), 'ignore-reason']);
+    expect(RULE_IDS.filter((id) => !covered.has(id))).toEqual([]);
+  });
+
+  it('場所は 1 から数え、直し方を添える', () => {
+    expect(run('a.css', '/* #fff\n */\n.a {\n  padding: 8px 13px;\n}')).toEqual([
+      expect.objectContaining({ rule: 'raw-space', path: 'a.css', line: 4, column: 3, hint: '近い大きさは var(--tl-space-2) var(--tl-space-3) です。' }),
+    ]);
+    expect(run('a.css', '.a { color: var(--tl-text-mute); }')[0]!.hint).toContain('--tl-text-muted');
+  });
+});
+
+describe('誤って指摘しない', () => {
+  it.each([
+    ['ほかのライブラリの部品', 'a.tsx', "import { TextInput } from 'other-ui';\nconst a = <TextInput />;"],
+    ['型引数', 'a.tsx', "import { Button } from './letforge';\nconst ref: Ref<Button> = useRef<HTMLButtonElement>(null);"],
+    ['コメントの中', 'a.tsx', '/* <img src="a"> */\n// <button>\nconst a = 1;'],
+    ['文字列の中の /*', 'a.tsx', 'const a = <Upload accept="image/*" />;\nconst b = "*/";'],
+    ['文章の中のアポストロフィ', 'a.tsx', "const a = <p>Don't</p>;\nconst b = <p>it's https://example.com</p>;"],
+    ['url() の中', 'a.css', ".a { background: url(data:image/svg+xml;fill=#fff); }"],
+    ['独自の変数の宣言', 'a.css', '.a { --brand: #123456; }'],
+    ['入れ子の tl-field', 'a.html', '<tl-field label="名前"><input name="a"></tl-field>'],
+  ])('%s', (_, path, text) => {
+    expect(ids(path, text)).toEqual([]);
+  });
+
+  it('ショーケースも、同じ規則を守っている', () => {
+    const files = readdirSync('src/docs', { recursive: true, encoding: 'utf8' })
+      .filter((name) => /\.(tsx?|css)$/.test(name))
+      .map((name) => ({ path: `src/docs/${name}`, text: readFileSync(`src/docs/${name}`, 'utf8') }));
+    expect(check({ files, tokens }).map(({ path, line, message }) => `${path}:${line} ${message}`)).toEqual([]);
+  });
+});
+
+describe('色の上書き', () => {
+  it('明暗とテーマを見分け、基準を満たす近い色を示す', () => {
+    const [finding, ...rest] = run('a.css', ":root[data-mode='light'] { --tl-accent: #5aa9e6; }\n:root[data-mode='dark'] { --tl-accent: #ffffff; }");
+    expect(rest).toEqual([]);
+    expect(finding!.message).toContain('明るい表示');
+    const near = /#[\da-f]{6}/.exec(finding!.hint!)![0];
+    expect(ids('a.css', `:root[data-mode='light'] { --tl-accent: ${near}; }`)).toEqual([]);
+  });
+
+  it('1 色で両立できないときは、明暗を分けるよう勧める', () => {
+    const { hint } = run('a.css', ':root { --tl-text: #17171a; }')[0]!;
+    const [, light, dark] = /明るい表示では (#\w+)、暗い表示では (#\w+)/.exec(hint!)!;
+    expect(light).toBe('#17171a');
+    expect(ids('a.css', `:root { --tl-text: ${light}; } :root[data-mode='dark'] { --tl-text: ${dark}; }`)).toEqual([]);
+    expect(ids('a.css', ':root { --tl-text: #17171a; }', { modes: ['light'] })).toEqual([]);
+  });
+
+  it('最初のテーマと、名指ししたテーマだけを確かめる', () => {
+    const css = "[data-theme='soft'][data-mode='light'] { --tl-text: #cccccc; }";
+    expect(run('a.css', css)[0]!.message).toContain('soft');
+    expect(ids('a.css', "[data-mode='light'] { --tl-text: #000; }", { theme: 'soft' })).toEqual([]);
+  });
+
+  it('導入先で書き換えた tokens.css も確かめる', () => {
+    const edited = { ...tokens, text: tokens.text.replace('--tl-text-muted: #5c5c66', '--tl-text-muted: #bbbbbb') };
+    const found = check({ files: [], tokens: edited });
+    expect(found.map(({ rule, path }) => [rule, path])).toEqual([['token-contrast', 'theme/tokens.css']]);
+  });
+});
+
+describe('除外', () => {
+  it('理由があれば、同じ行と次の行に効く', () => {
+    expect(ids('a.css', '/* letforge-ignore raw-color: 印刷会社の指定色 */\n.a { color: #f00; }')).toEqual([]);
+    expect(ids('a.css', '.a { color: #f00; } /* letforge-ignore raw-color: 指定色 */')).toEqual([]);
+    expect(ids('a.tsx', tsx('\n{/* letforge-ignore img-alt: 直後に説明がある */}\n<img src="a" />'))).toEqual([]);
+    expect(ids('a.css', '/* letforge-ignore raw-color: 指定色 */\n\n.a { color: #f00; }')).toEqual(['raw-color']);
+    expect(ids('a.css', '/* letforge-ignore token-contrast: ロゴ専用 */\n:root { --tl-accent: #9ad0ff; }')).toEqual([]);
+  });
+
+  it('-file はファイル全体に効く', () => {
+    expect(ids('a.css', '/* letforge-ignore-file raw-color: 図版の色 */\n\n.a { color: #f00; }\n.b { color: #0f0; }')).toEqual([]);
+  });
+
+  it('理由がないものと、名前の誤りを知らせる', () => {
+    expect(ids('a.css', '/* letforge-ignore raw-color */\n.a { color: #f00; }')).toEqual(['ignore-reason', 'raw-color']);
+    expect(run('a.css', '/* letforge-ignore raw-colour: x */')[0]!.hint).toContain('raw-color');
+  });
+
+  it('off で規則ごと外せる', () => {
+    expect(ids('a.css', '.a { color: #f00; }', { off: ['raw-color'] })).toEqual([]);
+  });
+});
+
+describe('使い分けと指示書', () => {
+  it('すべての部品に使い分けがあり、代わりに挙げた部品も存在する', () => {
+    const internal = ['Field', 'IconSetProvider'];
+    const names = readdirSync('src/components').filter((name) => name.endsWith('.tsx')).map((name) => name.replace('.tsx', ''));
+    expect(Object.keys(USAGE).sort()).toEqual(names.filter((name) => !internal.includes(name)).sort());
+    for (const [name, { avoid = '' }] of Object.entries(USAGE)) {
+      expect(existsSync(`src/web-components/${tagName(name)}.ts`), name).toBe(true);
+      for (const [, other] of avoid.matchAll(/→ ([A-Z]\w+)/g)) expect(USAGE, `${name} → ${other}`).toHaveProperty(other!);
+    }
+  });
+
+  const options = { installed: ['Button', 'IconButton'], dir: 'src/letforge', theme: 'soft', checkCommand: 'letforge check', addCommand: 'letforge add' };
+  it('入れた部品は表に、まだの部品は追加の方法と一緒に載せる', () => {
+    const guide = renderGuide({ ...options, elements: false });
+    expect(guide).toContain('| `Button` | 保存や送信など');
+    expect(guide).toContain('- `Modal`：');
+    expect(renderGuide({ ...options, elements: true })).toContain('| `<tl-button icon-only>` |');
+  });
+
+  it('指示書に書いたトークンは、すべて存在する', () => {
+    for (const [name] of renderGuide({ ...options, elements: false }).matchAll(/--tl-[\w-]*\w(?![\w*-])/g)) {
+      if (name !== '--tl-on') expect(tokens.text, name).toContain(`${name}:`);
+    }
+  });
+});

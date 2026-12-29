@@ -363,6 +363,27 @@ import { retroIcons } from './trellislet/web-components/icon-sets/retro';
 setIcons(retroIcons);
 ```
 
+## ガイドラインの検査
+
+`src/guidelines/` に、部品を使って画面を作るときの規則 18 種と、59 種の部品の使い分けをまとめています。`check()` は、利用側のコードが規則に沿っているかを調べます。部品を使うだけなら不要です。
+
+```ts
+import { check, renderGuide } from 'trellislet/guidelines';
+
+const findings = check({
+  files: [{ path: 'src/app.css', text: '.a { padding: 8px; }' }],
+  tokens: { path: 'tokens.css', text: tokensCss },
+});
+// [{ rule: 'raw-space', level: 'warn', line: 1, column: 6, message: '…', hint: '同じ大きさは var(--tl-space-2) です。' }]
+```
+
+- **必須**（`error`）：ラベルのない入力欄、消されたフォーカスの枠、足りないコントラスト、存在しない `--tl-*` など。根拠は主に WCAG 2.2 です。
+- **推奨**（`warn`）：色・余白・文字の大きさ・角丸・動きの長さの直書きや、`<button>` などの直接の使用。
+- 例外は、直前の行に `letforge-ignore <規則>: <理由>` とコメントすると外せます。`letforge-ignore-file` はファイル全体に効きます。
+- `renderGuide()` は、同じ規則と使い分けを、AI や人に渡す Markdown にします。
+
+コマンドで使うには [Letforge の CLI](https://github.com/Nagatani/Letforge/blob/main/packages/cli/README.md#デザインの規則を確かめる) を使います。
+
 ## 収録部品
 
 すべて 3 つの形式で使えます。Web Components の要素名は `tl-date-picker` のように kebab-case です。名前が違うものだけ、かっこ内に示します。
