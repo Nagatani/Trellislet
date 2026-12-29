@@ -17,7 +17,7 @@ describe('部品どうしの一貫性', () => {
   );
 
   it('フォーカスの枠の位置は、決めた 3 通りだけを使う', () => {
-    const allowed = ['2px', '-1px', '-2px', 'calc(-1 * var(--tl-focus-width))']; // -2px は、ハイコントラスト表示用の透明な枠
+    const allowed = ['2px', '-1px', 'calc(-1 * var(--tl-focus-width))'];
     const exceptions: Record<string, string> = {
       Calendar: '1px',
       Stepper: '-4px',
@@ -31,6 +31,21 @@ describe('部品どうしの一貫性', () => {
         .map((value) => `${name}: ${value}`),
     );
     expect(odd).toEqual([]);
+  });
+
+  it.each([
+    ['Select', ".option[data-active] {"],
+    ['Combobox', ".option[data-active] {"],
+    ['CommandPalette', ".item[aria-selected='true'] {"],
+    ['Menu', '.item:focus-visible {'],
+  ])('%s の選んでいる項目は、背景色だけでなく枠でも示す', (name, selector) => {
+    const rule = css(name).split(selector)[1]!.split('}')[0];
+    expect(rule).toContain('outline: var(--tl-focus-width) solid var(--tl-focus);');
+  });
+
+  it('Modal と Drawer の見出しは、同じ大きさにする', () => {
+    const size = (name: string) => /\.title \{[^}]*font-size: ([^;]+);/.exec(css(name))?.[1];
+    expect(size('Drawer')).toBe(size('Modal'));
   });
 
   it('フォーカスの枠には、必ず位置を書く', () => {

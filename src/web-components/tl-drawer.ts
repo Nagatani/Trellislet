@@ -103,9 +103,10 @@ const styles = /* css */ `
   letter-spacing: var(--tl-heading-tracking);
   margin: 0;
   color: inherit;
-  font-size: var(--tl-text-lg);
+  font-size: calc(1.125rem * var(--tl-text-scale));
   font-weight: var(--tl-weight-bold);
-  line-height: var(--tl-leading-loose);
+  /* 1 行目の中心を、隣の × とそろえる */
+  line-height: var(--tl-control-sm);
 }
 
 .tl-drawer__description {

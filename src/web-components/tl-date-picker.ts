@@ -135,7 +135,8 @@ const styles = /* css */ `
   justify-content: center;
   align-self: stretch;
   box-sizing: border-box;
-  width: 2.25em;
+  /* アイコンの大きさと位置を、Select の矢印とそろえる */
+  width: calc(var(--_pad) * 2 + 1.15em);
   margin: 0;
   padding: 0;
   border: 0;
@@ -144,6 +145,10 @@ const styles = /* css */ `
   color: var(--tl-text-muted);
   font: inherit;
   cursor: pointer;
+}
+
+.tl-date-picker__toggle > svg {
+  font-size: 1.15em;
 }
 
 .tl-date-picker__toggle:hover:not(:disabled) {

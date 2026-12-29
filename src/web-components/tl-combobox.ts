@@ -135,7 +135,8 @@ const styles = /* css */ `
   justify-content: center;
   align-self: stretch;
   box-sizing: border-box;
-  width: 2.25em;
+  /* アイコンの大きさと位置を、Select の矢印とそろえる */
+  width: calc(var(--_pad) * 2 + 1.15em);
   margin: 0;
   padding: 0;
   border: 0;
@@ -144,6 +145,10 @@ const styles = /* css */ `
   color: var(--tl-text-muted);
   font: inherit;
   cursor: pointer;
+}
+
+.tl-combobox__toggle > svg {
+  font-size: 1.15em;
 }
 
 .tl-combobox__toggle:hover:not(:disabled) {
@@ -206,9 +211,9 @@ const styles = /* css */ `
 
 .tl-combobox__option[data-active] {
   background: var(--tl-accent-soft);
-  /* 背景色が消えるハイコントラスト表示でも、選んでいる候補が分かるようにする */
-  outline: 2px solid transparent;
-  outline-offset: -2px;
+  /* 背景色だけでは面との差が小さいので、枠でも示す */
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: calc(-1 * var(--tl-focus-width));
 }
 
 .tl-combobox__option[aria-selected='true'] {
