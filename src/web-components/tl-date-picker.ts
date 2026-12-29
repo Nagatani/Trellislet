@@ -136,7 +136,7 @@ const styles = /* css */ `
   align-self: stretch;
   box-sizing: border-box;
   /* アイコンの大きさと位置を、Select の矢印とそろえる */
-  width: calc(var(--_pad) * 2 + 1.15em);
+  width: max(var(--_pad) * 2 + 1.15em, var(--tl-target));
   margin: 0;
   padding: 0;
   border: 0;
@@ -178,6 +178,7 @@ const styles = /* css */ `
   position: fixed;
   inset: auto;
   box-sizing: border-box;
+  max-width: calc(100vw - var(--tl-space-4));
   margin: 0;
   border: var(--tl-border-width) solid var(--tl-border);
   border-radius: var(--tl-radius-md);

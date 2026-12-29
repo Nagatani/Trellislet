@@ -16,6 +16,7 @@ export type Lib = typeof modulesLib;
 export type Theme = 'minimal' | 'soft' | 'brutal' | 'formal' | 'classic' | 'cyber' | 'wa' | 'showa';
 export type IconSetName = 'standard' | 'modern' | 'organic' | 'retro' | 'cyberpunk' | 'wa' | 'showa';
 export type TextSize = 'sm' | 'md' | 'lg' | 'xl';
+export type Density = 'normal' | 'touch';
 export type Mode = 'light' | 'dark';
 
 export const THEMES: Array<{ value: Theme; label: string }> = [
@@ -58,6 +59,7 @@ interface Settings {
   format: Format;
   iconSet: IconSetName;
   textSize: TextSize;
+  density: Density;
 }
 
 interface SettingsApi extends Settings {
@@ -75,10 +77,12 @@ function load(): Settings {
   const { theme, mode, textSize } = document.documentElement.dataset;
   let format: Format = 'modules';
   let iconSet: IconSetName = 'standard';
+  let density: Density = 'normal';
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<Settings>;
     format = FORMATS.find(({ value }) => value === saved.format)?.value ?? format;
     iconSet = ICON_SETS.find(({ value }) => value === saved.iconSet)?.value ?? iconSet;
+    if (saved.density === 'touch') density = 'touch';
   } catch {
     // 保存内容が壊れていれば既定値を使う
   }
@@ -88,6 +92,7 @@ function load(): Settings {
     format,
     iconSet,
     textSize: TEXT_SIZES.find(({ value }) => value === textSize)?.value ?? 'md',
+    density,
   };
 }
 
@@ -98,6 +103,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.theme = settings.theme;
     document.documentElement.dataset.mode = settings.mode;
     document.documentElement.dataset.textSize = settings.textSize;
+    document.documentElement.dataset.density = settings.density;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     } catch {

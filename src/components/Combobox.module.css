@@ -77,7 +77,7 @@
   align-self: stretch;
   box-sizing: border-box;
   /* アイコンの大きさと位置を、Select の矢印とそろえる */
-  width: calc(var(--_pad) * 2 + 1.15em);
+  width: max(var(--_pad) * 2 + 1.15em, var(--tl-target));
   margin: 0;
   padding: 0;
   border: 0;
@@ -143,6 +143,8 @@
 .option {
   display: flex;
   align-items: center;
+  box-sizing: border-box;
+  min-height: var(--tl-target);
   gap: var(--tl-space-2);
   padding: 0.4375rem 0.5rem;
   border-radius: var(--tl-radius-sm);

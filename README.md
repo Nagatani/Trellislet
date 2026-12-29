@@ -295,6 +295,23 @@ Web Components 版の Modal・Drawer・CommandPalette が消えるときの動�
 | `--tl-control-sm` / `md` / `lg` | 部品の高さ（30・36・44px） |
 | `--tl-control-pad-sm` / `md` / `lg` | 入力欄の左右の余白（8・10・14px） |
 | `--tl-disabled-opacity` | 使えない部品の濃さ（0.5） |
+| `--tl-target` | 押せる範囲の最小（24px、タッチ向けは 48px） |
+
+### タッチ向けの寸法
+
+`data-density` で、部品の押せる範囲をまとめて広げられます。どの要素にも付けられます。
+
+```html
+<html data-density="auto">
+```
+
+| 値 | 内容 |
+| --- | --- |
+| `normal` | 既定。24px 以上（WCAG 2.2 AA） |
+| `touch` | 48px 以上（Apple の 44pt と Google の 48dp を満たす） |
+| `auto` | 指で操作する端末だけ `touch` にする |
+
+`touch` では `sm`・`md`・`lg` の高さがほぼ同じになり、文字と余白の大きさだけが変わります。カレンダーは、置いた場所が狭いと、横に収まるように日付の幅だけが縮みます。文章の中のリンクは変わりません。
 
 ## タイポグラフィ
 
@@ -381,6 +398,24 @@ const findings = check({
 - **推奨**（`warn`）：色・余白・文字の大きさ・角丸・動きの長さの直書きや、`<button>` などの直接の使用。
 - 例外は、直前の行に `letforge-ignore <規則>: <理由>` とコメントすると外せます。`letforge-ignore-file` はファイル全体に効きます。
 - `renderGuide()` は、同じ規則と使い分けを、AI や人に渡す Markdown にします。
+
+### 画面の校正パネル
+
+表示しないと分からないことは、開発中の画面に校正パネルを出して確かめます。
+
+```ts
+if (import.meta.env.DEV) {
+  void import('trellislet/guidelines/inspector').then(({ startInspector }) => startInspector());
+}
+```
+
+- 調べるもの：押せる範囲、文字と背景のコントラスト、部品の名前、見出しの階層、主なボタンの数、横へのはみ出し。Shadow DOM の中も見ます。
+- 押せる範囲の基準は、WCAG（24px）・Apple（44pt）・Google（48dp）から選べます。WCAG に足りないものは「必須」、選んだ基準にだけ足りないものは「推奨」です。
+- 結果を押すと、その場所を囲んで示します。画面が変わると自動で調べ直します。
+- 例外は、要素かその外側に `data-letforge-ignore="<規則>: <理由>"` を付けます。
+- テストで使うときは、`inspect({ guideline: 'google' })` が結果の配列を返します（配置を計算する実際のブラウザが必要です）。
+
+このサイトでは、⌘K / Ctrl+K から「この画面を校正する」を選ぶと試せます。
 
 コマンドで使うには [Letforge の CLI](https://github.com/Nagatani/Letforge/blob/main/packages/cli/README.md#デザインの規則を確かめる) を使います。
 

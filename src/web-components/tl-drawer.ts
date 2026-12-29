@@ -105,8 +105,9 @@ const styles = /* css */ `
   color: inherit;
   font-size: calc(1.125rem * var(--tl-text-scale));
   font-weight: var(--tl-weight-bold);
+  line-height: var(--tl-leading-snug);
   /* 1 行目の中心を、隣の × とそろえる */
-  line-height: var(--tl-control-sm);
+  padding-block: calc((var(--tl-control-sm) - 1lh) / 2);
 }
 
 .tl-drawer__description {
@@ -161,6 +162,7 @@ const styles = /* css */ `
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  min-width: var(--tl-target);
   min-height: var(--tl-control-md);
   margin: 0;
   padding: 0 0.875rem;

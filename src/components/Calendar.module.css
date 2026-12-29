@@ -1,8 +1,11 @@
 .root {
-  --_cell: calc(2.25rem * var(--tl-text-scale));
+  --_cell: max(2.25rem * var(--tl-text-scale), var(--tl-target));
 
   display: inline-block;
   box-sizing: border-box;
+  /* 置いた場所が狭ければ、7 日分が収まるまで日付の幅を縮める */
+  width: calc((var(--_cell) + 2px) * 7);
+  max-width: 100%;
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
@@ -10,13 +13,13 @@
 }
 
 .root[data-size='sm'] {
-  --_cell: calc(1.875rem * var(--tl-text-scale));
+  --_cell: max(1.875rem * var(--tl-text-scale), var(--tl-target));
 
   font-size: var(--tl-text-sm);
 }
 
 .root[data-size='lg'] {
-  --_cell: calc(2.75rem * var(--tl-text-scale));
+  --_cell: max(2.75rem * var(--tl-text-scale), var(--tl-target));
 
   font-size: var(--tl-text-lg);
 }
@@ -69,12 +72,17 @@
   cursor: not-allowed;
 }
 
+.day {
+  width: 100%;
+}
+
 .grid {
+  width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
 }
 
 .weekday {
-  width: var(--_cell);
   padding: 0 0 var(--tl-space-1);
   color: var(--tl-text-muted);
   font-size: 0.875em;

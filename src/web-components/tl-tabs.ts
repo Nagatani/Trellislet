@@ -64,8 +64,10 @@ const styles = /* css */ `
   display: inline-flex;
   flex: none;
   align-items: center;
+  justify-content: center;
   gap: var(--tl-space-2);
   box-sizing: border-box;
+  min-width: var(--tl-target);
   min-height: var(--tl-control-md);
   margin: 0;
   padding: 0 0.75rem;

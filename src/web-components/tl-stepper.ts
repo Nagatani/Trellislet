@@ -69,6 +69,7 @@ const styles = /* css */ `
 }
 
 button.tl-stepper__body {
+  min-height: var(--tl-target);
   cursor: pointer;
 }
 

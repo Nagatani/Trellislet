@@ -5,7 +5,7 @@ import { TlFormElement } from './tl-base';
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
 const styles = /* css */ `
 .tl-pin-input {
-  --_cell: calc(2.5rem * var(--tl-text-scale));
+  --_cell: max(2.5rem * var(--tl-text-scale), var(--tl-target));
 
   display: grid;
   gap: 0.375rem;
@@ -17,11 +17,11 @@ const styles = /* css */ `
 }
 
 .tl-pin-input[data-size='sm'] {
-  --_cell: calc(2rem * var(--tl-text-scale));
+  --_cell: max(2rem * var(--tl-text-scale), var(--tl-target));
 }
 
 .tl-pin-input[data-size='lg'] {
-  --_cell: calc(3.25rem * var(--tl-text-scale));
+  --_cell: max(3.25rem * var(--tl-text-scale), var(--tl-target));
 }
 
 .tl-pin-input__label {

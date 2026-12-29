@@ -16,6 +16,7 @@
     "./web-components": "./src/web-components/index.ts",
     "./web-components/*": "./src/web-components/*.ts",
     "./guidelines": "./src/guidelines/index.ts",
+    "./guidelines/inspector": "./src/guidelines/inspector.ts",
     "./package.json": "./package.json"
   },
   "engines": {

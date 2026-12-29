@@ -75,6 +75,8 @@
 }
 
 .dx-nav-link {
+  box-sizing: border-box;
+  min-height: var(--tl-target);
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -145,6 +147,7 @@
   top: var(--tl-space-2);
   left: var(--tl-space-2);
   z-index: 20;
+  min-height: var(--tl-target);
   padding: var(--tl-space-2) var(--tl-space-4);
   border: 0;
   border-radius: var(--tl-radius-md);
@@ -602,6 +605,15 @@
 
   .dx-topbar .dx-kbd {
     display: none;
+  }
+
+  .dx-topbar-end {
+    min-width: 0;
+  }
+
+  .dx-theme {
+    flex: 0 1 7.5rem;
+    min-width: 0;
   }
 
   .dx-article {

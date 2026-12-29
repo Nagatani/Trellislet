@@ -4,6 +4,8 @@ import { icons, setAttribute, TlFormElement } from './tl-base';
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
 const styles = /* css */ `
 .tl-checkbox {
+  /* タッチでは行を高くする。通常は 0 */
+  --_grow: calc((var(--tl-target) - 1.5rem) * 0.6);
   --_box: calc(1.125rem * var(--tl-text-scale));
 
   position: relative;
@@ -29,6 +31,8 @@ const styles = /* css */ `
 }
 
 .tl-checkbox[data-variant='card'] {
+  --_grow: calc((var(--tl-target) - 1.5rem) * 0.1);
+
   padding: var(--tl-space-3) var(--tl-space-4);
   border: var(--tl-border-width) solid var(--tl-border-strong);
   border-radius: var(--tl-radius-md);
@@ -51,6 +55,7 @@ const styles = /* css */ `
   justify-content: center;
   width: var(--_box);
   height: 1.5em;
+  margin-block: var(--_grow);
 }
 
 .tl-checkbox__input {
@@ -102,15 +107,23 @@ const styles = /* css */ `
 
 .tl-checkbox__label {
   /* 間隔はラベル側の余白で取り、押しても反応しない隙間を作らない */
+  padding-block: var(--_grow);
   padding-inline-start: 0.625rem;
   cursor: pointer;
 }
 
+/* 記号の列も含めて、行のどこを押しても反応させる */
+.tl-checkbox__label::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(1.5em + var(--_grow) * 2);
+}
+
 /* 枠付きでは、ラベルの押せる領域を枠全体に広げる */
 .tl-checkbox[data-variant='card'] .tl-checkbox__label::after {
-  position: absolute;
   inset: 0;
-  content: '';
+  height: auto;
 }
 
 .tl-checkbox:has(.tl-checkbox__input:disabled) .tl-checkbox__label {

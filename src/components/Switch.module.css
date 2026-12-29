@@ -1,4 +1,6 @@
 .root {
+  /* タッチでは行を高くする。通常は 0 */
+  --_grow: calc((var(--tl-target) - 1.5rem) * 0.6);
   --_height: calc(1.375rem * var(--tl-text-scale));
   --_width: calc(2.375rem * var(--tl-text-scale));
 
@@ -27,6 +29,8 @@
 }
 
 .root[data-variant='card'] {
+  --_grow: calc((var(--tl-target) - 1.5rem) * 0.1);
+
   display: grid;
   grid-template-columns: 1fr auto;
   column-gap: var(--tl-space-3);
@@ -47,6 +51,7 @@
   align-items: center;
   width: var(--_width);
   height: 1.5em;
+  margin-block: var(--_grow);
 }
 
 .root[data-variant='card'] .track {
@@ -114,8 +119,17 @@
 
 .label {
   /* 間隔はラベル側の余白で取り、押しても反応しない隙間を作らない */
+  padding-block: var(--_grow);
   padding-inline-start: 0.625rem;
   cursor: pointer;
+}
+
+/* 記号の列も含めて、行のどこを押しても反応させる */
+.label::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(1.5em + var(--_grow) * 2);
 }
 
 .root[data-variant='card'] .label {
@@ -126,9 +140,8 @@
 }
 
 .root[data-variant='card'] .label::after {
-  position: absolute;
   inset: 0;
-  content: '';
+  height: auto;
 }
 
 .root:has(.input:disabled) .label {

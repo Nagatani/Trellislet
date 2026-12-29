@@ -124,6 +124,8 @@ const styles = /* css */ `
 .tl-select__chevron {
   display: inline-flex;
   flex: none;
+  /* ほかの入力欄の、右端のボタンと中心をそろえる（ここの 1em は、文字の 1.15 倍） */
+  margin-inline-end: max(0px, (var(--tl-target) - var(--_pad) * 2 - 1em) / 2);
   color: var(--tl-text-muted);
   font-size: 1.15em;
 }
@@ -164,6 +166,8 @@ const styles = /* css */ `
 .tl-select__option {
   display: flex;
   align-items: center;
+  box-sizing: border-box;
+  min-height: var(--tl-target);
   gap: var(--tl-space-2);
   padding: 0.4375rem 0.5rem;
   border-radius: var(--tl-radius-sm);

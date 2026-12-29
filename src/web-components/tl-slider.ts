@@ -59,13 +59,13 @@ const styles = /* css */ `
 .tl-slider__input {
   /* つまみの中心に合わせて塗りの終端を補正する */
   --_stop: calc(var(--_thumb) / 2 + (100% - var(--_thumb)) * var(--_ratio));
-  /* つまみが小さくても、24px の高さで操作できるようにする */
-  --_hit: max(var(--_thumb), 1.5rem);
+  /* つまみが小さくても、24px（タッチでは 48px）の高さで操作できるようにする */
+  --_hit: max(var(--_thumb), var(--tl-target));
 
   box-sizing: border-box;
   width: 100%;
   height: var(--_hit);
-  margin: calc((var(--_thumb) - var(--_hit)) / 2) 0;
+  margin: max((var(--_thumb) - var(--_hit)) / 2, -0.5rem) 0;
   background:
     linear-gradient(to right, var(--_fill) var(--_stop), var(--_rest) var(--_stop))
     center / 100% var(--_track) no-repeat;

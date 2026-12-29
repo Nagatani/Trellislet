@@ -44,6 +44,7 @@ const styles = /* css */ `
   justify-content: center;
   gap: 0.4em;
   box-sizing: border-box;
+  min-width: var(--tl-target);
   min-height: calc(var(--tl-control-md) - var(--tl-border-width) * 2);
   padding: 0 1em;
   line-height: 1.2;

@@ -58,7 +58,7 @@ const styles = /* css */ `
 .tl-tag-input {
   --_pad: var(--tl-control-pad-md);
   --_control: var(--tl-control-md);
-  --_tag: calc(1.625rem * var(--tl-text-scale));
+  --_tag: max(1.625rem * var(--tl-text-scale), (var(--tl-target) - 1.5rem) * 2);
 
   display: flex;
   align-items: center;
@@ -80,14 +80,14 @@ const styles = /* css */ `
 .tl-tag-input[data-size='sm'] {
   --_pad: var(--tl-control-pad-sm);
   --_control: var(--tl-control-sm);
-  --_tag: calc(1.375rem * var(--tl-text-scale));
+  --_tag: max(1.375rem * var(--tl-text-scale), (var(--tl-target) - 1.5rem) * 2);
   font-size: var(--tl-text-sm);
 }
 
 .tl-tag-input[data-size='lg'] {
   --_pad: var(--tl-control-pad-lg);
   --_control: var(--tl-control-lg);
-  --_tag: calc(2rem * var(--tl-text-scale));
+  --_tag: max(2rem * var(--tl-text-scale), (var(--tl-target) - 1.5rem) * 2);
   font-size: var(--tl-text-lg);
 }
 
