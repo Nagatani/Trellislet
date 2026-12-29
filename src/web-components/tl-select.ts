@@ -173,9 +173,9 @@ const styles = /* css */ `
 
 .tl-select__option[data-active] {
   background: var(--tl-accent-soft);
-  /* 背景色が消えるハイコントラスト表示でも、選んでいる候補が分かるようにする */
-  outline: 2px solid transparent;
-  outline-offset: -2px;
+  /* 背景色だけでは面との差が小さいので、枠でも示す */
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: calc(-1 * var(--tl-focus-width));
 }
 
 .tl-select__option[aria-selected='true'] {
