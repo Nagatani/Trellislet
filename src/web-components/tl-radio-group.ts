@@ -74,7 +74,7 @@ const styles = /* css */ `
 }
 
 .tl-radio-group__option:has(.tl-radio-group__input:disabled) {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
 }
 
 .tl-radio-group[data-variant='card'] .tl-radio-group__option {

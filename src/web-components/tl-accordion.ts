@@ -71,10 +71,11 @@ const styles = /* css */ `
 
 .tl-accordion__trigger:focus-visible {
   outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: calc(-1 * var(--tl-focus-width));
 }
 
 .tl-accordion__trigger:disabled {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
 }
 

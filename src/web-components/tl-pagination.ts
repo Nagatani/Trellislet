@@ -84,7 +84,7 @@ const styles = /* css */ `
 }
 
 .tl-pagination__page:disabled {
-  opacity: 0.45;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
 }
 `;

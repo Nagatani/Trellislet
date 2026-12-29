@@ -120,7 +120,7 @@ const styles = /* css */ `
 }
 
 .tl-side-nav__item:disabled {
-  opacity: 0.45;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
 }
 

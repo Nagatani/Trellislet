@@ -72,7 +72,7 @@ const styles = /* css */ `
 }
 
 .tl-calendar__nav:disabled {
-  opacity: 0.4;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
 }
 

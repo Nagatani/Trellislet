@@ -90,7 +90,7 @@ const styles = /* css */ `
 }
 
 .tl-segmented-control__option:has(.tl-segmented-control__input:disabled) {
-  opacity: 0.45;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
 }
 

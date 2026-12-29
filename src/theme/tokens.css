@@ -31,6 +31,14 @@
   --tl-space-5: 1.5rem;
   --tl-space-6: 2rem;
 
+  /* 入力欄の、枠から文字までの左右の余白。並べたときに文字の始まりがそろう */
+  --tl-control-pad-sm: 0.5rem;
+  --tl-control-pad-md: 0.625rem;
+  --tl-control-pad-lg: 0.875rem;
+
+  /* 使えない状態の濃さ。入れ子の部品には二重に掛けない */
+  --tl-disabled-opacity: 0.5;
+
   --tl-duration-fast: 120ms;
   --tl-duration: 200ms;
   --tl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);

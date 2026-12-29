@@ -58,6 +58,8 @@ const styles = /* css */ `
 }
 
 .tl-combobox {
+  --_pad: var(--tl-control-pad-md);
+
   display: flex;
   align-items: center;
   box-sizing: border-box;
@@ -73,11 +75,13 @@ const styles = /* css */ `
 }
 
 .tl-combobox[data-size='sm'] {
+  --_pad: var(--tl-control-pad-sm);
   min-height: var(--tl-control-sm);
   font-size: var(--tl-text-sm);
 }
 
 .tl-combobox[data-size='lg'] {
+  --_pad: var(--tl-control-pad-lg);
   min-height: var(--tl-control-lg);
   font-size: var(--tl-text-lg);
 }
@@ -97,16 +101,21 @@ const styles = /* css */ `
 }
 
 .tl-combobox[data-disabled] {
-  opacity: 0.55;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
+}
+
+.tl-combobox[data-disabled] > * {
+  --tl-disabled-opacity: 1;
 }
 
 .tl-combobox__input {
   flex: 1;
+  align-self: stretch;
   box-sizing: border-box;
   min-width: 0;
   margin: 0;
-  padding: 0 0.625rem;
+  padding: 0 var(--_pad);
   border: 0;
   outline: 0;
   background: transparent;
@@ -148,7 +157,7 @@ const styles = /* css */ `
 }
 
 .tl-combobox__toggle:disabled {
-  opacity: 0.45;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -197,6 +206,9 @@ const styles = /* css */ `
 
 .tl-combobox__option[data-active] {
   background: var(--tl-accent-soft);
+  /* 背景色が消えるハイコントラスト表示でも、選んでいる候補が分かるようにする */
+  outline: 2px solid transparent;
+  outline-offset: -2px;
 }
 
 .tl-combobox__option[aria-selected='true'] {
@@ -204,7 +216,7 @@ const styles = /* css */ `
 }
 
 .tl-combobox__option[aria-disabled='true'] {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
 }
 

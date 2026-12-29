@@ -50,7 +50,7 @@ const styles = /* css */ `
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 0.5em 0.625em;
+  padding: 0.4375rem 0.5rem;
   border: 0;
   border-radius: var(--tl-radius-sm);
   background: transparent;
@@ -67,6 +67,11 @@ const styles = /* css */ `
   color: var(--tl-accent-text);
 }
 
+.tl-menu__item:focus-visible {
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: calc(-1 * var(--tl-focus-width));
+}
+
 .tl-menu__item[data-danger] {
   color: var(--tl-danger-text);
 }
@@ -76,7 +81,7 @@ const styles = /* css */ `
 }
 
 .tl-menu__item:disabled {
-  opacity: 0.45;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -231,7 +236,7 @@ const styles = /* css */ `
 }
 
 .tl-button:disabled {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
   box-shadow: none;
   cursor: not-allowed;
 }

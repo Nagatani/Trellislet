@@ -59,7 +59,8 @@ src/components/Button.tsx + Button.module.css   ← 手で編集する原本
 | 線 | `--tl-border`（装飾） `--tl-border-strong`（入力欄の輪郭、3:1 以上） | |
 | 意味色 | `accent` `success` `warning` `danger` `info` × 塗り / `on-*` / `*-soft` / `*-text` | 4 点で 1 組 |
 | 形 | `--tl-radius-*` `--tl-border-width` `--tl-shadow-*` `--tl-press` | テーマの性格を決める |
-| 寸法 | `--tl-control-sm/md/lg` `--tl-space-*` | テーマ間で共通 |
+| 寸法 | `--tl-control-sm/md/lg` `--tl-control-pad-sm/md/lg` `--tl-space-*` | テーマ間で共通 |
+| 状態 | `--tl-disabled-opacity` | 使えない部品の濃さ。テーマ間で共通 |
 | 文字 | `--tl-text-*` `--tl-leading-*` `--tl-weight-*` | 大きさと行間はテーマ間で共通 |
 | 見出し | `--tl-font-heading` `--tl-heading-*` `--tl-marker` | テーマの性格を決める |
 | 動き | `--tl-duration` `--tl-ease` | 動きを減らす設定では 0ms |
@@ -99,6 +100,17 @@ src/components/Button.tsx + Button.module.css   ← 手で編集する原本
 - 部品の CSS に、文字の大きさと行間の数値を直接書かない。アイコンなど周りの文字に対する比率は `em` で書いてよい。
 - `base.css` は `@layer trellislet.base` に置く。親のレイヤーより必ず弱いので、読み込む順によらず部品に負ける。
 - `Prose` は詳細度 (0,0,1) を基本にし、リセット CSS に勝ってクラスに負ける。Web Components 版は中身が利用者の HTML なので、置かれた文書のほうにスタイルを加える。
+
+### 余白・枠・操作の手がかり
+
+見た目が同じ役割のものは、同じ寸法で同じように反応させる。利用者が部品ごとに覚え直さなくて済むようにするため（`tests/consistency.test.ts` が検査）。
+
+- **入力欄の左右の余白は `--tl-control-pad-*`**。縦に並べたとき、文字の始まりがそろう。高さは 1 行なら `--tl-control-*` に一致させる。
+- **枠の内側は、どこを押しても反応させる**。余白は外枠ではなく `input` に持たせる（アイコンやボタンが付く側を除く）。
+- **フォーカスの枠の位置は 3 通り**。単独の部品は外側へ `2px`、入力欄は枠に重ねて `-1px`、枠や一覧の内側にあるものは `calc(-1 * var(--tl-focus-width))`。例外は、詰まった格子の Calendar（`1px`）、矢じり形の Stepper（`-4px`）、余白のない Tabs のパネル（`4px`）。
+- **キーボードで選んだ項目を、背景色だけで示さない**。面との差が 3:1 に届かないため、枠も付ける。
+- **使えない状態は `--tl-disabled-opacity`**。親が薄くなるときは、子の値を `1` に戻して二重に薄くしない。
+- **押せる範囲は 24px 四方以上**。見た目を小さくしたいときは、疑似要素などで範囲だけを広げる。
 
 ### アイコンの差し替え
 

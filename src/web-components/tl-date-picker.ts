@@ -58,6 +58,8 @@ const styles = /* css */ `
 }
 
 .tl-date-picker {
+  --_pad: var(--tl-control-pad-md);
+
   display: flex;
   align-items: center;
   box-sizing: border-box;
@@ -73,11 +75,13 @@ const styles = /* css */ `
 }
 
 .tl-date-picker[data-size='sm'] {
+  --_pad: var(--tl-control-pad-sm);
   min-height: var(--tl-control-sm);
   font-size: var(--tl-text-sm);
 }
 
 .tl-date-picker[data-size='lg'] {
+  --_pad: var(--tl-control-pad-lg);
   min-height: var(--tl-control-lg);
   font-size: var(--tl-text-lg);
 }
@@ -97,16 +101,21 @@ const styles = /* css */ `
 }
 
 .tl-date-picker[data-disabled] {
-  opacity: 0.55;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
+}
+
+.tl-date-picker[data-disabled] > * {
+  --tl-disabled-opacity: 1;
 }
 
 .tl-date-picker__input {
   flex: 1;
+  align-self: stretch;
   box-sizing: border-box;
   min-width: 0;
   margin: 0;
-  padding: 0 0.625rem;
+  padding: 0 var(--_pad);
   border: 0;
   outline: 0;
   background: transparent;
@@ -148,7 +157,7 @@ const styles = /* css */ `
 }
 
 .tl-date-picker__toggle:disabled {
-  opacity: 0.45;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
 }
 

@@ -4,10 +4,12 @@
 }
 
 .root {
+  --_pad: var(--tl-control-pad-md);
+
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 0.5rem 0.625rem;
+  padding: 0.5rem var(--_pad);
   border: var(--tl-border-width) solid var(--tl-border-strong);
   border-radius: var(--tl-radius-md);
   background: var(--tl-surface);
@@ -19,12 +21,14 @@
 }
 
 .root[data-size='sm'] {
-  padding: 0.375rem 0.5rem;
+  --_pad: var(--tl-control-pad-sm);
+  padding-block: 0.375rem;
   font-size: var(--tl-text-sm);
 }
 
 .root[data-size='lg'] {
-  padding: 0.625rem 0.875rem;
+  --_pad: var(--tl-control-pad-lg);
+  padding-block: 0.625rem;
   font-size: var(--tl-text-lg);
 }
 
@@ -53,6 +57,6 @@
 }
 
 .root:disabled {
-  opacity: 0.55;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
 }

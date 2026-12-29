@@ -43,7 +43,7 @@ const styles = /* css */ `
 }
 
 .tl-switch:has(.tl-switch__input:disabled) {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
 }
 
 .tl-switch__track {

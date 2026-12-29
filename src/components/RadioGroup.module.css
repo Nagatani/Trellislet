@@ -67,7 +67,7 @@
 }
 
 .option:has(.input:disabled) {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
 }
 
 .root[data-variant='card'] .option {
