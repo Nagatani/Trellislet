@@ -50,8 +50,9 @@ const styles = /* css */ `
 }
 
 .tl-pin-input__cell:focus {
+  border-color: var(--tl-focus);
   outline: var(--tl-focus-width) solid var(--tl-focus);
-  outline-offset: 1px;
+  outline-offset: -1px;
 }
 
 .tl-pin-input__cell[aria-invalid='true'] {
@@ -59,7 +60,7 @@ const styles = /* css */ `
 }
 
 .tl-pin-input__cell:disabled {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
 }
 

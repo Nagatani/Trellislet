@@ -37,10 +37,11 @@
 }
 
 .root[data-disabled] {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
 }
 
 .remove {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -57,6 +58,16 @@
   cursor: pointer;
 }
 
+.remove::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 1.5rem);
+  height: max(100%, 1.5rem);
+  transform: translate(-50%, -50%);
+}
+
 .remove:hover:not(:disabled) {
   background: var(--tl-inverse);
   color: var(--tl-on-inverse);
@@ -64,6 +75,7 @@
 
 .remove:focus-visible {
   outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: calc(-1 * var(--tl-focus-width));
 }
 
 .remove:disabled {

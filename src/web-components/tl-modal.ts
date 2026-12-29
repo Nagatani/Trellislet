@@ -103,7 +103,8 @@ const styles = /* css */ `
 
 .tl-modal__close {
   position: absolute;
-  top: var(--tl-space-4);
+  /* 見出しの 1 行目と中心をそろえる */
+  top: calc(var(--tl-space-5) + (1.125rem * var(--tl-text-scale) * var(--tl-leading-snug) - var(--tl-control-sm)) / 2);
   right: var(--tl-space-4);
 }
 
@@ -254,7 +255,7 @@ const styles = /* css */ `
 }
 
 .tl-button:disabled {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
   box-shadow: none;
   cursor: not-allowed;
 }

@@ -101,7 +101,7 @@ const styles = /* css */ `
 }
 
 .tl-tabs__tab:disabled {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
 }
 

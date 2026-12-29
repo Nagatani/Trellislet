@@ -106,6 +106,7 @@ const styles = /* css */ `
 
 .tl-data-table__sort:focus-visible {
   outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: 2px;
 }
 
 .tl-data-table__cell {

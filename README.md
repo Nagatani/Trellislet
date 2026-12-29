@@ -287,6 +287,15 @@ Modal・Drawer・ConfirmDialog・CommandPalette・Toast・Menu・Popover・Toolt
 
 Web Components 版の Modal・Drawer・CommandPalette が消えるときの動きは、CSS の `overlay` に対応したブラウザ（Chrome や Edge など）だけで見られます。ほかのブラウザでは、すぐに閉じます。
 
+## 寸法と状態
+
+| トークン | 内容 |
+| --- | --- |
+| `--tl-space-1`〜`--tl-space-6` | 余白（4・8・12・16・24・32px） |
+| `--tl-control-sm` / `md` / `lg` | 部品の高さ（30・36・44px） |
+| `--tl-control-pad-sm` / `md` / `lg` | 入力欄の左右の余白（8・10・14px） |
+| `--tl-disabled-opacity` | 使えない部品の濃さ（0.5） |
+
 ## タイポグラフィ
 
 ```html

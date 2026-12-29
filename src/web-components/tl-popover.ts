@@ -174,7 +174,7 @@ const styles = /* css */ `
 }
 
 .tl-button:disabled {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
   box-shadow: none;
   cursor: not-allowed;
 }

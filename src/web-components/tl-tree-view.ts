@@ -47,7 +47,7 @@ const styles = /* css */ `
 }
 
 .tl-tree-view__item[aria-disabled='true'] {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
 }
 

@@ -139,6 +139,9 @@ const styles = /* css */ `
 
 .tl-command-palette__item[aria-selected='true'] {
   background: var(--tl-accent-soft);
+  /* 背景色が消えるハイコントラスト表示でも、選んでいる候補が分かるようにする */
+  outline: 2px solid transparent;
+  outline-offset: -2px;
 }
 
 .tl-command-palette__label {

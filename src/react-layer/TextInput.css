@@ -1,13 +1,15 @@
 /* src/components から `npm run generate` で生成。直接編集しない。 */
 @layer trellislet {
   .tl-text-input {
+    --_pad: var(--tl-control-pad-md);
+
     display: flex;
     align-items: center;
     gap: var(--tl-space-2);
     box-sizing: border-box;
     width: 100%;
     min-height: var(--tl-control-md);
-    padding: 0 0.625rem;
+    padding: 0 var(--_pad);
     border: var(--tl-border-width) solid var(--tl-border-strong);
     border-radius: var(--tl-radius-md);
     background: var(--tl-surface);
@@ -18,14 +20,14 @@
   }
 
   .tl-text-input[data-size='sm'] {
+    --_pad: var(--tl-control-pad-sm);
     min-height: var(--tl-control-sm);
-    padding: 0 var(--tl-space-2);
     font-size: var(--tl-text-sm);
   }
 
   .tl-text-input[data-size='lg'] {
+    --_pad: var(--tl-control-pad-lg);
     min-height: var(--tl-control-lg);
-    padding: 0 0.875rem;
     font-size: var(--tl-text-lg);
   }
 
@@ -44,18 +46,18 @@
   }
 
   .tl-text-input:has(.tl-text-input__input:disabled) {
-    opacity: 0.55;
+    opacity: var(--tl-disabled-opacity);
     cursor: not-allowed;
   }
 
   .tl-text-input__input {
     flex: 1;
+    align-self: stretch;
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    height: 100%;
     margin: 0;
-    padding: var(--tl-space-1) 0;
+    padding: 0;
     border: 0;
     outline: 0;
     background: transparent;
@@ -63,6 +65,18 @@
     font: inherit;
     line-height: var(--tl-leading-snug);
     appearance: none;
+  }
+
+  /* 枠の内側の余白も、押せば入力が始まるようにする */
+  .tl-text-input__input:first-child,
+  [hidden] + .tl-text-input__input {
+    margin-inline-start: calc(-1 * var(--_pad));
+    padding-inline-start: var(--_pad);
+  }
+
+  .tl-text-input__input:not(:has(~ :not([hidden]))) {
+    margin-inline-end: calc(-1 * var(--_pad));
+    padding-inline-end: var(--_pad);
   }
 
   .tl-text-input__input::placeholder {

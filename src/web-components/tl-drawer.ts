@@ -123,6 +123,7 @@ const styles = /* css */ `
 
 .tl-drawer__footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--tl-space-2);
   padding: var(--tl-space-4) var(--tl-space-5);
@@ -270,7 +271,7 @@ const styles = /* css */ `
 }
 
 .tl-button:disabled {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
   box-shadow: none;
   cursor: not-allowed;
 }

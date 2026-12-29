@@ -42,10 +42,11 @@ const styles = /* css */ `
 }
 
 .tl-tag[data-disabled] {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
 }
 
 .tl-tag__remove {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -62,6 +63,16 @@ const styles = /* css */ `
   cursor: pointer;
 }
 
+.tl-tag__remove::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 1.5rem);
+  height: max(100%, 1.5rem);
+  transform: translate(-50%, -50%);
+}
+
 .tl-tag__remove:hover:not(:disabled) {
   background: var(--tl-inverse);
   color: var(--tl-on-inverse);
@@ -69,6 +80,7 @@ const styles = /* css */ `
 
 .tl-tag__remove:focus-visible {
   outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: calc(-1 * var(--tl-focus-width));
 }
 
 .tl-tag__remove:disabled {

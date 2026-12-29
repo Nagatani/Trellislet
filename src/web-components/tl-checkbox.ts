@@ -41,7 +41,7 @@ const styles = /* css */ `
 }
 
 .tl-checkbox:has(.tl-checkbox__input:disabled) {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
 }
 
 .tl-checkbox__box {

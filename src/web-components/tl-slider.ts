@@ -37,7 +37,7 @@ const styles = /* css */ `
 }
 
 .tl-slider:has(.tl-slider__input:disabled) {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
 }
 
 .tl-slider__header {
@@ -59,11 +59,13 @@ const styles = /* css */ `
 .tl-slider__input {
   /* つまみの中心に合わせて塗りの終端を補正する */
   --_stop: calc(var(--_thumb) / 2 + (100% - var(--_thumb)) * var(--_ratio));
+  /* つまみが小さくても、24px の高さで操作できるようにする */
+  --_hit: max(var(--_thumb), 1.5rem);
 
   box-sizing: border-box;
   width: 100%;
-  height: var(--_thumb);
-  margin: 0;
+  height: var(--_hit);
+  margin: calc((var(--_thumb) - var(--_hit)) / 2) 0;
   background:
     linear-gradient(to right, var(--_fill) var(--_stop), var(--_rest) var(--_stop))
     center / 100% var(--_track) no-repeat;
@@ -75,7 +77,7 @@ const styles = /* css */ `
 
 .tl-slider__input:focus-visible {
   outline: var(--tl-focus-width) solid var(--tl-focus);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 .tl-slider__input:disabled {

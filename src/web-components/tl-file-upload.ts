@@ -97,7 +97,7 @@ const styles = /* css */ `
 }
 
 .tl-file-upload__zone[data-disabled] {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -269,7 +269,7 @@ const styles = /* css */ `
 }
 
 .tl-button:disabled {
-  opacity: 0.5;
+  opacity: var(--tl-disabled-opacity);
   box-shadow: none;
   cursor: not-allowed;
 }
