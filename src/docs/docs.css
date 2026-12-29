@@ -527,47 +527,88 @@
 }
 
 /* ---------- テンプレート ---------- */
-.dx-form-grid {
+/* ---------- 使い分け ---------- */
+.dx-usage {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-  align-items: start;
-  gap: var(--tl-space-4);
-}
-
-.dx-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
-  gap: var(--tl-space-4);
-}
-
-.dx-stat {
+  gap: var(--tl-space-2);
   margin: 0;
-  font-size: calc(1.625rem * var(--tl-text-scale));
-  font-weight: var(--tl-weight-bold);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
+  font-size: var(--tl-text-md);
 }
 
-.dx-split {
+.dx-usage > div {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 19rem;
+  grid-template-columns: 7em minmax(0, 1fr);
+  gap: var(--tl-space-3);
+}
+
+.dx-usage dt {
+  color: var(--tl-text-muted);
+}
+
+.dx-usage dd {
+  margin: 0;
+}
+
+.dx-usage-more {
+  margin: var(--tl-space-3) 0 0;
+  color: var(--tl-text-muted);
+  font-size: var(--tl-text-md);
+}
+
+.dx-choices {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
   align-items: start;
   gap: var(--tl-space-5);
 }
 
-.dx-person {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--tl-space-2);
-  white-space: nowrap;
+.dx-choice-sample {
+  padding-top: var(--tl-space-4);
+  border-top: var(--tl-border-width) solid var(--tl-border);
+  overflow-x: auto;
+}
+
+.dx-principles,
+.dx-rules {
+  display: grid;
+  gap: var(--tl-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--tl-text-md);
+  line-height: var(--tl-leading-relaxed);
+}
+
+.dx-principles {
+  padding-left: 1.25em;
+  list-style: disc;
+}
+
+.dx-rules strong {
+  margin-right: var(--tl-space-2);
+}
+
+.dx-rules p {
+  margin: 0;
+  color: var(--tl-text-muted);
+}
+
+/* ---------- 画面のひな形 ---------- */
+.dx-title .dx-template-title {
+  margin: 0;
+  color: var(--tl-text);
+  font-size: var(--tl-text-2xl);
+  font-weight: var(--tl-weight-bold);
+}
+
+.dx-screen {
+  border: var(--tl-border-width) solid var(--tl-border);
+  border-radius: var(--tl-radius-lg);
+  background: var(--tl-bg);
 }
 
 /* ---------- 狭い画面 ---------- */
 @media (max-width: 75rem) {
-  .dx-split {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .dx-search-label {
     display: none;
   }
@@ -618,6 +659,19 @@
 
   .dx-article {
     padding-inline: var(--tl-space-4);
+  }
+
+  .dx-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dx-screen {
+    border-width: var(--tl-border-width) 0 0;
+    border-radius: 0;
+  }
+
+  .dx-screen > .screen {
+    padding-inline: 0;
   }
 
   .dx-playground {

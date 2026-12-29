@@ -419,6 +419,23 @@ if (import.meta.env.DEV) {
 
 コマンドで使うには [Letforge の CLI](https://github.com/Nagatani/Letforge/blob/main/packages/cli/README.md#デザインの規則を確かめる) を使います。
 
+## 部品の選び方と画面のひな形
+
+[使い分けガイド](https://nagatani.github.io/Trellislet/#/guide)では、「1 つを選んでもらう」「結果を知らせる」のような、したいことから部品を選べます。実物を並べて見比べられます。
+
+[画面のひな形](https://nagatani.github.io/Trellislet/#/templates/list)は、よくある 6 つの画面を部品だけで組んだものです（React 版だけ）。
+
+| 名前 | 画面 | 内容 |
+| --- | --- | --- |
+| `login` | ログイン | 入力の誤りと、ログインの失敗を分けて示す |
+| `list` | 一覧 | 検索・絞り込み・並べ替え。外した行を元に戻せる |
+| `detail` | 詳細 | 1 件の内容と経過。取り消せない削除は確かめる |
+| `form` | 入力と確認 | 入力、確認、完了の順に進む |
+| `settings` | 設定 | 保存で確定する項目と、すぐに反映される項目を分ける |
+| `dashboard` | ダッシュボード | 数値、対応が要ること、内訳の順に置く |
+
+どの画面も、読み込み中・空・失敗のうち起こりうる状態まで作ってあります。`src/templates/` のファイルをコピーするか、[Letforge の CLI](https://github.com/Nagatani/Letforge/blob/main/packages/cli/README.md#画面のひな形から始める) で置けます。見本のデータと処理は、props で差し替えられます。
+
 ## 収録部品
 
 すべて 3 つの形式で使えます。Web Components の要素名は `tl-date-picker` のように kebab-case です。名前が違うものだけ、かっこ内に示します。

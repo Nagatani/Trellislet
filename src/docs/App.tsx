@@ -10,13 +10,14 @@ import {
   Tooltip,
   type CommandItem,
 } from '../components';
-import { FileIcon, GridIcon, MenuIcon, MoonIcon, SearchIcon, SettingsIcon, SunIcon } from '../components/lib/icons';
+import { FileIcon, GridIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon } from '../components/lib/icons';
 import { ApplicationPage } from './pages/ApplicationPage';
 import { ComponentPage } from './pages/ComponentPage';
-import { DashboardPage } from './pages/DashboardPage';
+import { GuidePage } from './pages/GuidePage';
 import { HomePage } from './pages/HomePage';
-import { SettingsPage } from './pages/SettingsPage';
+import { TemplatePage, TemplatePreview } from './pages/TemplatePage';
 import { TypographyPage } from './pages/TypographyPage';
+import { TEMPLATES } from '../templates/catalog';
 import { CATEGORIES, ENTRIES } from './registry';
 import { FORMATS, ICON_SETS, navigate, TEXT_SIZES, THEMES, useRoute, useSettings, type IconSetName, type TextSize, type Theme } from './state';
 import type { Format } from './lib/files';
@@ -48,10 +49,15 @@ function Nav({ route, onNavigate }: { route: string; onNavigate?: () => void }) 
       <ul className="dx-nav">
         {link('', 'はじめに')}
         {link('typography', 'タイポグラフィ')}
-        {link('templates/settings', '設定画面の例')}
-        {link('templates/dashboard', 'ダッシュボードの例')}
-        {link('templates/application', '稟議書の例')}
+        {link('guide', '使い分けガイド')}
       </ul>
+      <section>
+        <h2 className="dx-nav-title">画面のひな形</h2>
+        <ul className="dx-nav">
+          {TEMPLATES.map(({ name, label }) => link(`templates/${name}`, label))}
+          {link('templates/application', '稟議書の例')}
+        </ul>
+      </section>
       {CATEGORIES.map((category) => (
         <section key={category}>
           <h2 className="dx-nav-title">{category}</h2>
@@ -75,7 +81,8 @@ export function App() {
   const firstRender = useRef(true);
 
   const entry = ENTRIES.find(({ id }) => route === `components/${id}`);
-  const title = entry?.name ?? { typography: 'タイポグラフィ', 'templates/settings': '設定画面の例', 'templates/dashboard': 'ダッシュボードの例', 'templates/application': '稟議書の例' }[route];
+  const template = TEMPLATES.find(({ name }) => route === `templates/${name}` || route === `screens/${name}`);
+  const title = entry?.name ?? { typography: 'タイポグラフィ', guide: '使い分けガイド', 'templates/application': '稟議書の例' }[route] ?? template?.label;
 
   useEffect(() => {
     document.title = title ? `${title} — Trellislet` : 'Trellislet';
@@ -120,8 +127,15 @@ export function App() {
         keywords: 'inspector guideline ガイドライン 検査',
         onSelect: () => void import('../guidelines/inspector').then(({ startInspector }) => startInspector()),
       },
-      { id: 'settings', label: '設定画面の例', group: 'テンプレート', icon: <SettingsIcon />, keywords: 'settings', onSelect: () => navigate('templates/settings') },
-      { id: 'dashboard', label: 'ダッシュボードの例', group: 'テンプレート', icon: <GridIcon />, keywords: 'dashboard', onSelect: () => navigate('templates/dashboard') },
+      { id: 'guide', label: '使い分けガイド', group: '表示', keywords: 'guideline 部品 選び方 規則 迷う', onSelect: () => navigate('guide') },
+      ...TEMPLATES.map(({ name, label }) => ({
+        id: `template-${name}`,
+        label: `${label}のひな形`,
+        group: 'テンプレート',
+        icon: <GridIcon />,
+        keywords: `template ${name}`,
+        onSelect: () => navigate(`templates/${name}`),
+      })),
       { id: 'application', label: '稟議書の例', group: 'テンプレート', icon: <FileIcon />, keywords: 'application', onSelect: () => navigate('templates/application') },
       ...ICON_SETS.map((item) => ({
         id: `icons-${item.value}`,
@@ -148,6 +162,9 @@ export function App() {
     ],
     [mode, set, density],
   );
+
+  // 飾りのない画面だけの表示。狭い画面での見え方を確かめるときに使う
+  if (template && route.startsWith('screens/')) return <TemplatePreview template={template} />;
 
   const modeLabel = mode === 'dark' ? 'ライトモードにする' : 'ダークモードにする';
   return (
@@ -224,10 +241,10 @@ export function App() {
               <ComponentPage key={entry.id} entry={entry} />
             ) : route === 'typography' ? (
               <TypographyPage />
-            ) : route === 'templates/settings' ? (
-              <SettingsPage />
-            ) : route === 'templates/dashboard' ? (
-              <DashboardPage />
+            ) : route === 'guide' ? (
+              <GuidePage />
+            ) : template ? (
+              <TemplatePage key={template.name} template={template} />
             ) : route === 'templates/application' ? (
               <ApplicationPage />
             ) : (
