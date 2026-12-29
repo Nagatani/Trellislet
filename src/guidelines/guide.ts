@@ -1,0 +1,85 @@
+/** コードを書く人と AI に渡す、守り方の指示書（Markdown）。 */
+import { PRINCIPLES, RULES } from './rules.ts';
+import { tagName, USAGE } from './usage.ts';
+
+export interface GuideOptions {
+  /** 導入済みの部品（React 版の名前）。 */
+  installed: readonly string[];
+  elements: boolean;
+  /** 部品を読み込む場所。例: `src/letforge` */
+  dir: string;
+  theme: string;
+  /** 検査するコマンド。 */
+  checkCommand: string;
+  /** 部品を足すコマンド。末尾に部品の名前を付ける。 */
+  addCommand: string;
+}
+
+const TOKENS = [
+  ['背景', '`--tl-bg`（ページ） `--tl-surface`（カードなど） `--tl-surface-raised`（浮く面） `--tl-surface-sunken`（くぼみ）'],
+  ['文字', '`--tl-text` `--tl-text-muted`（補足）'],
+  ['線', '`--tl-border`（飾りの区切り） `--tl-border-strong`（入力欄など、見えないと困る輪郭）'],
+  ['意味のある色', '`accent` `success` `warning` `danger` `info` ごとに、塗り `--tl-accent`、塗りの上の文字 `--tl-on-accent`、薄い背景 `--tl-accent-soft`、背景の上の文字 `--tl-accent-text`'],
+  ['余白', '`--tl-space-1`〜`6`（4・8・12・16・24・32px）'],
+  ['部品の高さ', '`--tl-control-sm` / `md` / `lg`（30・36・44px）'],
+  ['文字の大きさ', '`--tl-text-2xs`〜`--tl-text-4xl`、文章は `--tl-text-body`'],
+  ['角丸と影', '`--tl-radius-sm` / `md` / `lg` / `full`、`--tl-shadow-sm` / `md` / `lg`'],
+  ['フォーカス', '`outline: var(--tl-focus-width) solid var(--tl-focus)`'],
+  ['動き', '`--tl-duration` `--tl-duration-fast` `--tl-ease`'],
+];
+
+export function renderGuide({ installed, elements, dir, theme, checkCommand, addCommand }: GuideOptions): string {
+  const write = (name: string) => (elements ? `\`<${tagName(name)}${name === 'IconButton' ? ' icon-only' : ''}>\`` : `\`${name}\``);
+  const rules = Object.values(RULES);
+  const list = (level: 'error' | 'warn') => rules.filter((rule) => rule.level === level).map(({ todo }) => `- ${todo}`);
+  const names = Object.keys(USAGE);
+  const others = names.filter((name) => !installed.includes(name));
+  return [
+    '## 画面を作るときの規則（Letforge / Trellislet）',
+    '',
+    `UI の部品は \`${dir}\` にある${elements ? ' Web Components（`tl-*`）' : '。そこから import する'}。最初のテーマは \`${theme}\`。`,
+    '画面のコードを書いたり直したりしたら、終える前に次を実行し、「必須」の指摘をなくす。',
+    '',
+    '```sh',
+    checkCommand,
+    '```',
+    '',
+    '### 必ず守る',
+    '',
+    ...list('error'),
+    '',
+    '### できるだけ守る',
+    '',
+    ...list('warn'),
+    '',
+    '### 組み立て方',
+    '',
+    ...PRINCIPLES.map((text) => `- ${text}`),
+    '',
+    '### トークン',
+    '',
+    '| 用途 | 名前 |',
+    '| --- | --- |',
+    ...TOKENS.map(([use, tokens]) => `| ${use} | ${tokens} |`),
+    '',
+    '### 部品の選び方',
+    '',
+    ...(elements ? ['この文書の `Button` のような名前は、`<tl-button>` のような要素を指す。', ''] : []),
+    ...(installed.length > 0
+      ? [
+          '| 部品 | 使う場面 | 使わない場面 → 代わり |',
+          '| --- | --- | --- |',
+          ...names.filter((name) => installed.includes(name)).map((name) => `| ${write(name)} | ${USAGE[name]!.use} | ${USAGE[name]!.avoid ?? ''} |`),
+        ]
+      : ['まだ部品を入れていない。']),
+    ...(others.length > 0
+      ? [
+          '',
+          `次の部品はまだ入れていない。自作する前に \`${addCommand} <名前>\` で足す。`,
+          '',
+          ...others.map((name) => `- ${write(name)}：${USAGE[name]!.use}`),
+        ]
+      : []),
+    '',
+  ].join('\n');
+}

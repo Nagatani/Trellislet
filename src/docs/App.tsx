@@ -138,6 +138,7 @@ export function App() {
   const modeLabel = mode === 'dark' ? 'ライトモードにする' : 'ダークモードにする';
   return (
     <ToastProvider>
+      {/* letforge-ignore native-control: フォーカスしたときだけ現れる、画面の先頭への近道 */}
       <button type="button" className="dx-skip" onClick={() => mainRef.current?.focus()}>
         本文へ移動
       </button>
