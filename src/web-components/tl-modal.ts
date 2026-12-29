@@ -27,7 +27,7 @@ const styles = /* css */ `
   position: absolute;
   inset: 0;
   background: var(--tl-overlay);
-  animation: tl-modal-fade var(--tl-duration) both;
+  animation: tl-modal-fade var(--tl-enter-duration) backwards;
 }
 
 .tl-modal__panel {
@@ -43,7 +43,7 @@ const styles = /* css */ `
   outline: 0;
   background: var(--tl-surface-raised);
   box-shadow: var(--tl-shadow-lg);
-  animation: tl-modal-rise var(--tl-duration) var(--tl-ease) both;
+  animation: tl-modal-in var(--tl-enter-duration) var(--tl-enter-ease) backwards;
 }
 
 .tl-modal[data-size='sm'] .tl-modal__panel {
@@ -59,11 +59,11 @@ const styles = /* css */ `
 }
 
 .tl-modal[data-state='closing'] .tl-modal__overlay {
-  animation: tl-modal-fade-out var(--tl-duration) both;
+  animation: tl-modal-fade-out var(--tl-exit-duration) forwards;
 }
 
 .tl-modal[data-state='closing'] .tl-modal__panel {
-  animation: tl-modal-sink var(--tl-duration) both;
+  animation: tl-modal-out var(--tl-exit-duration) var(--tl-exit-ease) forwards;
 }
 
 .tl-modal__header {
@@ -119,17 +119,21 @@ const styles = /* css */ `
   }
 }
 
-@keyframes tl-modal-rise {
+@keyframes tl-modal-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    translate: 0 var(--tl-enter-distance);
+    scale: var(--tl-enter-scale);
+    filter: var(--tl-enter-filter);
   }
 }
 
-@keyframes tl-modal-sink {
+@keyframes tl-modal-out {
   to {
     opacity: 0;
-    transform: translateY(8px);
+    translate: 0 var(--tl-exit-distance);
+    scale: var(--tl-exit-scale);
+    filter: var(--tl-exit-filter);
   }
 }
 

@@ -1,19 +1,22 @@
 // src/components から `npm run generate` で生成。直接編集しない。
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState, type RefObject } from 'react';
+import { exitTime } from './motion';
 
-const prefersReducedMotion = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** 閉じるアニメーションが終わるまで要素を残す。 */
-export function usePresence(open: boolean, exitMs = 200) {
+/** 閉じる動きが終わるまで要素を残す。`ref` は、閉じるときに動く要素。 */
+export function usePresence(open: boolean, ref: RefObject<Element | null>) {
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (open || !mounted) return;
-    const timer = setTimeout(() => setMounted(false), prefersReducedMotion() ? 0 : exitMs);
+    const rest = exitTime(ref.current);
+    if (rest === 0) {
+      setMounted(false);
+      return;
+    }
+    const timer = setTimeout(() => setMounted(false), rest);
     return () => clearTimeout(timer);
-  }, [open, mounted, exitMs]);
+  }, [open, mounted, ref]);
 
   return { mounted: open || mounted, state: open ? ('open' as const) : ('closing' as const) };
 }

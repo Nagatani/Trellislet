@@ -1,8 +1,9 @@
 // src/components から `npm run generate` で生成。直接編集しない。
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { SearchIcon, SpinnerIcon } from './lib/icons';
 import { useModalLayer } from './lib/useModalLayer';
+import { usePresence } from './lib/usePresence';
 import './CommandPalette.css';
 
 export interface CommandItem {
@@ -58,24 +59,28 @@ export function CommandPalette({
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [hotkey]);
 
-  if (!open || typeof document === 'undefined') return null;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const { mounted, state } = usePresence(open, panelRef);
+  if (!mounted || typeof document === 'undefined') return null;
   // 開くたびに作り直し、前回の検索語を残さない
   return createPortal(
-    <Palette {...{ onOpenChange, commands, label, placeholder, empty, size, loading }} />,
+    <Palette {...{ state, panelRef, onOpenChange, commands, label, placeholder, empty, size, loading }} />,
     document.body,
   );
 }
 
-type PaletteProps = Required<Omit<CommandPaletteProps, 'open' | 'hotkey'>>;
+type PaletteProps = Required<Omit<CommandPaletteProps, 'open' | 'hotkey'>> & {
+  state: 'open' | 'closing';
+  panelRef: RefObject<HTMLDivElement | null>;
+};
 
-function Palette({ onOpenChange, commands, label, placeholder, empty, size, loading }: PaletteProps) {
+function Palette({ state, panelRef, onOpenChange, commands, label, placeholder, empty, size, loading }: PaletteProps) {
   const id = useId();
-  const panelRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const close = () => onOpenChange(false);
-  useModalLayer({ open: true, onClose: close, containerRef: panelRef });
+  useModalLayer({ open: state === 'open', onClose: close, containerRef: panelRef });
 
   // 同じグループをまとめ、キー操作の順番と見た目の順番をそろえる
   const { groups, items } = useMemo(() => {
@@ -121,7 +126,7 @@ function Palette({ onOpenChange, commands, label, placeholder, empty, size, load
   };
 
   return (
-    <div className="tl-command-palette" data-size={size}>
+    <div className="tl-command-palette" data-state={state} data-size={size}>
       <div className="tl-command-palette__overlay" onClick={close} />
       <div ref={panelRef} className="tl-command-palette__panel" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
         <div className="tl-command-palette__search">

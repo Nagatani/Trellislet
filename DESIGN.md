@@ -63,6 +63,7 @@ src/components/Button.tsx + Button.module.css   ← 手で編集する原本
 | 文字 | `--tl-text-*` `--tl-leading-*` `--tl-weight-*` | 大きさと行間はテーマ間で共通 |
 | 見出し | `--tl-font-heading` `--tl-heading-*` `--tl-marker` | テーマの性格を決める |
 | 動き | `--tl-duration` `--tl-ease` | 動きを減らす設定では 0ms |
+| 出入りの動き | `--tl-enter-*` `--tl-exit-*` `--tl-slide-ease` | テーマの性格を決める。`data-motion` で動きだけを選べる |
 
 ### テーマ
 
@@ -80,6 +81,16 @@ src/components/Button.tsx + Button.module.css   ← 手で編集する原本
 コントラスト基準：本文と各 `on-*` は 4.5:1 以上、入力欄の輪郭、塗り、フォーカスリングは 3:1 以上。全テーマの明暗を `tests/contrast.test.ts` で計算する。
 
 見出しは `--tl-font-heading` を使う。書体を変えるのは Classic・Wa（明朝体）、Cyber（等幅）、Showa（丸ゴシック）だけで、ほかは本文と同じ。
+
+### 動き
+
+- 出入りの動きは CSS だけで付ける。部品は共通のキーフレーム（不透明度・距離・大きさ・filter）を持ち、値はテーマのトークンから受け取る。部品の CSS に長さや距離を直接書かない。
+- 長さは `--tl-duration` への倍率で書く。動きを減らす設定で 0ms になるのを、すべてのテーマで保つため。
+- 登場は `backwards`、退場は `forwards`。終わったあとに `translate` や `filter` を残すと、中の `position: fixed` の基準が変わるため。
+- 要素を外す時刻は `lib/motion.ts` の `exitTime()` で、実際に動いているアニメーションから求める。JS に長さの写しを持たない。
+- 画面の端に付く Drawer は、行きすぎる緩急を使わない（`--tl-slide-ease`）。
+- 小さく浮く面（Menu など）は、長さを 0.6 倍、距離を 0.35 倍にする。
+- Web Components のダイアログは、閉じた瞬間に `close()` を呼んでフォーカスと背面の操作を返し、見た目だけを `display` と `overlay` の遷移で残す。
 
 ### 文字
 

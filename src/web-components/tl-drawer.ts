@@ -33,7 +33,7 @@ const styles = /* css */ `
   position: absolute;
   inset: 0;
   background: var(--tl-overlay);
-  animation: tl-drawer-fade var(--tl-duration) both;
+  animation: tl-drawer-fade var(--tl-enter-duration) backwards;
 }
 
 .tl-drawer__panel {
@@ -48,7 +48,7 @@ const styles = /* css */ `
   outline: 0;
   background: var(--tl-surface-raised);
   box-shadow: var(--tl-shadow-lg);
-  animation: tl-drawer-in var(--tl-duration) var(--tl-ease) both;
+  animation: tl-drawer-in var(--tl-enter-duration) var(--tl-slide-ease) backwards;
 }
 
 .tl-drawer[data-size='sm'] .tl-drawer__panel {
@@ -82,11 +82,11 @@ const styles = /* css */ `
 }
 
 .tl-drawer[data-state='closing'] .tl-drawer__overlay {
-  animation: tl-drawer-fade-out var(--tl-duration) both;
+  animation: tl-drawer-fade-out var(--tl-exit-duration) forwards;
 }
 
 .tl-drawer[data-state='closing'] .tl-drawer__panel {
-  animation: tl-drawer-out var(--tl-duration) both;
+  animation: tl-drawer-out var(--tl-exit-duration) var(--tl-slide-ease) forwards;
 }
 
 .tl-drawer__header {

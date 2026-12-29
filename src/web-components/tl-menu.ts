@@ -26,6 +26,13 @@ const styles = /* css */ `
   color: var(--tl-text);
   font-family: var(--tl-font);
   font-size: var(--tl-text-md);
+  animation: tl-menu-in calc(var(--tl-enter-duration) * 0.6) var(--tl-enter-ease) backwards;
+  transform-origin: top;
+}
+
+.tl-menu__list[data-side='top'] {
+  --_toward: 1;
+  transform-origin: bottom;
 }
 
 .tl-menu__list[data-size='sm'] {
@@ -96,6 +103,15 @@ const styles = /* css */ `
 .tl-menu__hint {
   color: var(--tl-text-muted);
   font-size: 0.875em;
+}
+
+@keyframes tl-menu-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--tl-enter-distance) * 0.35 * var(--_toward, -1));
+    scale: var(--tl-enter-scale);
+    filter: var(--tl-enter-filter);
+  }
 }
 
 .tl-button {

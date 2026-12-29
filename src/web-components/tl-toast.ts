@@ -1,4 +1,5 @@
 import { button, h, icon, iconButton, patch, type Content } from './lib/render';
+import { exitTime } from './lib/motion';
 import { TlElement } from './tl-base';
 
 // #region styles: Toast, Button
@@ -56,7 +57,17 @@ const styles = /* css */ `
   color: var(--tl-text);
   box-shadow: var(--tl-shadow-md);
   pointer-events: auto;
-  animation: tl-toast-in var(--tl-duration) var(--tl-ease) both;
+  animation: tl-toast-in var(--tl-enter-duration) var(--tl-enter-ease) backwards;
+}
+
+.tl-toast__toast[data-state='closing'] {
+  pointer-events: none;
+  animation: tl-toast-out var(--tl-exit-duration) var(--tl-exit-ease) forwards;
+}
+
+/* 画面の端のほうから出入りする */
+.tl-toast[data-position^='top'] {
+  --_toward: -1;
 }
 
 .tl-toast__toast[data-variant='success'] {
@@ -103,7 +114,18 @@ const styles = /* css */ `
 @keyframes tl-toast-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    translate: 0 calc(var(--tl-enter-distance) * var(--_toward, 1));
+    scale: var(--tl-enter-scale);
+    filter: var(--tl-enter-filter);
+  }
+}
+
+@keyframes tl-toast-out {
+  to {
+    opacity: 0;
+    translate: 0 calc(var(--tl-exit-distance) * var(--_toward, 1));
+    scale: var(--tl-exit-scale);
+    filter: var(--tl-exit-filter);
   }
 }
 
@@ -277,6 +299,8 @@ export interface ToastOptions {
 
 interface ToastItem extends ToastOptions {
   id: string;
+  /** 消える動きの途中。 */
+  closing?: boolean;
 }
 
 const ICONS = { neutral: 'info', success: 'success', warning: 'warning', danger: 'danger' } as const;
@@ -294,6 +318,7 @@ const ICONS = { neutral: 'info', success: 'success', warning: 'warning', danger:
  * - 置かなくても、このファイルの `toast()` を呼べば自動で用意される
  * - `dismiss(id)` で消す。ポインタやフォーカスがある間は、時間で消えない
  * - イベント：`tl-toast`（`detail.id`、`detail.variant`）。通知を出したとき
+ * - イベント：`tl-close`（`detail.id`、`detail.reason`）。閉じるボタン、Esc、時間切れで消えるとき。`dismiss()` では起きない
  */
 export class TlToast extends TlElement {
   static override props = { position: 'bottom-right', size: 'md', limit: 4, label: '通知', closeLabel: '通知を閉じる' };
@@ -343,15 +368,31 @@ export class TlToast extends TlElement {
     if (this.list.length === 0) this.raise();
     this.list = this.list.some(({ id }) => id === item.id)
       ? this.list.map((other) => (other.id === item.id ? item : other))
-      : [...this.list, item].slice(-this.limit);
+      : [...this.list, item];
     this.redraw();
     this.schedule(item);
+    for (const { id } of this.list.filter((other) => !other.closing).slice(0, -this.limit)) this.dismiss(id);
     this.emit('tl-toast', { id: item.id, variant: item.variant ?? 'neutral' });
     return item.id;
   }
 
   dismiss(id: string) {
+    const index = this.list.findIndex((item) => item.id === id);
+    if (index < 0 || this.list[index]!.closing) return;
+    this.list = this.list.map((item) => (item.id === id ? { ...item, closing: true } : item));
+    this.redraw();
     clearTimeout(this.timers.get(id));
+    const rest = exitTime(this.$('.tl-toast').children[index]);
+    if (rest === 0) this.removeItem(id);
+    else this.timers.set(id, setTimeout(() => this.removeItem(id), rest));
+  }
+
+  private close(id: string, reason: 'button' | 'escape' | 'timeout') {
+    this.dismiss(id);
+    this.emit('tl-close', { id, reason });
+  }
+
+  private removeItem(id: string) {
     this.timers.delete(id);
     this.list = this.list.filter((item) => item.id !== id);
     // 消えた通知の上にポインタが残っていても、停止したままにしない
@@ -366,10 +407,11 @@ export class TlToast extends TlElement {
     base.showPopover?.();
   }
 
-  private schedule({ id, loading, duration = loading ? 0 : 5000 }: ToastItem) {
+  private schedule({ id, closing, loading, duration = loading ? 0 : 5000 }: ToastItem) {
+    if (closing) return;
     clearTimeout(this.timers.get(id));
     this.timers.delete(id);
-    if (!this.paused && duration > 0) this.timers.set(id, setTimeout(() => this.dismiss(id), duration));
+    if (!this.paused && duration > 0) this.timers.set(id, setTimeout(() => this.close(id, 'timeout'), duration));
   }
 
   protected update() {
@@ -378,11 +420,11 @@ export class TlToast extends TlElement {
     base.dataset.size = this.size;
     base.setAttribute('aria-label', this.label);
     patch(base, this.list.map((item) => {
-      const { id, variant = 'neutral', action, loading } = item;
+      const { id, variant = 'neutral', action, loading, closing } = item;
       return h('div', {
-        key: id, class: 'tl-toast__toast', 'data-variant': variant, role: variant === 'danger' ? 'alert' : undefined,
+        key: id, class: 'tl-toast__toast', 'data-variant': variant, 'data-state': closing ? 'closing' : 'open', role: variant === 'danger' ? 'alert' : undefined,
         'aria-busy': loading || undefined,
-        onkeydown: (event: KeyboardEvent) => event.key === 'Escape' && this.dismiss(id),
+        onkeydown: (event: KeyboardEvent) => event.key === 'Escape' && this.close(id, 'escape'),
       },
       h('span', { class: 'tl-toast__icon' }, loading ? icon('spinner') : (item.icon ?? icon(ICONS[variant]))),
       h('div', { class: 'tl-toast__content' },
@@ -395,7 +437,7 @@ export class TlToast extends TlElement {
           this.dismiss(id);
         },
       }, action.label),
-      iconButton(this.closeLabel, 'close', { onclick: () => this.dismiss(id) }));
+      iconButton(this.closeLabel, 'close', { onclick: () => this.close(id, 'button') }));
     }));
   }
 }

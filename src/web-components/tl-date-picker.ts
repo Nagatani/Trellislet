@@ -171,6 +171,22 @@ const styles = /* css */ `
   box-shadow: var(--tl-shadow-md);
   color: var(--tl-text);
   padding: var(--tl-space-3);
+  animation: tl-date-picker-in calc(var(--tl-enter-duration) * 0.6) var(--tl-enter-ease) backwards;
+  transform-origin: top;
+}
+
+.tl-date-picker__panel[data-side='top'] {
+  --_toward: 1;
+  transform-origin: bottom;
+}
+
+@keyframes tl-date-picker-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--tl-enter-distance) * 0.35 * var(--_toward, -1));
+    scale: var(--tl-enter-scale);
+    filter: var(--tl-enter-filter);
+  }
 }
 `;
 // #endregion
