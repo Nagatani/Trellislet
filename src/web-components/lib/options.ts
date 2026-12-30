@@ -1,9 +1,9 @@
 export interface ElementOption {
   value: string;
   label: string;
-  description?: string;
+  description?: string | undefined;
   /** 検索だけに使う言葉（tl-combobox）。 */
-  keywords?: string;
+  keywords?: string | undefined;
   disabled?: boolean;
 }
 

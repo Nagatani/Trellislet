@@ -6,8 +6,8 @@ import { Tag } from './Tag';
 import styles from './TagInput.module.css';
 
 export interface TagInputProps {
-  value?: string[];
-  defaultValue?: string[];
+  value?: string[] | undefined;
+  defaultValue?: string[] | undefined;
   onValueChange?: (value: string[]) => void;
   label?: ReactNode;
   'aria-label'?: string;

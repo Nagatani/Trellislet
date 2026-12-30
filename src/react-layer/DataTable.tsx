@@ -97,7 +97,7 @@ export function DataTable<Row>({
     const column = sort && columns.find(({ key }) => key === sort.key);
     if (!column) return matched;
     const sign = sort.direction === 'asc' ? 1 : -1;
-    return matched.toSorted((rowA, rowB) => {
+    return [...matched].sort((rowA, rowB) => {
       const a = read(rowA, column);
       const b = read(rowB, column);
       // 空の値は、昇順でも降順でも末尾に集める

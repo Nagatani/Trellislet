@@ -51,7 +51,7 @@ export function ListScreen({
   const undo = async (member: Member, index: number) => {
     try {
       await restore(member);
-      setData((prev) => (prev.some(({ id }) => id === member.id) ? prev : prev.toSpliced(index, 0, member)));
+      setData((prev) => (prev.some(({ id }) => id === member.id) ? prev : [...prev.slice(0, index), member, ...prev.slice(index)]));
     } catch {
       toast({ variant: 'danger', title: `${member.name} さんを戻せませんでした`, description: '時間をおいて、もう一度お試しください。' });
     }

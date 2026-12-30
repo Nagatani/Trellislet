@@ -215,7 +215,7 @@ export class TlNumberInput extends TlFormElement {
   declare required: boolean;
   private initial = '';
   /** 入力中の文字。確定すると消え、整形した値を表示する。 */
-  private draft?: string;
+  private draft?: string | undefined;
 
   get valueAsNumber(): number | null {
     return this.value === '' ? null : Number(this.value);

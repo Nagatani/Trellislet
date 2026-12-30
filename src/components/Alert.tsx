@@ -15,7 +15,7 @@ export interface AlertProps extends Omit<ComponentPropsWithRef<'div'>, 'title'> 
   /** 右端に置く操作。 */
   action?: ReactNode;
   /** 渡すと閉じるボタンが付く。 */
-  onClose?: () => void;
+  onClose?: (() => void) | undefined;
   closeLabel?: string;
 }
 

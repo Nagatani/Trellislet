@@ -16,7 +16,7 @@ export interface StepperProps {
   /** 今の段階の番号（0 から）。`steps.length` を渡すとすべて完了。 */
   current: number;
   /** 渡すと、済んだ段階を押して戻れる。 */
-  onStepClick?: (index: number) => void;
+  onStepClick?: ((index: number) => void) | undefined;
   /** `circle` は丸い番号、`arrow` は矢羽根、`bar` は細い帯。 */
   variant?: 'circle' | 'arrow' | 'bar';
   orientation?: 'horizontal' | 'vertical';
