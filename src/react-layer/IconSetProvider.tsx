@@ -6,7 +6,7 @@ export type { IconName, IconProps, IconSet } from './lib/icons';
 
 export interface IconSetProviderProps {
   /** `icon-sets/` の既製のセットか、名前と SVG 部品の対応。`undefined` なら標準のアイコンに戻す。 */
-  icons?: IconSet;
+  icons?: IconSet | undefined;
   children: ReactNode;
 }
 

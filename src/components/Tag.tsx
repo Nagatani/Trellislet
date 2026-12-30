@@ -9,7 +9,7 @@ export interface TagProps extends ComponentPropsWithRef<'span'> {
   disabled?: boolean;
   icon?: ReactNode;
   /** 渡すと削除ボタンが付く。 */
-  onRemove?: () => void;
+  onRemove?: (() => void) | undefined;
   removeLabel?: string;
 }
 

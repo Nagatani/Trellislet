@@ -7,7 +7,7 @@ export interface FieldProps {
   label?: ReactNode;
   description?: ReactNode;
   error?: ReactNode;
-  required?: boolean;
+  required?: boolean | undefined;
   /** 説明の右側に置く補足（文字数など）。 */
   aside?: ReactNode;
   children: ReactNode;

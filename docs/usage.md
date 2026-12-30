@@ -42,7 +42,7 @@ letforge add button modal --format wc
 - **`<html>` の `data-theme`・`data-mode`・`data-text-size`・`data-motion` は、Letforge が書き換えます。** 自分で書いた値は、動き始めた時点で上書きされます。変えるときは `useLetforge()` の `setPreset()` と `update()` を使ってください。
 - 書き出し先のファイルは、整形ツールの対象から外してください。整形すると「編集済み」とみなされ、更新されなくなります。
 - `index.ts` は編集しないでください。あとから足した部品が読み込めなくなります。
-- `--force` は、名指しした部品だけでなく、入っているすべてのファイルを上書きします。
+- 更新は `letforge update`、取り外しは `letforge remove card` です。ファイルを直接消すと、次の `add` で元に戻ります。
 
 `npx` のキャッシュ、更新の手順、Next.js や Tailwind CSS での設定は [CLI の注意事項](https://github.com/Nagatani/Letforge/blob/main/docs/cli.md) にまとめています。
 
@@ -101,9 +101,9 @@ npm run export -- button modal --format elements --js --out ../my-site/trellisle
 
 ### React
 
-- `tsconfig.json` の `lib` は `ES2023` 以上にします。`exactOptionalPropertyTypes` と `noPropertyAccessFromIndexSignature` を有効にしていると、部品のファイルで誤りになります。
+- `tsconfig.json` の `lib` は `ES2022` 以上にします。`noPropertyAccessFromIndexSignature` を有効にしていると、部品のファイルで誤りになります。
 - `Toast` は、`ToastProvider` の中で `useToast()` を使って出します。
-- `'use client'` は付いていません。Next.js のサーバーコンポーネントでは、`'use client'` を書いた自分のファイルから名前を挙げて読み込み直します。
+- このリポジトリのファイルに `'use client'` は付いていません（Letforge の CLI は、Next.js などを見つけると付けます）。Next.js のサーバーコンポーネントでは、`'use client'` を書いた自分のファイルから名前を挙げて読み込み直します。
 
   ```tsx
   'use client';
@@ -125,7 +125,7 @@ npm run export -- button modal --format elements --js --out ../my-site/trellisle
 - 属性の JSON が壊れていると、既定値で表示し、コンソールに誤りを出します。
 - イベントの値は `event.detail` に入ります。名前は `tl-change` のように `tl-` で始まります。
 - 同じ名前の要素は、先に登録されたほうだけが使われます。1 ページに 2 つの版を読み込まないでください。
-- サーバー側で読み込んでも誤りになりませんが、中身が描かれるのはブラウザで動き始めてからです（Letforge の CLI で作った `index.ts` は、サーバー側では読み込めません）。
+- サーバー側で読み込んでも誤りになりませんが、中身が描かれるのはブラウザで動き始めてからです。
 
 ## 困ったとき
 

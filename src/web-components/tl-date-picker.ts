@@ -238,7 +238,7 @@ export class TlDatePicker extends TlFormElement {
   declare blockedDates: string[];
   declare isBlocked: ((date: string) => boolean) | undefined;
   private initial = '';
-  private draft?: string;
+  private draft?: string | undefined;
   private open = false;
   private readonly floating = new Floating({
     anchor: () => this.$('.tl-date-picker'),

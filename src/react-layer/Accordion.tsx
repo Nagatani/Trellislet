@@ -15,9 +15,9 @@ export interface AccordionProps {
   items: AccordionItem[];
   /** 複数を同時に開けるか。 */
   multiple?: boolean;
-  value?: string[];
-  defaultValue?: string[];
-  onValueChange?: (value: string[]) => void;
+  value?: string[] | undefined;
+  defaultValue?: string[] | undefined;
+  onValueChange?: ((value: string[]) => void) | undefined;
   variant?: 'line' | 'card';
   size?: 'sm' | 'md' | 'lg';
   /** 見出しの階層。ページの構造に合わせる。 */

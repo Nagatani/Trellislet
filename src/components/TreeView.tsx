@@ -19,9 +19,9 @@ export interface TreeViewProps {
   value?: string;
   defaultValue?: string;
   onValueChange?: (id: string) => void;
-  expanded?: string[];
-  defaultExpanded?: string[];
-  onExpandedChange?: (ids: string[]) => void;
+  expanded?: string[] | undefined;
+  defaultExpanded?: string[] | undefined;
+  onExpandedChange?: ((ids: string[]) => void) | undefined;
   /** フォルダーと書類のアイコンを付ける。 */
   icons?: boolean;
   /** 階層を示す縦線。 */
@@ -34,7 +34,7 @@ export interface TreeViewProps {
 interface Row {
   node: TreeNode;
   level: number;
-  parent?: string;
+  parent?: string | undefined;
   index: number;
   count: number;
 }

@@ -126,7 +126,7 @@ export interface TreeNode {
 interface Row {
   node: TreeNode;
   level: number;
-  parent?: string;
+  parent?: string | undefined;
   index: number;
   count: number;
 }

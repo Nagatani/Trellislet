@@ -14,7 +14,7 @@ export interface BannerProps extends ComponentPropsWithRef<'div'> {
   /** 文の後ろに置くリンクやボタン。 */
   action?: ReactNode;
   /** 渡すと閉じるボタンが付く。 */
-  onClose?: () => void;
+  onClose?: (() => void) | undefined;
   closeLabel?: string;
 }
 

@@ -23,7 +23,7 @@ export interface ModalProps {
   closeOnEscape?: boolean;
   closeLabel?: string;
   /** 開いたときにフォーカスする要素。中身に `data-autofocus` を付けても指定できる。 */
-  initialFocusRef?: RefObject<HTMLElement | null>;
+  initialFocusRef?: RefObject<HTMLElement | null> | undefined;
   className?: string;
 }
 

@@ -70,7 +70,7 @@ import { Button } from './trellislet/components/Button';
 ```
 
 - Vite なら追加の設定は要りません。TypeScript では `vite/client` の型を有効にしてください（Vite のひな型では設定済み）。
-- `tsconfig.json` の `lib` は `ES2023` 以上にします。
+- `tsconfig.json` の `lib` は `ES2022` 以上にします。
 
 ### 2-B. React + 素の CSS（`@layer`）
 

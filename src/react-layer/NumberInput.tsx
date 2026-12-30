@@ -12,8 +12,8 @@ export { parseNumber } from './lib/values';
 export interface NumberInputProps
   extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'size' | 'type' | 'min' | 'max' | 'step' | 'prefix'> {
   /** 空欄は `null`。 */
-  value?: number | null;
-  defaultValue?: number | null;
+  value?: number | null | undefined;
+  defaultValue?: number | null | undefined;
   onValueChange?: (value: number | null) => void;
   min?: number;
   max?: number;

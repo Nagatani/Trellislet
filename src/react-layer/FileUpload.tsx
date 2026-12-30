@@ -11,11 +11,11 @@ import './FileUpload.css';
 export { formatBytes } from './lib/values';
 
 export interface FileUploadProps {
-  value?: File[];
-  defaultValue?: File[];
-  onValueChange?: (files: File[]) => void;
+  value?: File[] | undefined;
+  defaultValue?: File[] | undefined;
+  onValueChange?: ((files: File[]) => void) | undefined;
   /** 受け付けなかったファイルと理由。 */
-  onReject?: (rejected: Array<{ file: File; reason: 'type' | 'size' }>) => void;
+  onReject?: ((rejected: Array<{ file: File; reason: 'type' | 'size' }>) => void) | undefined;
   /** `input` の `accept` と同じ書き方。例：`.pdf,image/*` */
   accept?: string;
   multiple?: boolean;

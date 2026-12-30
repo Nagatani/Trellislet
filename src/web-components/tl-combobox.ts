@@ -290,7 +290,7 @@ export class TlCombobox extends TlFormElement {
   declare options: ElementOption[];
   private initial = '';
   /** 入力中の文字。`undefined` なら選択中の候補名を表示する。 */
-  private query?: string;
+  private query?: string | undefined;
   private open = false;
   private active = -1;
   private readonly floating = new Floating({

@@ -12,7 +12,7 @@ export type Attributes = Record<string, Attribute | object>;
 
 interface VNode {
   tag: string;
-  key?: string | number;
+  key?: string | number | undefined;
   attrs: Attributes;
   children: Child[];
 }

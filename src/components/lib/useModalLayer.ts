@@ -60,7 +60,7 @@ export interface ModalLayerOptions {
   onClose: () => void;
   containerRef: RefObject<HTMLElement | null>;
   /** 開いたときにフォーカスする要素。省略時は `[autofocus]` / `[data-autofocus]`、最初の Tab 対象、容器の順。 */
-  initialFocusRef?: RefObject<HTMLElement | null>;
+  initialFocusRef?: RefObject<HTMLElement | null> | undefined;
   closeOnEscape?: boolean;
 }
 
