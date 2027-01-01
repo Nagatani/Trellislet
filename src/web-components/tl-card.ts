@@ -41,13 +41,16 @@ const styles = /* css */ `
 
 .tl-card__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  justify-content: space-between;
   gap: var(--tl-space-3);
 }
 
+/* 見出しに 8rem を残せないほど狭いときは、操作を次の行へ送る */
 .tl-card__titles {
+  flex: 1 1 8rem;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .tl-card__title,

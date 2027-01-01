@@ -224,6 +224,7 @@ const REACT_ENTRIES: Entry[] = [
       disabled,
     ],
     props: [
+      { name: 'pressed', type: 'boolean', description: 'オンとオフを切り替えるボタンの、今の状態。aria-pressed とオンの見た目が付く。省略時の variant は outline になる' },
       { name: 'leadingIcon / trailingIcon', type: 'ReactNode', description: 'ラベルの前後に置くアイコン' },
       { name: 'type', type: "'button' | 'submit' | 'reset'", description: '既定は button。フォームの誤送信を防ぐ' },
     ],
@@ -242,12 +243,13 @@ const REACT_ENTRIES: Entry[] = [
       select('variant', ['ghost', 'primary', 'secondary', 'outline', 'danger'], 'ghost', '見た目'),
       size,
       text('label', '通知を開く', '読み上げ用の名前（必須）'),
+      bool('pressed', '切り替えボタンのオンの状態（secondary・outline・ghost）'),
       loading,
       disabled,
     ],
     props: [{ name: 'icon', type: 'ReactNode', description: '表示するアイコン（必須）' }],
     keys: [['Enter / Space', '実行する']],
-    render: (props, lib) => <lib.IconButton {...(props as { label: string })} icon={<BellIcon />} />,
+    render: ({ pressed, ...props }, lib) => <lib.IconButton {...(props as { label: string })} pressed={pressed || undefined} icon={<BellIcon />} />,
     code: (changed, { label }) => jsx('IconButton', { label, icon: raw('<BellIcon />'), ...omit(changed, 'label') }),
     imports: ["import { BellIcon } from './trellislet/components/lib/icons';"],
     element: {
@@ -491,20 +493,22 @@ ${jsx('RadioGroup', { label, options: raw('plans'), defaultValue: 'team', ...omi
       disabled,
     ],
     props: [
+      { name: 'resetValue', type: 'number', description: '基準にする値。この値に戻すボタンが付く' },
+      { name: 'resetLabel', type: 'string', description: '戻すボタンの読み上げ用の名前。既定は「基準値に戻す」' },
       { name: 'formatValue', type: '(value: number) => string', description: '表示と読み上げの書式' },
       { name: 'onValueChange', type: '(value: number) => void', description: '値が変わったときに呼ばれる' },
     ],
-    keys: [['← → ↑ ↓', '1 刻みずつ動かす'], ['Page Up / Page Down', '大きく動かす'], ['Home / End', '最小・最大にする']],
+    keys: [['← → ↑ ↓', '1 刻みずつ動かす'], ['Page Up / Page Down', '大きく動かす'], ['Home / End', '最小・最大にする'], ['ダブルクリック', '基準値に戻す（resetValue があるとき）']],
     render: (props, lib) => (
       <div className="dx-narrow">
-        <lib.Slider {...props} defaultValue={50} formatValue={(value) => `${value}%`} />
+        <lib.Slider {...props} defaultValue={70} resetValue={50} formatValue={(value) => `${value}%`} />
       </div>
     ),
     code: (changed, { label }) =>
-      jsx('Slider', { label, defaultValue: 50, ...omit(changed, 'label'), formatValue: raw('(value) => `${value}%`') }),
+      jsx('Slider', { label, defaultValue: 70, resetValue: 50, ...omit(changed, 'label'), formatValue: raw('(value) => `${value}%`') }),
     element: {
       file: 'tl-slider',
-      html: (changed, { label }) => html('tl-slider', { name: 'volume', label, value: 50, unit: '%', ...omit(changed, 'label') }),
+      html: (changed, { label }) => html('tl-slider', { name: 'volume', label, value: 70, resetValue: 50, unit: '%', ...omit(changed, 'label') }),
     },
   },
   {
@@ -627,7 +631,7 @@ ${html(
     category: FEEDBACK,
     summary: '操作の結果を画面の隅に積み重ねて知らせます。ポインタを乗せている間は消えません。',
     controls: [
-      select('variant', ['neutral', 'success', 'warning', 'danger'], 'neutral', '意味'),
+      select('variant', ['neutral', 'info', 'success', 'warning', 'danger'], 'neutral', '意味'),
       text('title', '下書きを削除しました', '見出し'),
       text('description', '30 日間はごみ箱に残ります。', '補足の説明'),
       select('position', ['bottom-right', 'bottom-center', 'top-right', 'top-center'], 'bottom-right', '出す場所（ToastProvider）'),

@@ -37,6 +37,7 @@ export type IconName =
   | 'folder'
   | 'inbox'
   | 'more'
+  | 'reset'
   | 'trend-down'
   | 'trend-up'
   | 'upload';
@@ -144,6 +145,7 @@ export const FileIcon = icon('file', <path d="M13 3H6v18h12V8l-5-5ZM13 3v5h5" />
 export const FolderIcon = icon('folder', <path d="M3.5 5.5h6l2 2.5h9v11h-17z" />);
 export const InboxIcon = icon('inbox', <path d="M6.5 5h11L21 13v6H3v-6L6.5 5ZM3 13h5l1.5 2.5h5L16 13h5" />);
 export const MoreIcon = icon('more', <path strokeWidth="3" d="M5.5 12h.01M12 12h.01M18.5 12h.01" />);
+export const ResetIcon = icon('reset', <path d="M4 4v5h5M4.5 9A8.2 8.2 0 1 1 4 13.5" />);
 export const TrendDownIcon = icon('trend-down', <path d="m3.5 7 6 6 4-4 7 8M20.5 11.5V17H15" />);
 export const TrendUpIcon = icon('trend-up', <path d="m3.5 17 6-6 4 4 7-8M20.5 12.5V7H15" />);
 export const UploadIcon = icon('upload', <path d="M12 15V4M7 8.5l5-5 5 5M4.5 20h15" />);

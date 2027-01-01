@@ -21,11 +21,11 @@ const NAMES: Record<string, string> = {
   // Trellislet の settings は調整スライダー（Glyphlet の sliders）を使う。歯車アイコンと区別するため意図的に固定
   settings: 'sliders', trash: 'trash', grid: 'grid', bell: 'bell', user: 'user',
   calendar: 'calendar', clock: 'clock', 'external-link': 'external-link', file: 'file', folder: 'folder',
-  inbox: 'inbox', 'trend-down': 'trending-down', 'trend-up': 'trending-up', more: 'more-horizontal',
+  inbox: 'inbox', 'trend-down': 'trending-down', 'trend-up': 'trending-up', more: 'more-horizontal', reset: 'rotate-ccw',
 };
 /** Web Components 版の部品が使うもの。 */
 const ELEMENT_NAMES = ['check', 'minus', 'plus', 'close', 'chevron-down', 'info', 'success', 'warning', 'danger', 'inbox', 'trend-up', 'trend-down',
-  'chevron-left', 'chevron-right', 'arrow-up', 'arrow-down', 'sort', 'search', 'calendar', 'external-link', 'file', 'folder', 'upload'];
+  'chevron-left', 'chevron-right', 'arrow-up', 'arrow-down', 'sort', 'search', 'calendar', 'external-link', 'file', 'folder', 'upload', 'reset'];
 
 const ROOT: Record<string, string> = {
   modern: 'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"',

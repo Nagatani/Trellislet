@@ -8,6 +8,11 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   size?: 'sm' | 'md' | 'lg';
   /** 処理中の表示にして操作を止める。フォーカスは失われない。 */
   loading?: boolean;
+  /**
+   * 押すたびにオンとオフが切り替わるボタンにする。今の状態を渡す。省略時の variant は `outline` になる。
+   * オンの見た目が付くのは `secondary` `outline` `ghost`。ラベルは、オンとオフで変えない。
+   */
+  pressed?: boolean | undefined;
   /** アイコンだけの正方形ボタンにする。通常は IconButton を使う。 */
   iconOnly?: boolean;
   fullWidth?: boolean;
@@ -16,7 +21,8 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
 }
 
 export function Button({
-  variant = 'primary',
+  pressed,
+  variant = pressed === undefined ? 'primary' : 'outline',
   size = 'md',
   loading = false,
   iconOnly = false,
@@ -39,6 +45,7 @@ export function Button({
       data-icon-only={iconOnly || undefined}
       data-full-width={fullWidth || undefined}
       data-loading={loading || undefined}
+      aria-pressed={pressed ?? rest['aria-pressed']}
       aria-busy={loading || undefined}
       aria-disabled={loading || rest['aria-disabled']}
       onClick={loading ? (event) => event.preventDefault() : onClick}

@@ -63,6 +63,10 @@
   --_toward: -1;
 }
 
+.toast[data-variant='info'] {
+  --_tone: var(--tl-info-text);
+}
+
 .toast[data-variant='success'] {
   --_tone: var(--tl-success-text);
 }

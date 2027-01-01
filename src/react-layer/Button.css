@@ -117,6 +117,24 @@
     box-shadow: var(--tl-shadow-control-active);
   }
 
+  /* 切り替えボタンのオン。色だけに頼らないよう、枠も太くする */
+  .tl-button[data-variant='secondary'][aria-pressed='true'],
+  .tl-button[data-variant='outline'][aria-pressed='true'],
+  .tl-button[data-variant='ghost'][aria-pressed='true'] {
+    border-color: var(--tl-accent);
+    background: var(--tl-accent-soft);
+    color: var(--tl-accent-text);
+    box-shadow: inset 0 0 0 1px var(--tl-accent);
+  }
+
+  /* 背景色と影が消える表示でも、オンだと分かるようにする */
+  @media (forced-colors: active) {
+    .tl-button[aria-pressed='true'] {
+      outline: 2px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+
   .tl-button:disabled {
     opacity: var(--tl-disabled-opacity);
     box-shadow: none;

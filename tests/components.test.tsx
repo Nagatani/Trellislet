@@ -6,8 +6,10 @@ import {
   Checkbox,
   CommandPalette,
   getInitials,
+  IconButton,
   ProgressBar,
   Select,
+  Slider,
   Switch,
   TextInput,
   ToastProvider,
@@ -33,6 +35,55 @@ describe('Button', () => {
     render(<form onSubmit={onSubmit}><Button type="submit" loading>送信</Button></form>);
     click($('button'));
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe('切り替えボタン', () => {
+  it('pressed を渡すと aria-pressed が付き、variant は outline になる', () => {
+    const { rerender } = render(<Button pressed={false}>太字</Button>);
+    const button = $('button');
+    expect([button.getAttribute('aria-pressed'), button.dataset.variant]).toEqual(['false', 'outline']);
+    rerender(<Button pressed variant="secondary">太字</Button>);
+    expect([button.getAttribute('aria-pressed'), button.dataset.variant]).toEqual(['true', 'secondary']);
+    rerender(<IconButton pressed label="ミュート" icon={<i />} />);
+    expect([$('button').getAttribute('aria-pressed'), $('button').dataset.variant]).toEqual(['true', 'ghost']);
+  });
+
+  it('pressed を使わないボタンは変わらず、aria-pressed を直接書いても残る', () => {
+    const { rerender } = render(<Button>保存</Button>);
+    expect($('button').hasAttribute('aria-pressed')).toBe(false);
+    expect($('button').dataset.variant).toBe('primary');
+    rerender(<Button aria-pressed="true">保存</Button>);
+    expect($('button').getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('Slider', () => {
+  it('resetValue があると、ボタンとダブルクリックで基準値に戻せる', () => {
+    const onValueChange = vi.fn();
+    render(<Slider label="明るさ" defaultValue={80} resetValue={50} onValueChange={onValueChange} />);
+    const input = $<HTMLInputElement>('input');
+    const reset = $<HTMLButtonElement>('button');
+    expect(reset.getAttribute('aria-labelledby')!.split(' ').map((id) => document.getElementById(id)!.getAttribute('aria-label') ?? document.getElementById(id)!.textContent)).toEqual(['明るさ', '基準値に戻す']);
+    click(reset);
+    expect(input.value).toBe('50');
+    expect(reset.disabled).toBe(true);
+    expect(document.activeElement).toBe(input);
+    type(input, '20');
+    expect(reset.disabled).toBe(false);
+    act(() => void input.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })));
+    expect(input.value).toBe('50');
+    expect(onValueChange.mock.calls).toEqual([[50], [20], [50]]);
+  });
+
+  it('基準値は範囲に収め、使えない間は戻せない。resetValue がなければボタンは出ない', () => {
+    const { rerender } = render(<Slider max={10} defaultValue={3} resetValue={99} />);
+    click($('button'));
+    expect($<HTMLInputElement>('input').value).toBe('10');
+    rerender(<Slider max={10} value={3} resetValue={0} disabled />);
+    expect($<HTMLButtonElement>('button').disabled).toBe(true);
+    rerender(<Slider max={10} value={3} />);
+    expect($$('button')).toEqual([]);
   });
 });
 
@@ -178,6 +229,19 @@ describe('CommandPalette', () => {
 });
 
 describe('Toast', () => {
+  it('info は、neutral と同じく割り込まずに知らせる', () => {
+    let api!: ReturnType<typeof useToast>;
+    const Capture = () => {
+      api = useToast();
+      return null;
+    };
+    render(<ToastProvider><Capture /></ToastProvider>);
+    act(() => void api.toast({ title: '更新があります', variant: 'info' }));
+    const toast = $('[data-variant="info"]');
+    expect(toast.hasAttribute('role')).toBe(false);
+    expect(toast.querySelector('svg')).not.toBeNull();
+  });
+
   it('積み重なり、同じ id は置き換え、時間が来ると消える', () => {
     vi.useFakeTimers();
     let api!: ReturnType<typeof useToast>;

@@ -120,6 +120,24 @@ const styles = /* css */ `
   box-shadow: var(--tl-shadow-control-active);
 }
 
+/* 切り替えボタンのオン。色だけに頼らないよう、枠も太くする */
+.tl-button[data-variant='secondary'][aria-pressed='true'],
+.tl-button[data-variant='outline'][aria-pressed='true'],
+.tl-button[data-variant='ghost'][aria-pressed='true'] {
+  border-color: var(--tl-accent);
+  background: var(--tl-accent-soft);
+  color: var(--tl-accent-text);
+  box-shadow: inset 0 0 0 1px var(--tl-accent);
+}
+
+/* 背景色と影が消える表示でも、オンだと分かるようにする */
+@media (forced-colors: active) {
+  .tl-button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+
 .tl-button:disabled {
   opacity: var(--tl-disabled-opacity);
   box-shadow: none;
@@ -163,6 +181,8 @@ const styles = /* css */ `
  *
  * - スロット：既定（ラベル）、`leading`、`trailing`
  * - イベント：通常の `click`。`disabled` と `loading` の間は発火しない
+ * - `pressed="true"` か `pressed="false"` を付けると、押すたびに切り替わるボタンになる。切り替わると `tl-change`（`detail.pressed`）が起きる。
+ *   省略時の variant は `outline`。オンの見た目が付くのは `secondary` `outline` `ghost`
  * - `type="submit"` / `"reset"` で、属するフォームを操作する
  */
 export class TlButton extends TlFormElement {
@@ -174,6 +194,7 @@ export class TlButton extends TlFormElement {
     loading: false,
     iconOnly: false,
     fullWidth: false,
+    pressed: '',
   };
   static override styles = `${styles}
 :host { display: inline-flex; vertical-align: middle; }
@@ -187,6 +208,17 @@ export class TlButton extends TlFormElement {
   declare loading: boolean;
   declare iconOnly: boolean;
   declare fullWidth: boolean;
+
+  /** 切り替えボタンの状態。切り替えボタンでなければ `null`。 */
+  get pressed(): boolean | null {
+    const raw = this.getAttribute('pressed');
+    return raw === null ? null : raw !== 'false';
+  }
+
+  set pressed(value: boolean | null) {
+    if (value === null || value === undefined) this.removeAttribute('pressed');
+    else this.setAttribute('pressed', String(value));
+  }
 
   protected template() {
     return `
@@ -209,6 +241,10 @@ export class TlButton extends TlFormElement {
     );
     this.addEventListener('click', (event) => {
       if (event.defaultPrevented) return;
+      if (this.pressed !== null) {
+        this.pressed = !this.pressed;
+        this.emit('tl-change', { pressed: this.pressed });
+      }
       if (this.type === 'submit') this.form?.requestSubmit();
       if (this.type === 'reset') this.form?.reset();
     });
@@ -217,11 +253,12 @@ export class TlButton extends TlFormElement {
   protected update() {
     const button = this.$<HTMLButtonElement>('button');
     button.disabled = this.isDisabled;
-    button.dataset.variant = this.variant;
+    button.dataset.variant = this.pressed !== null && !this.hasAttribute('variant') ? 'outline' : this.variant;
     button.dataset.size = this.size;
     setAttribute(button, 'data-icon-only', this.iconOnly);
     setAttribute(button, 'data-full-width', this.fullWidth);
     setAttribute(button, 'data-loading', this.loading);
+    setAttribute(button, 'aria-pressed', this.pressed === null ? null : String(this.pressed));
     setAttribute(button, 'aria-busy', this.loading && 'true');
     setAttribute(button, 'aria-disabled', this.loading && 'true');
     this.forwardAria(button);

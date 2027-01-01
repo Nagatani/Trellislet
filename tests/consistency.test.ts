@@ -69,4 +69,10 @@ describe('部品どうしの一貫性', () => {
     );
     expect(odd).toEqual([]);
   });
+
+  it('Card の見出しと操作は、狭い幅で折り返す', () => {
+    const rule = (selector: string) => css('Card').split(`\n${selector} {`)[1]!.split('}')[0];
+    expect(rule('.header')).toContain('flex-wrap: wrap;');
+    expect(rule('.titles')).toMatch(/flex: 1 1 \d+rem;[^}]*min-width: 0;/);
+  });
 });

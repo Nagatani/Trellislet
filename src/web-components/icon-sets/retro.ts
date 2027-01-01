@@ -74,4 +74,7 @@ export const retroIcons: ElementIconSet = {
   upload: svg(
     '<path d="M10.5 1.5h3v1.5h1.5v1.5h1.5v1.5h1.5v3h-1.5v-1.5h-1.5v-1.5h-1.5v9h-3v-9h-1.5v1.5h-1.5v1.5h-1.5v-3h1.5v-1.5h1.5v-1.5h1.5zM1.5 16.5h3v3h15v-3h3v6h-21z"/>',
   ),
+  reset: svg(
+    '<path d="M1.5 1.5h3v3h1.5v-1.5h3v-1.5h7.5v1.5h3v1.5h1.5v3h1.5v7.5h-1.5v3h-1.5v1.5h-3v1.5h-9v-1.5h-3v-1.5h-1.5v-3h-1.5v-3h3v3h1.5v1.5h1.5v1.5h9v-1.5h1.5v-1.5h1.5v-7.5h-1.5v-1.5h-1.5v-1.5h-7.5v1.5h-1.5v1.5h3v1.5h-9z"/>',
+  ),
 };
