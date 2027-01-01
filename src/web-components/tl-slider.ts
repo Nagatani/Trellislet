@@ -1,4 +1,4 @@
-import { TlFormElement } from './tl-base';
+import { icons, setAttribute, TlFormElement } from './tl-base';
 
 // #region styles: Slider
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
@@ -42,11 +42,13 @@ const styles = /* css */ `
 
 .tl-slider__header {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: flex-end;
   gap: var(--tl-space-3);
 }
 
 .tl-slider__label {
+  margin-inline-end: auto;
   font-weight: var(--tl-weight-medium);
 }
 
@@ -54,6 +56,45 @@ const styles = /* css */ `
   margin-inline-start: auto;
   color: var(--tl-text-muted);
   font-variant-numeric: tabular-nums;
+}
+
+.tl-slider__reset {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: var(--tl-target);
+  min-height: var(--tl-target);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tl-radius-sm);
+  background: transparent;
+  color: var(--tl-text-muted);
+  font-size: var(--tl-text-lg);
+  cursor: pointer;
+}
+
+.tl-slider__reset:focus-visible {
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .tl-slider__reset:hover:not(:disabled) {
+    background: var(--tl-accent-soft);
+    color: var(--tl-text);
+  }
+}
+
+.tl-slider__reset:disabled {
+  cursor: not-allowed;
+}
+
+/* スライダー全体が使えないときは、全体の薄さに任せる */
+.tl-slider:not(:has(.tl-slider__input:disabled)) .tl-slider__reset:disabled {
+  opacity: var(--tl-disabled-opacity);
 }
 
 .tl-slider__input {
@@ -109,6 +150,7 @@ const styles = /* css */ `
  * `<tl-slider label="音量" value="40" unit="%"></tl-slider>`
  *
  * イベント：`tl-input`（ドラッグ中）、`tl-change`（確定時）。`detail.value` は数値
+ * 属性：`reset-value` を付けると、その値に戻すボタンが付き、つまみのダブルクリックでも戻せる（`tl-input` と `tl-change` が起きる）
  * 属性：`thumb-only-touch` を付けると、タッチ操作時はつまみ付近以外への接触で値を動かさない（縦スクロール中の誤操作防止）
  */
 export class TlSlider extends TlFormElement {
@@ -123,6 +165,8 @@ export class TlSlider extends TlFormElement {
     variant: 'accent',
     size: 'md',
     hideValue: false,
+    resetValue: '',
+    resetLabel: '基準値に戻す',
     thumbOnlyTouch: false,
     disabled: false,
   };
@@ -139,6 +183,9 @@ export class TlSlider extends TlFormElement {
   declare variant: 'accent' | 'neutral';
   declare size: 'sm' | 'md' | 'lg';
   declare hideValue: boolean;
+  /** 基準にする値。空なら戻すボタンを出さない。 */
+  declare resetValue: string | number;
+  declare resetLabel: string;
   declare thumbOnlyTouch: boolean;
   private initial = 0;
   private blockedValue: number | null = null;
@@ -147,8 +194,9 @@ export class TlSlider extends TlFormElement {
     return `
       <div class="tl-slider" part="base">
         <div class="tl-slider__header">
-          <label class="tl-slider__label" for="input"></label>
+          <label class="tl-slider__label" id="label" for="input"></label>
           <output class="tl-slider__value" for="input"></output>
+          <button class="tl-slider__reset" id="reset" type="button">${icons.reset}</button>
         </div>
         <input class="tl-slider__input" id="input" type="range" part="input">
       </div>`;
@@ -211,6 +259,14 @@ export class TlSlider extends TlFormElement {
     );
     input.addEventListener('touchcancel', clearTouch, { passive: true });
 
+    input.addEventListener('dblclick', () => {
+      if (this.blockedValue === null) this.toBase();
+    });
+    this.$('#reset').addEventListener('click', () => {
+      this.toBase();
+      // 戻したあとは押せなくなるので、続けて調整できるようつまみへ移す
+      input.focus();
+    });
     input.addEventListener('input', () => {
       if (this.blockedValue !== null) {
         input.value = String(this.blockedValue);
@@ -227,6 +283,19 @@ export class TlSlider extends TlFormElement {
       }
       this.emit('tl-change', { value: this.value });
     });
+  }
+
+  /** 範囲に収めた基準値。なければ `null`。 */
+  private get base(): number | null {
+    return String(this.resetValue) === '' ? null : Math.min(this.max, Math.max(this.min, Number(this.resetValue)));
+  }
+
+  private toBase() {
+    const { base } = this;
+    if (base === null || this.isDisabled || base === this.value) return;
+    this.value = base;
+    this.emit('tl-input', { value: this.value });
+    this.emit('tl-change', { value: this.value });
   }
 
   protected override reset() {
@@ -250,10 +319,16 @@ export class TlSlider extends TlFormElement {
     base.dataset.variant = this.variant;
     base.dataset.size = this.size;
     base.style.setProperty('--_ratio', String(max > min ? (current - min) / (max - min) : 0));
-    this.$('.tl-slider__header').hidden = !this.label && this.hideValue;
+    this.$('.tl-slider__header').hidden = !this.label && this.hideValue && this.base === null;
     this.$('.tl-slider__label').textContent = this.label;
     this.$('.tl-slider__value').textContent = text;
     this.$('.tl-slider__value').hidden = this.hideValue;
+    const button = this.$<HTMLButtonElement>('#reset');
+    button.hidden = this.base === null;
+    button.disabled = this.isDisabled || current === this.base;
+    button.title = this.resetLabel;
+    button.setAttribute('aria-label', this.resetLabel);
+    setAttribute(button, 'aria-labelledby', this.label && 'label reset');
     this.syncForm(String(current), input);
   }
 }

@@ -39,11 +39,13 @@
 
   .tl-slider__header {
     display: flex;
-    justify-content: space-between;
+    align-items: center;
+    justify-content: flex-end;
     gap: var(--tl-space-3);
   }
 
   .tl-slider__label {
+    margin-inline-end: auto;
     font-weight: var(--tl-weight-medium);
   }
 
@@ -51,6 +53,45 @@
     margin-inline-start: auto;
     color: var(--tl-text-muted);
     font-variant-numeric: tabular-nums;
+  }
+
+  .tl-slider__reset {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: var(--tl-target);
+    min-height: var(--tl-target);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tl-radius-sm);
+    background: transparent;
+    color: var(--tl-text-muted);
+    font-size: var(--tl-text-lg);
+    cursor: pointer;
+  }
+
+  .tl-slider__reset:focus-visible {
+    outline: var(--tl-focus-width) solid var(--tl-focus);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .tl-slider__reset:hover:not(:disabled) {
+      background: var(--tl-accent-soft);
+      color: var(--tl-text);
+    }
+  }
+
+  .tl-slider__reset:disabled {
+    cursor: not-allowed;
+  }
+
+  /* スライダー全体が使えないときは、全体の薄さに任せる */
+  .tl-slider:not(:has(.tl-slider__input:disabled)) .tl-slider__reset:disabled {
+    opacity: var(--tl-disabled-opacity);
   }
 
   .tl-slider__input {

@@ -18,6 +18,42 @@ const inner = <T extends HTMLElement = HTMLElement>(host: HTMLElement, selector:
 const detailOf = (spy: ReturnType<typeof vi.fn>) => (spy.mock.lastCall?.[0] as CustomEvent).detail;
 
 describe('属性とプロパティの反映', () => {
+  it('tl-button は、pressed を付けると押すたびに切り替わる', () => {
+    const button = mount<TlButton>('<tl-button pressed="false">太字</tl-button>');
+    const inner = $('button', button.shadowRoot!);
+    const heard: unknown[] = [];
+    button.addEventListener('tl-change', (event) => heard.push((event as CustomEvent).detail));
+    expect([inner.getAttribute('aria-pressed'), inner.dataset.variant]).toEqual(['false', 'outline']);
+    button.click();
+    expect([inner.getAttribute('aria-pressed'), button.pressed, button.getAttribute('pressed')]).toEqual(['true', true, 'true']);
+    button.click();
+    expect(heard).toEqual([{ pressed: true }, { pressed: false }]);
+    button.loading = true;
+    button.click();
+    expect(button.pressed).toBe(false);
+    button.loading = false;
+    button.pressed = null;
+    button.click();
+    expect(inner.hasAttribute('aria-pressed')).toBe(false);
+    expect(heard).toHaveLength(2);
+  });
+
+  it('tl-slider は、reset-value の値に戻せる', () => {
+    const slider = mount<HTMLElementTagNameMap['tl-slider']>('<tl-slider label="明るさ" value="80" reset-value="0" min="-100"></tl-slider>');
+    const reset = $<HTMLButtonElement>('#reset', slider.shadowRoot!);
+    const heard: string[] = [];
+    for (const type of ['tl-input', 'tl-change']) slider.addEventListener(type, () => heard.push(`${type}:${slider.value}`));
+    expect([reset.hidden, reset.disabled]).toEqual([false, false]);
+    reset.click();
+    expect(heard).toEqual(['tl-input:0', 'tl-change:0']);
+    expect(reset.disabled).toBe(true);
+    slider.value = 30;
+    $('input', slider.shadowRoot!).dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    expect(slider.value).toBe(0);
+    slider.removeAttribute('reset-value');
+    expect(reset.hidden).toBe(true);
+  });
+
   it('属性の変更がプロパティと Shadow DOM に届く', () => {
     const button = mount<TlButton>('<tl-button variant="danger">削除</tl-button>');
     expect(button.variant).toBe('danger');

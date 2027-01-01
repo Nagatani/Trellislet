@@ -48,4 +48,5 @@ export const retroIcons: IconSet = {
   'trend-down': icon(<><path d="M1.5 6h1.5v1.5h1.5v1.5h1.5v1.5h3v-1.5h1.5v-1.5h1.5v-1.5h1.5v1.5h1.5v1.5h1.5v1.5h1.5v1.5h1.5v-3h3v9h-9v-3h4.5v-1.5h-1.5v-1.5h-1.5v-1.5h-1.5v-1.5h-1.5v1.5h-1.5v1.5h-1.5v1.5h-3v-1.5h-1.5v-1.5h-1.5v-1.5h-1.5z"/></>),
   'trend-up': icon(<><path d="M13.5 6h9v9h-3v-3h-1.5v1.5h-1.5v1.5h-1.5v1.5h-1.5v1.5h-1.5v-1.5h-1.5v-1.5h-1.5v-1.5h-3v1.5h-1.5v1.5h-1.5v1.5h-1.5v-3h1.5v-1.5h1.5v-1.5h1.5v-1.5h3v1.5h1.5v1.5h1.5v1.5h1.5v-1.5h1.5v-1.5h1.5v-1.5h1.5v-1.5h-4.5z"/></>),
   more: icon(<><path d="M3 10.5h3v3h-3zM10.5 10.5h3v3h-3zM18 10.5h3v3h-3z"/></>),
+  reset: icon(<><path d="M1.5 1.5h3v3h1.5v-1.5h3v-1.5h7.5v1.5h3v1.5h1.5v3h1.5v7.5h-1.5v3h-1.5v1.5h-3v1.5h-9v-1.5h-3v-1.5h-1.5v-3h-1.5v-3h3v3h1.5v1.5h1.5v1.5h9v-1.5h1.5v-1.5h1.5v-7.5h-1.5v-1.5h-1.5v-1.5h-7.5v1.5h-1.5v1.5h3v1.5h-9z"/></>),
 };

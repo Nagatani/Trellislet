@@ -74,4 +74,7 @@ export const waIcons: ElementIconSet = {
   upload: svg(
     '<path d="M12 3L18.6 10.5L13.4 9.3L13.4 16.2L10.6 16.2L10.6 9.3L5.4 10.5z"/><path d="M3 15.5h2.6v2.6h12.8v-2.6H21V19c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2z"/>',
   ),
+  reset: svg(
+    '<path d="M7.07 5.46A8.6 8.6 0 1 1 3.59 10.71L6.13 11.25A6 6 0 1 0 8.56 7.59z"/><path d="M2.7 3L3.1 11L10.4 7.7z"/>',
+  ),
 };

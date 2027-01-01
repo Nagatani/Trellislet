@@ -70,6 +70,10 @@ const styles = /* css */ `
   --_toward: -1;
 }
 
+.tl-toast__toast[data-variant='info'] {
+  --_tone: var(--tl-info-text);
+}
+
 .tl-toast__toast[data-variant='success'] {
   --_tone: var(--tl-success-text);
 }
@@ -246,6 +250,24 @@ const styles = /* css */ `
   box-shadow: var(--tl-shadow-control-active);
 }
 
+/* 切り替えボタンのオン。色だけに頼らないよう、枠も太くする */
+.tl-button[data-variant='secondary'][aria-pressed='true'],
+.tl-button[data-variant='outline'][aria-pressed='true'],
+.tl-button[data-variant='ghost'][aria-pressed='true'] {
+  border-color: var(--tl-accent);
+  background: var(--tl-accent-soft);
+  color: var(--tl-accent-text);
+  box-shadow: inset 0 0 0 1px var(--tl-accent);
+}
+
+/* 背景色と影が消える表示でも、オンだと分かるようにする */
+@media (forced-colors: active) {
+  .tl-button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+
 .tl-button:disabled {
   opacity: var(--tl-disabled-opacity);
   box-shadow: none;
@@ -289,7 +311,7 @@ export interface ToastOptions {
   id?: string;
   title: Content;
   description?: Content;
-  variant?: 'neutral' | 'success' | 'warning' | 'danger';
+  variant?: 'neutral' | 'info' | 'success' | 'warning' | 'danger';
   /** 省略時は variant に応じたアイコン。loading 中は進行表示が優先される。 */
   icon?: Element;
   loading?: boolean;
@@ -304,7 +326,7 @@ interface ToastItem extends ToastOptions {
   closing?: boolean;
 }
 
-const ICONS = { neutral: 'info', success: 'success', warning: 'warning', danger: 'danger' } as const;
+const ICONS = { neutral: 'info', info: 'info', success: 'success', warning: 'warning', danger: 'danger' } as const;
 
 /**
  * 通知の表示場所。ページに 1 つ置き、`toast()` で通知を出す。

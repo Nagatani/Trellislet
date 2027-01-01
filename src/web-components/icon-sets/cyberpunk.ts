@@ -74,4 +74,7 @@ export const cyberpunkIcons: ElementIconSet = {
   upload: svg(
     '<path d="M12 17V9M4 15v5h13l3-3v-2"/><path fill="currentColor" stroke="none" d="M6 10h12l-6-7z"/>',
   ),
+  reset: svg(
+    '<path d="M4 13v3l4 4h8l4-4V8l-4-4H9L6 7"/><path fill="currentColor" stroke="none" d="M3 3v8h8z"/>',
+  ),
 };

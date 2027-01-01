@@ -271,6 +271,7 @@ export const icons = {
   folder: svg('folder', '<path d="M3.5 5.5h6l2 2.5h9v11h-17z"/>'),
   upload: svg('upload', '<path d="M12 15V4M7 8.5l5-5 5 5M4.5 20h15"/>'),
   more: svg('more', '<path stroke-width="3" d="M5.5 12h.01M12 12h.01M18.5 12h.01"/>'),
+  reset: svg('reset', '<path d="M4 4v5h5M4.5 9A8.2 8.2 0 1 1 4 13.5"/>'),
   spinner: svg(
     'spinner',
     '<circle cx="12" cy="12" r="9" stroke-opacity="0.25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke-width="3"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.8s" repeatCount="indefinite"/></path>',
@@ -280,7 +281,7 @@ export const icons = {
 /** 差し替えられるアイコンの名前。 */
 export type ElementIconName =
   | 'check' | 'minus' | 'plus' | 'close' | 'chevron-down' | 'info' | 'success' | 'warning' | 'danger' | 'inbox' | 'trend-up' | 'trend-down'
-  | 'chevron-left' | 'chevron-right' | 'arrow-up' | 'arrow-down' | 'sort' | 'search' | 'calendar' | 'external-link' | 'file' | 'folder' | 'upload' | 'more';
+  | 'chevron-left' | 'chevron-right' | 'arrow-up' | 'arrow-down' | 'sort' | 'search' | 'calendar' | 'external-link' | 'file' | 'folder' | 'upload' | 'more' | 'reset';
 
 /** 名前 → `<svg>` の文字列。省いた名前は標準のアイコンのままになる。 */
 export type ElementIconSet = Partial<Record<ElementIconName, string>>;

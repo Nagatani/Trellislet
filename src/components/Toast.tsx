@@ -8,6 +8,7 @@ import styles from './Toast.module.css';
 
 const ICONS = {
   neutral: InfoIcon,
+  info: InfoIcon,
   success: SuccessIcon,
   warning: WarningIcon,
   danger: DangerIcon,

@@ -102,6 +102,7 @@ npm run export -- button modal --format elements --js --out ../my-site/trellisle
 ### React
 
 - `tsconfig.json` の `lib` は `ES2022` 以上にします。`noPropertyAccessFromIndexSignature` を有効にしていると、部品のファイルで誤りになります。
+- 太字やミュートのように、押すたびにオンとオフが切り替わるボタンは、`<IconButton pressed={muted} label="ミュート" … />` のように `pressed` で書きます。`primary` と `danger` には、オンの見た目が付きません。ラベルは、オンとオフで変えないでください。
 - `Toast` は、`ToastProvider` の中で `useToast()` を使って出します。
 - このリポジトリのファイルに `'use client'` は付いていません（Letforge の CLI は、Next.js などを見つけると付けます）。Next.js のサーバーコンポーネントでは、`'use client'` を書いた自分のファイルから名前を挙げて読み込み直します。
 
@@ -121,6 +122,7 @@ npm run export -- button modal --format elements --js --out ../my-site/trellisle
 ### Web Components
 
 - **真偽値の属性は、`disabled="false"` と書いても有効になります。** 無効にするには、属性ごと消します。
+- `tl-button` の `pressed` だけは例外で、`pressed="true"` と `pressed="false"` を書き分けます。付けたボタンは自分で切り替わり、`tl-change` が起きます。属性ごと消すと、ふつうのボタンに戻ります。
 - 配列や関数はプロパティで渡します。`array.push()` のように中身だけを変えても描き直しません。代入し直してください。
 - 属性の JSON が壊れていると、既定値で表示し、コンソールに誤りを出します。
 - イベントの値は `event.detail` に入ります。名前は `tl-change` のように `tl-` で始まります。

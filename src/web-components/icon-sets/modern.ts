@@ -74,4 +74,7 @@ export const modernIcons: ElementIconSet = {
   upload: svg(
     '<path data-layer="tone" opacity=".45" d="M4 16c0 3.5 1 4.5 4.5 4.5h7c3.5 0 4.5-1 4.5-4.5"/><path d="M12 15.5v-12M7 8c2.2-1 3.8-2.5 5-4.5C13.2 5.5 14.8 7 17 8"/>',
   ),
+  reset: svg(
+    '<path d="M4.2 13.5c.8 4 3.8 6.5 7.8 6.5 4.8 0 8-3.2 8-8s-3.2-8-8-8C9 4 6.5 5.3 4.7 8M4 3.5c-.2 1.8-.1 3.4.4 5 1.6.4 3.2.5 5 .2"/>',
+  ),
 };

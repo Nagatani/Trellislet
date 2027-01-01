@@ -49,4 +49,5 @@ export const cyberpunkIcons: IconSet = {
   'trend-down': icon(<><path d="M3 7l6 6 4-4 6 6"/><path fill="currentColor" stroke="none" d="M13 19h8v-8z"/></>),
   'trend-up': icon(<><path d="M3 17l6-6 4 4 6-6"/><path fill="currentColor" stroke="none" d="M13 5h8v8z"/></>),
   more: icon(<><path fill="currentColor" stroke="none" d="M3.5 10.5h3v3h-3zM10.5 10.5h3v3h-3zM17.5 10.5h3v3h-3z"/></>),
+  reset: icon(<><path d="M4 13v3l4 4h8l4-4V8l-4-4H9L6 7"/><path fill="currentColor" stroke="none" d="M3 3v8h8z"/></>),
 };

@@ -74,4 +74,7 @@ export const showaIcons: ElementIconSet = {
   upload: svg(
     '<g opacity=".3"><path fill="currentColor" d="M12.8 4.89L17.92 10.48L14.2 10.48L14.2 15.59L11.41 15.59L11.41 10.48L7.69 10.48z"/><path d="M4.89 16.52L4.89 18.85A1.86 1.86 0 0 0 6.76 20.71L18.85 20.71A1.86 1.86 0 0 0 20.71 18.85L20.71 16.52"/></g><path d="M3.3 14.92L3.3 17.25A1.86 1.86 0 0 0 5.16 19.11L17.25 19.11A1.86 1.86 0 0 0 19.11 17.25L19.11 14.92"/><path fill="currentColor" d="M11.2 3.3L16.32 8.88L12.6 8.88L12.6 13.99L9.81 13.99L9.81 8.88L6.09 8.88z"/>',
   ),
+  reset: svg(
+    '<g opacity=".3"><path fill="currentColor" d="M4.89 4.89L4.89 10.94L10.94 9.73z"/><path d="M5.82 14.2A7.16 7.16 0 1 0 8.15 7.87"/></g><path d="M4.22 12.6A7.16 7.16 0 1 0 6.55 6.27"/><path fill="currentColor" d="M3.3 3.3L3.3 9.34L9.34 8.13z"/>',
+  ),
 };
