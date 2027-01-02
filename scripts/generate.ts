@@ -3,13 +3,16 @@
  *   - src/react-layer/            React + @layer 版の全体
  *   - src/web-components/tl-*.ts  埋め込み CSS の区間
  *   - src/web-components/lib/     React を使わない計算（date / motion / position / values）の写し
- *
  *   - src/theme/tokens.css       高コントラストの色の区間
+ *   - src/guidelines/examples.ts 部品ごとの見本と操作方法。src/docs の内容から作る
  *
  * --check を付けると書き込まず、差分があれば終了コード 1 で終わる。
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { createServer } from 'vite';
+import type { Entry, Values } from '../src/docs/lib/entry.ts';
+import type { Example } from '../src/guidelines/examples.ts';
 import { resolveTokens } from '../src/guidelines/contrast.ts';
 import { blankComments } from '../src/guidelines/css.ts';
 import { moreContrast } from '../src/guidelines/high-contrast.ts';
@@ -61,6 +64,7 @@ for (const name of ['date.ts', 'focusField.ts', 'motion.ts', 'position.ts', 'val
 
 const tokensPath = join(src, 'theme/tokens.css');
 output.set(tokensPath, fillContrastRegion(read(tokensPath)));
+output.set(join(src, 'guidelines/examples.ts'), await examples());
 
 if (problems.length > 0) {
   console.error(`クラス名の不整合があります。\n${problems.map((problem) => `  - ${problem}`).join('\n')}`);
@@ -109,4 +113,50 @@ function fillContrastRegion(source: string): string {
     ).join('\n');
   const region = `${blocks('more', '')}\n@media (prefers-contrast: more) {\n${blocks('auto', '  ')}}\n`;
   return source.replace(/(\/\* #region contrast[^\n]*\n)[\s\S]*?(\/\* #endregion \*\/)/, (_, begin: string, end: string) => `${begin}${region}${end}`);
+}
+
+/** ショーケースの見本を、CLI や AI が読めるデータにする。 */
+async function examples(): Promise<string> {
+  const server = await createServer({ root: join(src, '..'), configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true } });
+  try {
+    const { ENTRIES } = (await server.ssrLoadModule('/src/docs/registry.tsx')) as { ENTRIES: Entry[] };
+    const data = ENTRIES.map((entry): [string, Example] => {
+      const values: Values = Object.fromEntries(entry.controls.map(({ prop, value }) => [prop, value]));
+      const props = Object.fromEntries([...entry.controls.map(({ prop, description }) => [prop, description]), ...(entry.props ?? []).map(({ name, description }) => [name, description])]);
+      return [
+        entry.name,
+        {
+          summary: entry.summary,
+          react: entry.code({}, values),
+          ...(entry.imports && { imports: entry.imports }),
+          ...(entry.element && { element: entry.element.html({}, values) }),
+          ...(entry.elementCode && { elementCode: entry.elementCode.code(values) }),
+          ...(entry.keys && { keys: entry.keys }),
+          props,
+        },
+      ];
+    });
+    return `// src/docs から \`npm run generate\` で生成。直接編集しない。
+/** 部品ごとの見本と操作方法。キーは React 版の名前。 */
+export interface Example {
+  summary: string;
+  /** React 版の見本。 */
+  react: string;
+  /** 見本で、その部品のほかに読み込むもの。 */
+  imports?: string[];
+  /** Web Components 版の見本。 */
+  element?: string;
+  /** 要素ではなく関数で同じことをするときの書き方。 */
+  elementCode?: string;
+  /** キーボードの操作。 */
+  keys?: Array<[key: string, action: string]>;
+  /** props の説明。 */
+  props: Record<string, string>;
+}
+
+export const EXAMPLES: Readonly<Record<string, Example>> = ${JSON.stringify(Object.fromEntries(data), null, 2)};
+`;
+  } finally {
+    await server.close();
+  }
 }
