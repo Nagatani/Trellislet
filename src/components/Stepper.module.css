@@ -249,3 +249,32 @@ button.body:focus-visible {
   border-top: 0;
   border-inline-start: 4px solid var(--_color);
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .root .step[data-state='current'] .marker {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .root .step::before {
+    background: CanvasText !important;
+    forced-color-adjust: none;
+  }
+
+  .root[data-variant='arrow'] .step[data-state='current'] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .root[data-variant='arrow'] .step .marker {
+    background: transparent;
+  }
+
+  .root[data-variant='bar'] .step[data-state='todo'] .body {
+    border-color: GrayText;
+  }
+}

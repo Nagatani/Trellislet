@@ -60,6 +60,8 @@ interface Settings {
   iconSet: IconSetName;
   textSize: TextSize;
   density: Density;
+  /** 何も選ばなければ、OS の設定に合わせる。 */
+  contrast: 'auto' | 'more';
 }
 
 interface SettingsApi extends Settings {
@@ -78,11 +80,13 @@ function load(): Settings {
   let format: Format = 'modules';
   let iconSet: IconSetName = 'standard';
   let density: Density = 'normal';
+  let contrast: Settings['contrast'] = 'auto';
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<Settings>;
     format = FORMATS.find(({ value }) => value === saved.format)?.value ?? format;
     iconSet = ICON_SETS.find(({ value }) => value === saved.iconSet)?.value ?? iconSet;
     if (saved.density === 'touch') density = 'touch';
+    if (saved.contrast === 'more') contrast = 'more';
   } catch {
     // 保存内容が壊れていれば既定値を使う
   }
@@ -93,6 +97,7 @@ function load(): Settings {
     iconSet,
     textSize: TEXT_SIZES.find(({ value }) => value === textSize)?.value ?? 'md',
     density,
+    contrast,
   };
 }
 
@@ -104,6 +109,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.mode = settings.mode;
     document.documentElement.dataset.textSize = settings.textSize;
     document.documentElement.dataset.density = settings.density;
+    document.documentElement.dataset.contrast = settings.contrast;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     } catch {

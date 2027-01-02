@@ -251,4 +251,33 @@
     border-top: 0;
     border-inline-start: 4px solid var(--_color);
   }
+
+  /* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+  @media (forced-colors: active) {
+    .tl-stepper .tl-stepper__step[data-state='current'] .tl-stepper__marker {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .tl-stepper .tl-stepper__step::before {
+      background: CanvasText !important;
+      forced-color-adjust: none;
+    }
+
+    .tl-stepper[data-variant='arrow'] .tl-stepper__step[data-state='current'] {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .tl-stepper[data-variant='arrow'] .tl-stepper__step .tl-stepper__marker {
+      background: transparent;
+    }
+
+    .tl-stepper[data-variant='bar'] .tl-stepper__step[data-state='todo'] .tl-stepper__body {
+      border-color: GrayText;
+    }
+  }
 }

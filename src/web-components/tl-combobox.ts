@@ -253,6 +253,21 @@ const styles = /* css */ `
     filter: var(--tl-enter-filter);
   }
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .tl-combobox__option[data-active] {
+    --tl-focus: CanvasText;
+
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .tl-combobox__option[data-active] * {
+    color: inherit;
+  }
+}
 `;
 // #endregion
 

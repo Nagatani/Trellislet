@@ -87,6 +87,14 @@ const styles = /* css */ `
   border-radius: var(--tl-radius-full);
   background: currentcolor;
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .tl-badge__dot {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
 `;
 // #endregion
 

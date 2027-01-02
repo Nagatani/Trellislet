@@ -134,3 +134,17 @@
 .root[data-variant='ledger'] .content {
   grid-column: 3;
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .marker {
+    background: CanvasText;
+    color: Canvas;
+    forced-color-adjust: none;
+  }
+
+  .item:not(:last-child)::before {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

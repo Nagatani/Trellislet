@@ -140,6 +140,14 @@ const styles = /* css */ `
     opacity: 0.45;
   }
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .tl-skeleton__bone {
+    background: GrayText;
+    forced-color-adjust: none;
+  }
+}
 `;
 // #endregion
 

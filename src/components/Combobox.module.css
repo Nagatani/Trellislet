@@ -194,3 +194,18 @@
     filter: var(--tl-enter-filter);
   }
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .option[data-active] {
+    --tl-focus: CanvasText;
+
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .option[data-active] * {
+    color: inherit;
+  }
+}

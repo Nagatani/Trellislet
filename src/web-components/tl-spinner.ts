@@ -88,6 +88,18 @@ const styles = /* css */ `
     animation-duration: 2.4s;
   }
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .tl-spinner__ring {
+    color: CanvasText;
+  }
+
+  .tl-spinner__mark {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
 `;
 // #endregion
 

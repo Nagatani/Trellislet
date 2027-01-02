@@ -102,6 +102,18 @@ const styles = /* css */ `
     opacity: 0.4;
   }
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .tl-progress-bar__track {
+    outline: 1px solid CanvasText;
+  }
+
+  .tl-progress-bar__bar {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
 `;
 // #endregion
 

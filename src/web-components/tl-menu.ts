@@ -120,6 +120,26 @@ const styles = /* css */ `
   }
 }
 
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .tl-menu__item:focus {
+    --tl-focus: HighlightText;
+
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  /* 区切りは影で描いているので、線に置き換える */
+  .tl-menu__item[data-separated] {
+    border-top: 1px solid CanvasText;
+  }
+
+  .tl-menu__item:focus * {
+    color: inherit;
+  }
+}
+
 .tl-button {
   position: relative;
   display: inline-flex;

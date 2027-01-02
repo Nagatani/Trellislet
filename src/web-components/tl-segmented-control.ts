@@ -127,6 +127,18 @@ const styles = /* css */ `
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .tl-segmented-control[data-variant] .tl-segmented-control__option:has(.tl-segmented-control__input:checked) {
+    --tl-focus: CanvasText;
+
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
 `;
 // #endregion
 

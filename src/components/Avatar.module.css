@@ -71,7 +71,8 @@
   height: 32%;
   border: max(2px, var(--tl-border-width)) solid var(--tl-surface);
   border-radius: var(--tl-radius-full);
-  background: var(--tl-text-muted);
+  /* 色の見え方によっては区別できないので、形も変える。離席は輪、取り込み中は横線、在席は塗り */
+  background: radial-gradient(closest-side, var(--tl-surface) 45%, var(--tl-text-muted) 50%);
 }
 
 .status[data-status='online'] {
@@ -79,5 +80,19 @@
 }
 
 .status[data-status='busy'] {
-  background: var(--tl-danger);
+  background: linear-gradient(var(--tl-surface), var(--tl-surface)) center / 64% 24% no-repeat var(--tl-danger);
+}
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .status {
+    --tl-surface: Canvas;
+    --tl-text-muted: CanvasText;
+    --tl-success: CanvasText;
+    --tl-danger: CanvasText;
+
+    border-color: Canvas;
+    outline: 1px solid CanvasText;
+    forced-color-adjust: none;
+  }
 }

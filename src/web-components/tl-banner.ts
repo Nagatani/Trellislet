@@ -84,6 +84,14 @@ const styles = /* css */ `
   outline-color: currentcolor;
 }
 
+/* 強制カラーでは帯の色が消えるので、線で範囲を示す */
+@media (forced-colors: active) {
+  .tl-banner {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
 .tl-button {
   position: relative;
   display: inline-flex;

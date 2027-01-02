@@ -169,4 +169,27 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  /* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+  @media (forced-colors: active) {
+    .tl-side-nav .tl-side-nav__item[aria-current='page'] {
+      --tl-focus: HighlightText;
+
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .tl-side-nav .tl-side-nav__item[aria-current='page']::before {
+      background: HighlightText;
+    }
+
+    .tl-side-nav .tl-side-nav__item[aria-current='page']:focus-visible {
+      outline-color: HighlightText;
+    }
+
+    .tl-side-nav .tl-side-nav__item[aria-current='page'] * {
+      color: inherit;
+    }
+  }
 }

@@ -81,6 +81,11 @@ src/components/Button.tsx + Button.module.css   ← 手で編集する原本
 
 コントラスト基準：本文と各 `on-*` は 4.5:1 以上、入力欄の輪郭、塗り、フォーカスリングは 3:1 以上。全テーマの明暗を `tests/contrast.test.ts` で計算する。
 
+- 高コントラスト（`data-contrast="more"`）は 7:1 と 4.5:1。元の色から `high-contrast.ts` が計算し、`npm run generate` が `tokens.css` の区間に書く。元の色を変えたら作り直す。
+- 強制カラーでは背景と影が消える。背景で状態を示す部品には、`@media (forced-colors: active)` で `Highlight` などの OS の色を当てる。
+- 意味色は色覚の型によって近づくので、色だけで区別しない（計算は `color-vision.ts`）。Avatar の在席は、塗り・横線・輪でも区別する。
+
+
 見出しは `--tl-font-heading` を使う。書体を変えるのは Classic・Wa（明朝体）、Cyber（等幅）、Showa（丸ゴシック）だけで、ほかは本文と同じ。
 
 ### 動き

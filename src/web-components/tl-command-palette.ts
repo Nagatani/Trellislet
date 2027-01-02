@@ -192,6 +192,21 @@ const styles = /* css */ `
     filter: var(--tl-exit-filter);
   }
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .tl-command-palette__item[aria-selected='true'] {
+    --tl-focus: CanvasText;
+
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .tl-command-palette__item[aria-selected='true'] * {
+    color: inherit;
+  }
+}
 `;
 // #endregion
 

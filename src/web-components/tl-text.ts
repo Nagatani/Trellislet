@@ -165,6 +165,14 @@ const styles = /* css */ `
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--_lines);
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  /* 下地の色が消えるので、下線で示す */
+  .tl-text[data-decoration='marker'] {
+    text-decoration: underline;
+  }
+}
 `;
 // #endregion
 

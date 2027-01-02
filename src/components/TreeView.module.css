@@ -105,3 +105,22 @@
     transition: none;
   }
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .item[aria-selected='true'] {
+    --tl-focus: HighlightText;
+
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .item[aria-selected='true'] .guide {
+    background: none;
+  }
+
+  .item[aria-selected='true'] * {
+    color: inherit;
+  }
+}

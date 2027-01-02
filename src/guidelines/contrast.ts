@@ -155,8 +155,8 @@ export interface PairFailure extends Pair {
   ratio: number;
 }
 
-export function failingPairs(tokens: ReadonlyMap<string, TokenValue>): PairFailure[] {
-  return PAIRS.flatMap((item) => {
+export function failingPairs(tokens: ReadonlyMap<string, TokenValue>, pairs: readonly Pair[] = PAIRS): PairFailure[] {
+  return pairs.flatMap((item) => {
     const fg = tokenColor(tokens, item.fg);
     const bg = tokenColor(tokens, item.bg);
     if (!fg || !bg) return [];
