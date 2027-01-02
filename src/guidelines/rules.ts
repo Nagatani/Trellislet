@@ -142,6 +142,13 @@ export const RULES = {
     todo: '動きの長さは `--tl-duration` か `--tl-duration-fast`（への倍率）で書く。動きを減らす設定で 0 になる。',
     ref: wcag('2.3.3 インタラクションによるアニメーション', 'animation-from-interactions'),
   },
+  deprecated: {
+    level: 'warn',
+    title: '廃止予定の書き方を使っている',
+    why: '次のメジャー版でなくなり、動かなくなります。',
+    todo: '廃止予定の部品・props・トークンを使わない。`letforge check` が代わりを示す。',
+    ref: trellislet('成熟度と廃止'),
+  },
   'ignore-reason': {
     level: 'warn',
     title: '除外の書き方が正しくない',

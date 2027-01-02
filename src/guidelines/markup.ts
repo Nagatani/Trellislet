@@ -7,6 +7,8 @@ export interface Attribute {
   /** 式で書かれているか。 */
   dynamic: boolean;
   index: number;
+  /** 引用符の中に直接書かれた値の始まり。 */
+  valueIndex?: number;
 }
 
 export interface Tag {
@@ -71,6 +73,7 @@ function readTag(text: string, name: string, index: number, from: number): Tag |
         const end = text.indexOf(quote, at + 1);
         if (end < 0) return null;
         attribute.value = text.slice(at + 1, end);
+        attribute.valueIndex = at + 1;
         attribute.dynamic ||= attribute.value.includes('${') || attribute.value.includes('{{');
         at = end + 1;
       } else if (quote === '{' || text.startsWith('${', at)) {
@@ -81,6 +84,7 @@ function readTag(text: string, name: string, index: number, from: number): Tag |
         const literal = /^(?:'([^']*)'|"([^"]*)"|`([^`$]*)`)$/.exec(inner);
         attribute.value = literal ? (literal[1] ?? literal[2] ?? literal[3])! : inner;
         attribute.dynamic = !literal;
+        if (literal) attribute.valueIndex = text.indexOf(attribute.value, open + 2);
         at = end;
       } else {
         attribute.value = /^[^\s>]*/.exec(text.slice(at, at + 2000))![0];
