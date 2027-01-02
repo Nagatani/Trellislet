@@ -19,6 +19,7 @@ export const LAYOUT = '並びと余白';
 const FEEDBACK = 'フィードバック';
 const DATA = 'ナビゲーション・データ';
 const CHARTS = 'グラフ';
+const CHAT = '対話';
 export const DOCUMENTS = '帳票・書類';
 export const TYPOGRAPHY = '文字';
 
@@ -76,6 +77,24 @@ const chartProps = [
 ];
 const CHART_KEYS: Array<[string, string]> = [['← → ↑ ↓', '隣の値を読む'], ['Home / End', '最初・最後の値を読む'], ['Esc', '値の表示を消す']];
 const barData = ({ direction }: Values) => (direction === 'horizontal' ? [RANKING, [{ name: '売上', values: [361, 504, 283, 136] }]] : [MONTHS, SALES]) as [string[], typeof SALES];
+
+const QUESTION = '送料はいくらですか？';
+const REPLY = '全国一律で 500 円です。5,000 円以上のお買い物では無料になります。';
+const AI_NOTE = 'よくある質問をもとに、AI が作った回答です。大事なことは窓口で確かめてください。';
+
+function ChatLogDemo({ lib, props }: { lib: Lib; props: Values }) {
+  const [count, setCount] = useState(2);
+  return (
+    <div className="dx-wide dx-stack">
+      <lib.ChatLog {...props} maxHeight="16rem">
+        {Array.from({ length: count }, (_, index) => (
+          <lib.ChatMessage key={index} from={index % 2 ? 'assistant' : 'user'} name={index % 2 ? '案内' : 'あなた'}>{index % 2 ? REPLY : QUESTION}</lib.ChatMessage>
+        ))}
+      </lib.ChatLog>
+      <div><lib.Button variant="outline" size="sm" onClick={() => setCount(count + 1)}>発言を足す</lib.Button></div>
+    </div>
+  );
+}
 
 const KINDS = ['備品', '交通費'].map((value) => ({ value, label: value }));
 
@@ -676,6 +695,64 @@ ${jsx('ErrorSummary', { ...filled(changed), errors: raw('errors'), focusKey: raw
     render: (props, lib) => <div className="dx-wide"><lib.LineChart {...props} caption="売上の推移" unit="万円" categoryLabel="月" categories={MONTHS} series={SALES} reference={{ label: '店舗の目標', value: 130 }} /></div>,
     code: (changed) => jsx('LineChart', { caption: '売上の推移', unit: '万円', categoryLabel: '月', ...chartCode(MONTHS, SALES), reference: raw("{ label: '店舗の目標', value: 130 }"), ...changed }),
     element: { file: 'tl-line-chart', html: (changed) => html('tl-line-chart', { caption: '売上の推移', unit: '万円', categoryLabel: '月', ...chartHtml(MONTHS, SALES), reference: '{"label":"店舗の目標","value":130}', ...changed }) },
+  },
+  // ---------- 対話
+  {
+    id: 'chat-log', name: 'ChatLog', jp: '会話の枠', category: CHAT,
+    summary: '会話を古い順に並べます。下端を見ている間だけ新しい内容に付いていき、上を読んでいるときや文字を選んでいるときは動かしません。',
+    controls: [text('label', '会話', '会話の名前。読み上げに使う'), text('announcement', '', '読み上げだけで伝える今の状況。「回答が届きました」など')],
+    props: [
+      { name: 'followKey', type: 'string | number', description: '変わると、いちばん新しい所へ動く。Web Components 版は scrollToLatest()' },
+      { name: 'maxHeight', type: 'string', description: '高さの上限。省くと、置いた場所の高さに合わせる' },
+    ],
+    render: (props, lib) => <ChatLogDemo lib={lib} props={props} />,
+    code: (changed) => jsx('ChatLog', { maxHeight: '16rem', ...changed }, `<ChatMessage from="user" name="あなた">${QUESTION}</ChatMessage>\n<ChatMessage from="assistant" name="案内">\n  ${REPLY}\n</ChatMessage>`),
+    imports: ['ChatMessage'],
+    element: { file: 'tl-chat-log', html: (changed) => html('tl-chat-log', { maxHeight: '16rem', ...changed }, `<tl-chat-message from="user" name="あなた">${QUESTION}</tl-chat-message>\n<tl-chat-message name="案内">${REPLY}</tl-chat-message>`) },
+  },
+  {
+    id: 'chat-message', name: 'ChatMessage', jp: '発言', category: CHAT,
+    summary: '会話の中の 1 つの発言です。Markdown などは変換してから、中に置いた Prose に渡します。',
+    controls: [
+      select('from', ['assistant', 'user'], 'assistant', 'だれの発言か。user は画面を使っている人'), select('status', ['done', 'streaming', 'stopped', 'failed'], 'done', '届いている途中、止めた、作れなかった'),
+      size, text('name', '案内', '発言した人や機能の名前'), bool('hideName', '名前を見た目から隠し、読み上げだけに残す'),
+    ],
+    props: [
+      { name: 'avatar / label / time', type: 'ReactNode', description: '名前の横に添えるもの' }, { name: 'actions', type: 'ReactNode', description: 'コピーなどの操作。届いている途中は出ない' },
+      { name: 'statusText', type: 'ReactNode', description: '状態の文。省くと既定の文' },
+    ],
+    render: (props, lib) => (
+      <div className="dx-wide">
+        <lib.ChatMessage {...props} from={props.from} name={props.name} time="10:24" actions={<lib.Button size="sm" variant="ghost">コピーする</lib.Button>}>{REPLY}{' '}</lib.ChatMessage>
+      </div>
+    ),
+    code: (changed, all) => jsx('ChatMessage', { from: all.from, name: all.name, time: '10:24', ...changed }, REPLY),
+    element: { file: 'tl-chat-message', html: (changed, all) => html('tl-chat-message', { from: all.from, name: all.name, time: '10:24', ...changed }, `${REPLY}<tl-button slot="actions" size="sm" variant="ghost">コピーする</tl-button>`) },
+  },
+  {
+    id: 'chat-composer', name: 'ChatComposer', jp: '送信欄', category: CHAT,
+    summary: '会話の送信欄です。日本語の変換を確定する Enter では送信しません。指で操作する端末では、Enter は改行になります。',
+    controls: [
+      size, bool('busy', '回答を作っている間。送信の代わりに「止める」が出る'), select('submitKey', ['enter', 'mod-enter'], 'enter', '送信するキー'),
+      text('accept', '.pdf,image/*', '受け付けるファイル。空にすると、添付できない'), text('placeholder', '質問を入力', '入力の例'), text('note', 'AI の回答は誤ることがあります。', '欄の下の注意書き'), disabled,
+    ],
+    props: [
+      { name: 'onSend', type: '(message: { text, files }) => void', description: '送信したとき（必須）' }, { name: 'onStop', type: '() => void', description: '「止める」を押したとき' },
+      { name: 'value / files', type: 'string / File[]', description: '入力中の内容（省くと部品が持つ）' }, { name: 'tools', type: 'ReactNode', description: '添付ボタンの横に置く操作' },
+    ],
+    keys: [['Enter', '送信する（submitKey が mod-enter なら改行）'], ['Shift + Enter', '改行する'], ['Ctrl / ⌘ + Enter', '送信する']],
+    render: (props, lib) => <div className="dx-wide"><lib.ChatComposer {...props} onSend={() => {}} onStop={() => {}} /></div>,
+    code: (_, all) => jsx('ChatComposer', { ...filled(all), ...(all.size === 'md' && { size: undefined }), ...(all.submitKey === 'enter' && { submitKey: undefined }), ...(all.busy && { onStop: raw('stop') }), onSend: raw('({ text, files }) => send(text, files)') }),
+    element: { file: 'tl-chat-composer', html: (_, all) => html('tl-chat-composer', { ...filled(all), ...(all.size === 'md' && { size: undefined }), ...(all.submitKey === 'enter' && { submitKey: undefined }) }) },
+  },
+  {
+    id: 'ai-label', name: 'AiLabel', jp: 'AI の印', category: CHAT,
+    summary: 'AI が作った内容に付けます。押すと、何をもとに作ったかと、注意することを読めます。人が書き直したら「AI の案に戻す」に変えられます。',
+    controls: [size, text('label', 'AI が作成', '印の文字'), bool('edited', '人が書き直した')].map((control) => (control.prop === 'size' ? { ...control, value: 'sm' } as Control : control)),
+    props: [{ name: 'children', type: 'ReactNode', description: '根拠と注意（必須）' }, { name: 'onRevert', type: '() => void', description: '「AI の案に戻す」を押したとき' }],
+    render: (props, lib) => <lib.AiLabel {...props} onRevert={() => {}}>{AI_NOTE}</lib.AiLabel>,
+    code: (changed) => jsx('AiLabel', { ...changed, ...(changed.edited && { onRevert: raw('revert') }) }, AI_NOTE),
+    element: { file: 'tl-ai-label', html: (changed) => html('tl-ai-label', changed, AI_NOTE) },
   },
   // ---------- 帳票・書類
   {

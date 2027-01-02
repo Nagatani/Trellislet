@@ -78,6 +78,11 @@ export const USAGE: Readonly<Record<string, Usage>> = {
   Stack: u('入力欄や段落など、縦に並べるものの間隔をそろえる', 'FormSection や Card の中身のように、部品が間隔を決めている所'),
   Inline: u('ボタンや短い項目を横に並べ、入りきらなければ折り返す', '1 つの対象への同格の操作 → ButtonGroup'),
   Grid: u('同じ重さのカードや数値を、幅に合わせた列に並べる', '行と列に意味がある情報 → DataTable'),
+  // 対話
+  ChatLog: u('会話を並べ、新しい内容に付いていく枠', '出来事の記録 → Timeline'),
+  ChatMessage: u('会話の中の 1 つの発言。届いている途中、止めた、作れなかったも示す'),
+  ChatComposer: u('会話の送信欄。止める操作と添付を備える', 'フォームの中の長い文章 → Textarea'),
+  AiLabel: u('AI が作った内容に付け、根拠と注意を示す', '人が作った内容や、AI と関係のない分類 → Badge'),
   // 文字と書類
   Heading: u('見出し'),
   Text: u('見出し以外の文字。大きさ・色・太さを選ぶ', '記事などの長い HTML → Prose'),

@@ -1,0 +1,6 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-ai-label {
+    display: inline-flex;
+  }
+}
