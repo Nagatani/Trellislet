@@ -1,4 +1,4 @@
-import { addDays, addMonths, formatDate, monthGrid, parseIso, today, weekday } from './lib/date';
+import { addDays, addMonths, formatDate, monthGrid, orderRange, parseIso, today, weekday, type DateRange } from './lib/date';
 import { h, icon, patch } from './lib/render';
 import { TlElement } from './tl-base';
 
@@ -121,6 +121,11 @@ const styles = /* css */ `
   font-weight: var(--tl-weight-bold);
 }
 
+.tl-calendar__day[data-inside]:not([data-selected]) {
+  background: var(--tl-accent-soft);
+  color: var(--tl-accent-text);
+}
+
 .tl-calendar__day[data-selected] {
   border-color: var(--tl-border-filled);
   background: var(--tl-accent);
@@ -137,6 +142,10 @@ const styles = /* css */ `
 
 /* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
 @media (forced-colors: active) {
+  .tl-calendar__day[data-inside] {
+    border-color: Highlight;
+  }
+
   .tl-calendar__day[data-selected] {
     --tl-focus: CanvasText;
 
@@ -156,11 +165,12 @@ const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
  *
  * - 日付は `YYYY-MM-DD`。未選択は空文字
  * - 選べない日は `blocked-dates` の配列か、`isBlocked` プロパティの関数で決める
+ * - `range`（`{ start, end }`）：塗って示す期間。`end` が空なら、指している日までを仮に示す
  * - イベント：`tl-change`（`detail.value`）
  */
 export class TlCalendar extends TlElement {
   static override props = { value: '', min: '', max: '', weekStart: 0, era: false, size: 'md', label: 'カレンダー' };
-  static override data = { blockedDates: [], isBlocked: undefined };
+  static override data = { blockedDates: [], isBlocked: undefined, range: undefined };
   static override styles = `${styles}
 /* inline-block だと、置いた場所の行の高さが加わる */
 :host { display: inline-flex; }`;
@@ -176,6 +186,8 @@ export class TlCalendar extends TlElement {
   declare label: string;
   declare blockedDates: string[];
   declare isBlocked: ((date: string) => boolean) | undefined;
+  declare range: DateRange | undefined;
+  private pointed = '';
   private cursor = '';
   private known = '';
 
@@ -220,9 +232,9 @@ export class TlCalendar extends TlElement {
   }
 
   protected update() {
-    const { value, min, max, era, weekStart } = this;
+    const { value, min, max, era, weekStart, range } = this;
     // 値が外から変わったら、その月を表示する
-    if (!this.cursor || value !== this.known) this.cursor = this.clamp(parseIso(value) ? value : this.cursor || today());
+    if (!this.cursor || value !== this.known) this.cursor = this.clamp([value, this.cursor, range?.start, range?.end].find((date) => parseIso(date)) ?? today());
     this.known = value;
     const { cursor } = this;
     const base = this.$('.tl-calendar');
@@ -230,6 +242,13 @@ export class TlCalendar extends TlElement {
     base.setAttribute('aria-label', this.label);
     const blocked = (date: string) =>
       Boolean((min && date < min) || (max && date > max) || this.blockedDates.includes(date) || this.isBlocked?.(date));
+    const shown = range?.start ? orderRange(range.start, range.end || this.pointed || cursor) : undefined;
+    const inside = (date: string) => Boolean(shown && date >= shown.start && date <= shown.end);
+    const edge = (date: string) => (range?.start ? date === range.start || date === range.end : date === value);
+    const point = (date: string) => {
+      this.pointed = date;
+      if (range?.start && !range.end) this.redraw();
+    };
     const now = today();
     const month = cursor.slice(0, 7);
     const first = `${month}-01`;
@@ -253,18 +272,23 @@ export class TlCalendar extends TlElement {
         }))),
         h('tbody', null, monthGrid(cursor, weekStart).map((week) =>
           h('tr', { key: week[0] }, week.map((date) =>
-            h('td', { key: date, class: 'tl-calendar__cell', 'aria-selected': date === value },
+            h('td', { key: date, class: 'tl-calendar__cell', 'aria-selected': edge(date) || Boolean(range?.end && inside(date)) },
               h('button', {
                 type: 'button', class: 'tl-calendar__day', tabindex: date === cursor ? 0 : -1,
-                'data-day': weekday(date), 'data-outside': date.slice(0, 7) !== month, 'data-selected': date === value,
+                'data-day': weekday(date), 'data-outside': date.slice(0, 7) !== month, 'data-selected': edge(date), 'data-inside': inside(date),
                 'aria-current': date === now ? 'date' : undefined,
                 'aria-label': formatDate(date, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }, era),
                 'aria-disabled': blocked(date) || undefined,
+                onpointerenter: () => point(date),
+                onpointerleave: () => point(''),
                 onclick: () => {
                   if (blocked(date)) return;
                   this.show(date, true);
-                  if (date === value) return;
-                  this.value = date;
+                  // 期間を選ぶときは、同じ日を続けて押しても伝える。選んだ日は range で示す
+                  if (!range) {
+                    if (date === value) return;
+                    this.value = date;
+                  }
                   this.emit('tl-change', { value: date });
                 },
               }, Number(date.slice(8))))))))),

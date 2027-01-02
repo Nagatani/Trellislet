@@ -57,3 +57,45 @@ export function parseDate(text: string): string | undefined {
   const date = new Date(Date.UTC(Number(year) + (eras[era.toLowerCase()] ?? 0), Number(month) - 1, Number(day)));
   return date.getUTCMonth() === Number(month) - 1 && date.getUTCDate() === Number(day) ? toIso(date) : undefined;
 }
+
+/** 期間。どちらも `YYYY-MM-DD` で、両端の日を含む。未入力は空文字。 */
+export interface DateRange {
+  start: string;
+  end: string;
+}
+
+const PRESETS = {
+  today: '今日',
+  'last-7-days': '直近 7 日',
+  'this-month': '今月',
+  'last-month': '先月',
+  'this-fiscal-year': '今年度',
+  'last-fiscal-year': '前年度',
+} as const;
+/** よく使う期間の名前。 */
+export type RangePresetName = keyof typeof PRESETS;
+export interface RangePreset extends DateRange {
+  label: string;
+}
+
+/** 名前で選んだ期間を、日付にする。`fiscalStart` は年度が始まる月。 */
+export function rangePreset(preset: RangePresetName | RangePreset, fiscalStart = 4, now = today()): RangePreset {
+  if (typeof preset !== 'string') return preset;
+  const month = `${now.slice(0, 7)}-01`;
+  const last = (first: string, months: number) => addDays(addMonths(first, months), -1);
+  const passed = (Number(now.slice(5, 7)) - fiscalStart + 12) % 12;
+  const fiscal = addMonths(month, -passed - (preset === 'last-fiscal-year' ? 12 : 0));
+  const ranges: Record<RangePresetName, () => [string, string]> = {
+    today: () => [now, now],
+    'last-7-days': () => [addDays(now, -6), now],
+    'this-month': () => [month, last(month, 1)],
+    'last-month': () => [addMonths(month, -1), addDays(month, -1)],
+    'this-fiscal-year': () => [fiscal, last(fiscal, 12)],
+    'last-fiscal-year': () => [fiscal, last(fiscal, 12)],
+  };
+  const [start, end] = ranges[preset]();
+  return { label: PRESETS[preset], start, end };
+}
+
+/** 早い順に並べた期間。 */
+export const orderRange = (a: string, b: string): DateRange => (a <= b ? { start: a, end: b } : { start: b, end: a });

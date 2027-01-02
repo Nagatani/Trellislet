@@ -1,7 +1,7 @@
 // src/components から `npm run generate` で生成。直接編集しない。
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { cx } from './lib/cx';
-import { addDays, addMonths, formatDate, monthGrid, parseIso, today, weekday } from './lib/date';
+import { addDays, addMonths, formatDate, monthGrid, orderRange, parseIso, today, weekday, type DateRange } from './lib/date';
 import { ChevronLeftIcon, ChevronRightIcon } from './lib/icons';
 import { useControllable } from './lib/useControllable';
 import './Calendar.css';
@@ -20,6 +20,8 @@ export interface CalendarProps {
   /** 年を和暦で表示する。 */
   era?: boolean;
   size?: 'sm' | 'md' | 'lg';
+  /** 塗って示す期間。`end` が空なら、指している日までを仮に示す。 */
+  range?: DateRange | undefined;
   /** 開いたときに、選択中の日へフォーカスする。 */
   autoFocus?: boolean;
   label?: string;
@@ -39,15 +41,17 @@ export function Calendar({
   weekStart = 0,
   era = false,
   size = 'md',
+  range,
   autoFocus = false,
   label = 'カレンダー',
   className,
 }: CalendarProps) {
   const [value, setValue] = useControllable(valueProp, defaultValue, onValueChange);
   const [cursor, setCursor] = useState(() => {
-    const start = parseIso(value) ? value : today();
+    const start = [value, range?.start, range?.end].find((date) => parseIso(date)) ?? today();
     return min && start < min ? min : max && start > max ? max : start;
   });
+  const [pointed, setPointed] = useState<string>();
   const gridRef = useRef<HTMLTableElement>(null);
   const moveFocus = useRef(autoFocus);
 
@@ -79,6 +83,10 @@ export function Calendar({
     moveFocus.current = true;
     show(move());
   };
+
+  const shown = range?.start ? orderRange(range.start, range.end || (pointed ?? cursor)) : undefined;
+  const inside = (date: string) => Boolean(shown && date >= shown.start && date <= shown.end);
+  const edge = (date: string) => (range?.start ? date === range.start || date === range.end : date === value);
 
   const now = today();
   const month = cursor.slice(0, 7);
@@ -127,17 +135,20 @@ export function Calendar({
           {monthGrid(cursor, weekStart).map((week) => (
             <tr key={week[0]}>
               {week.map((date) => (
-                <td key={date} className="tl-calendar__cell" aria-selected={date === value}>
+                <td key={date} className="tl-calendar__cell" aria-selected={edge(date) || Boolean(range?.end && inside(date))}>
                   <button
                     type="button"
                     className="tl-calendar__day"
                     tabIndex={date === cursor ? 0 : -1}
                     data-day={weekday(date)}
                     data-outside={date.slice(0, 7) !== month || undefined}
-                    data-selected={date === value || undefined}
+                    data-selected={edge(date) || undefined}
+                    data-inside={inside(date) || undefined}
                     aria-current={date === now ? 'date' : undefined}
                     aria-label={formatDate(date, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }, era)}
                     aria-disabled={blocked(date) || undefined}
+                    onPointerEnter={() => setPointed(date)}
+                    onPointerLeave={() => setPointed(undefined)}
                     onClick={() => {
                       if (blocked(date)) return;
                       moveFocus.current = true;

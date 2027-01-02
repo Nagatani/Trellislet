@@ -2,7 +2,7 @@
  * src/components（原本）から次を作る。
  *   - src/react-layer/            React + @layer 版の全体
  *   - src/web-components/tl-*.ts  埋め込み CSS の区間
- *   - src/web-components/lib/     React を使わない計算（date / motion / position / values）の写し
+ *   - src/web-components/lib/     React を使わない計算（date / motion / position / time / values）の写し
  *   - src/theme/tokens.css       高コントラストの色の区間
  *   - docs/wcag.md               WCAG 2.2 の達成基準と受け持ちの表
  *   - src/guidelines/examples.ts 部品ごとの見本と操作方法。src/docs の内容から作る
@@ -60,7 +60,7 @@ for (const file of readdirSync(elementDir).filter((name) => name.endsWith('.ts')
   output.set(join(elementDir, file), next);
 }
 
-for (const name of ['date.ts', 'focusField.ts', 'motion.ts', 'position.ts', 'values.ts']) {
+for (const name of ['date.ts', 'focusField.ts', 'motion.ts', 'position.ts', 'time.ts', 'values.ts']) {
   output.set(join(elementDir, 'lib', name), `// ${NOTICE}\n${read(join(from, 'lib', name))}`);
 }
 

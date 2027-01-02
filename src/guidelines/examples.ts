@@ -870,6 +870,74 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       "min / max / isDisabled / weekStart": "Calendar と同じ"
     }
   },
+  "DateRangePicker": {
+    "summary": "開始日と終了日を入れます。手で打っても、1 つのカレンダーで 2 回選んでもよく、「今月」「今年度」などの候補も出せます。",
+    "react": "const [period, setPeriod] = useState({ start: '2026-04-06', end: '2026-04-17' });\n\n<DateRangePicker\n  label=\"集計する期間\"\n  value={period}\n  onValueChange={setPeriod}\n  presets={['this-month', 'last-month', 'this-fiscal-year']}\n/>",
+    "element": "<tl-date-range-picker\n  label=\"集計する期間\"\n  start=\"2026-04-06\"\n  end=\"2026-04-17\"\n  start-name=\"from\"\n  end-name=\"to\"\n  presets=\"[&quot;this-month&quot;, &quot;last-month&quot;, &quot;this-fiscal-year&quot;]\"\n></tl-date-range-picker>",
+    "keys": [
+      [
+        "Alt + ↓",
+        "カレンダーを開く"
+      ],
+      [
+        "矢印 と Enter",
+        "開始日、終了日の順に選ぶ"
+      ],
+      [
+        "Esc",
+        "選びかけをやめて閉じる"
+      ]
+    ],
+    "props": {
+      "variant": "見た目",
+      "size": "大きさ",
+      "label": "見出し。入力欄と結び付く",
+      "description": "補足の説明",
+      "error": "エラー文。渡すと aria-invalid が付く",
+      "required": "必須の印を付ける",
+      "disabled": "操作できない状態にする",
+      "era": "和暦を添える",
+      "fiscalStart": "年度が始まる月",
+      "value / defaultValue": "開始日と終了日。{ start, end } で、両端の日を含む",
+      "onValueChange": "値が変わったときに呼ばれる",
+      "presets": "today / last-7-days / this-month / last-month / this-fiscal-year / last-fiscal-year か、{ label, start, end }",
+      "startName / endName": "フォームで送るときの名前",
+      "min / max / isDisabled / weekStart": "Calendar と同じ。期間の途中には、選べない日を含められる"
+    }
+  },
+  "TimeInput": {
+    "summary": "手で打つ時刻の欄です。「930」「9時半」「午後3時」も読み取り、刻みと範囲にそろえます。",
+    "react": "<TimeInput label=\"始業時刻\" name=\"start\" defaultValue=\"09:00\" step={15} />",
+    "element": "<tl-time-input label=\"始業時刻\" name=\"start\" value=\"09:00\" step=\"15\"></tl-time-input>",
+    "keys": [
+      [
+        "↑ / ↓",
+        "刻みの分だけ動かす"
+      ],
+      [
+        "Page Up / Down",
+        "1 時間動かす"
+      ],
+      [
+        "Enter",
+        "打った時刻を確定する"
+      ]
+    ],
+    "props": {
+      "variant": "見た目",
+      "size": "大きさ",
+      "label": "見出し。入力欄と結び付く",
+      "description": "補足の説明",
+      "error": "エラー文。渡すと aria-invalid が付く",
+      "required": "必須の印を付ける",
+      "disabled": "操作できない状態にする",
+      "step": "刻み（分）。打った時刻は、近い刻みにそろえる",
+      "over24": "翌日の時刻を 25:00 のように書ける",
+      "value / defaultValue": "値（制御・非制御）",
+      "onValueChange": "値が変わったときに呼ばれる",
+      "min / max": "範囲（HH:MM）。確定時に収める"
+    }
+  },
   "FileUpload": {
     "summary": "ファイルを選ぶか、ドラッグして置きます。種類と大きさを確かめてから受け取ります。",
     "react": "const [files, setFiles] = useState([]);\n\n<FileUpload\n  label=\"添付書類\"\n  accept=\".pdf,image/*\"\n  multiple\n  maxSize={5 * 1024 * 1024}\n  value={files}\n  onValueChange={setFiles}\n/>",

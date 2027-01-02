@@ -177,6 +177,17 @@ ${html('tl-command-palette', {
     html: (changed, { label, era }) =>
       html('tl-date-picker', { label, name: 'date', value: '2026-04-01', era, ...omit(changed, 'label', 'era') }),
   },
+  'date-range-picker': {
+    file: 'tl-date-range-picker',
+    html: (changed, { label }) =>
+      html('tl-date-range-picker', {
+        label, start: '2026-04-06', end: '2026-04-17', startName: 'from', endName: 'to', presets: '["this-month", "last-month", "this-fiscal-year"]', ...omit(changed, 'label'),
+      }),
+  },
+  'time-input': {
+    file: 'tl-time-input',
+    html: (changed, { label, step }) => html('tl-time-input', { label, name: 'start', value: '09:00', step, ...omit(changed, 'label', 'step') }),
+  },
   'file-upload': {
     file: 'tl-file-upload',
     html: (changed, { label, description, accept, multiple }) =>
