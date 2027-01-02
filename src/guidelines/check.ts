@@ -8,11 +8,21 @@ import { failingPairs, nearestPassing, parseColor, resolveTokens, toHex, tokenCo
 import { blankComments, blankHtmlComments, parseCss, type Declaration } from './css.ts';
 import { readTags, type Tag } from './markup.ts';
 import { isRuleId, RULE_IDS, RULES, type RuleId } from './rules.ts';
+import { DEPRECATIONS, type Deprecation } from './status.ts';
 import { tagName, USAGE } from './usage.ts';
 
 export interface SourceFile {
   path: string;
   text: string;
+}
+
+/** 機械的な直し方。位置は、ファイルの先頭からの文字数。 */
+export interface Edit {
+  start: number;
+  end: number;
+  text: string;
+  /** 最初のテーマと既定の設定で、画面の結果が変わらない。 */
+  exact: boolean;
 }
 
 export interface Finding {
@@ -24,6 +34,7 @@ export interface Finding {
   message: string;
   /** 直し方。 */
   hint?: string;
+  edits?: Edit[];
 }
 
 export interface CheckOptions {
@@ -39,9 +50,10 @@ export interface CheckOptions {
   isLibrary?: (specifier: string, path: string) => boolean;
   /** 調べない規則。 */
   off?: readonly RuleId[];
+  deprecations?: readonly Deprecation[];
 }
 
-type Report = (rule: RuleId, index: number, message: string, hint?: string) => void;
+type Report = (rule: RuleId, index: number, message: string, hint?: string, edits?: Edit[]) => void;
 
 const FIELDS = new Set([
   'TextInput', 'Textarea', 'Select', 'Combobox', 'NumberInput', 'DatePicker', 'TagInput',
@@ -64,17 +76,17 @@ const isStyle = (path: string) => /\.(css|scss|less)$/.test(path);
 
 export function check({
   files, tokens, theme = 'minimal', modes = ['light', 'dark'], elements = false,
-  isLibrary = (specifier) => /^(?:[.~#]|@\/|trellislet|@letforge\/)/.test(specifier), off = [],
+  isLibrary = (specifier) => /^(?:[.~#]|@\/|trellislet|@letforge\/)/.test(specifier), off = [], deprecations = DEPRECATIONS,
 }: CheckOptions): Finding[] {
   const findings: Finding[] = [];
   const sheets: TokenSource[] = [];
   const texts = new Map([tokens, ...files].map(({ path, text }) => [path, text]));
   const reporter = (path: string): Report => {
     const starts = lineStarts(texts.get(path)!);
-    return (rule, index, message, hint) => {
+    return (rule, index, message, hint, edits) => {
       if (off.includes(rule)) return;
       const line = starts.findLastIndex((start) => start <= index);
-      findings.push({ rule, level: RULES[rule].level, path, line: line + 1, column: index - starts[line]! + 1, message, ...(hint && { hint }) });
+      findings.push({ rule, level: RULES[rule].level, path, line: line + 1, column: index - starts[line]! + 1, message, ...(hint && { hint }), ...(edits && { edits }) });
     };
   };
 
@@ -97,6 +109,7 @@ export function check({
     const ownBefore = findings.length;
 
     checkTokenNames(code, known, report);
+    checkOldTokens(code, deprecations, report);
     if (isStyle(path)) {
       sheets.push({ path, css: code });
       checkStyles(code, scale, report);
@@ -114,7 +127,7 @@ export function check({
         checkDocument(markup, report);
       }
       const names = isMarkup(path) ? new Map<string, string>() : importedComponents(code, (specifier) => isLibrary(specifier, path));
-      checkTags(markup, { names, scale, elements: elements || isMarkup(path) }, report);
+      checkTags(markup, { names, scale, deprecations, elements: elements || isMarkup(path) }, report);
     }
     applyIgnores(text, findings, ownBefore, report);
   }
@@ -193,6 +206,15 @@ function checkTokenNames(code: string, known: ReadonlySet<string>, report: Repor
   }
 }
 
+function checkOldTokens(code: string, deprecations: readonly Deprecation[], report: Report) {
+  for (const { token, to, since, use } of deprecations) {
+    if (!token) continue;
+    for (const { index } of code.matchAll(new RegExp(`${token}(?![\\w-])`, 'g'))) {
+      report('deprecated', index, `${token} は廃止予定です（${since} から）。`, use, to && [{ start: index, end: index + token.length, text: to, exact: true }] || undefined);
+    }
+  }
+}
+
 /** 直接書かれた寸法を、同じ役割のトークンに置き換えるための表。 */
 interface Scale {
   space: Array<[name: string, px: number]>;
@@ -243,7 +265,7 @@ const sizes = (value: string) =>
 const COLOR_PROPS = /^(?:color|background(?:-color|-image)?|border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-color)?|outline(?:-color)?|fill|stroke|box-shadow|text-shadow|caret-color|accent-color|text-decoration(?:-color)?)$/;
 const COLOR_VALUE = /#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch)\((?!\s*from\b)[^)]*\)|(?<![\w-])(?:white|black|red|blue|green|gr[ae]y|orange|yellow|purple|pink|navy|teal|silver|maroon|olive|brown|gold|crimson|tomato|whitesmoke|(?:light|dark|dim)gr[ae]y)(?![\w-])/i;
 
-function checkDeclaration({ prop, value: raw, index }: Declaration, scale: Scale, report: Report) {
+function checkDeclaration({ prop, value: raw, index, valueIndex }: Omit<Declaration, 'valueIndex'> & { valueIndex?: number }, scale: Scale, report: Report) {
   if (prop.startsWith('--')) return; // 独自の変数は、値を決める場所なので直接書いてよい
   const value = raw.replace(/url\([^)]*\)/g, 'url()');
 
@@ -264,10 +286,11 @@ function checkDeclaration({ prop, value: raw, index }: Declaration, scale: Scale
     }
   }
 
-  if (value.includes('(')) return checkDuration(prop, value, index, report); // calc() や clamp() は、意図のある計算とみなす
+  if (value.includes('(')) return checkDuration(prop, value, index, valueIndex, report); // calc() や clamp() は、意図のある計算とみなす
   const suggest = (rule: RuleId, what: string, table: Scale['space']) => {
     const next = suggestSize(value, table);
-    if (next) report(rule, index, `${prop} に${what}を直接書いています：${value}`, `${next.exact ? '同じ大きさは' : '近い大きさは'} ${next.text} です。`);
+    if (next) report(rule, index, `${prop} に${what}を直接書いています：${value}`, `${next.exact ? '同じ大きさは' : '近い大きさは'} ${next.text} です。`,
+      valueIndex === undefined ? undefined : [{ start: valueIndex, end: valueIndex + raw.length, text: next.text, exact: next.exact }]);
   };
   const px = sizes(value);
   if (/^(?:padding|margin)(?:-|$)|^(?:row-|column-)?gap$/.test(prop)) {
@@ -278,10 +301,10 @@ function checkDeclaration({ prop, value: raw, index }: Declaration, scale: Scale
   } else if (/^border(?:-(?:top|bottom|start|end)-(?:left|right|start|end))?-radius$/.test(prop)) {
     if (px.some((size) => size > 0)) suggest('raw-radius', '角丸', scale.radius);
   }
-  checkDuration(prop, value, index, report);
+  checkDuration(prop, value, index, valueIndex, report);
 }
 
-function checkDuration(prop: string, value: string, index: number, report: Report) {
+function checkDuration(prop: string, value: string, index: number, valueIndex: number | undefined, report: Report) {
   if (!/^(?:transition|animation)(?:-duration)?$/.test(prop)) return;
   const bare = value.replace(/(?:var|calc|cubic-bezier|steps|linear)\((?:[^()]|\([^()]*\))*\)/g, '');
   const found = /(?<![\w.-])(\d*\.?\d+)m?s\b/.exec(bare);
@@ -290,7 +313,9 @@ function checkDuration(prop: string, value: string, index: number, report: Repor
   const next = ms <= 140 ? 'var(--tl-duration-fast)'
     : ms <= 260 ? 'var(--tl-duration)'
     : `calc(var(--tl-duration) * ${Math.round(ms / 20) / 10})`;
-  report('raw-duration', index, `${prop} に長さを直接書いています：${found[0]}`, `${next} にすると、動きを減らす設定で止まります。`);
+  report('raw-duration', index, `${prop} に長さを直接書いています：${found[0]}`, `${next} にすると、動きを減らす設定で止まります。`,
+    // url() の中を省いた値なので、位置が確かなときだけ直す
+    valueIndex === undefined || value.includes('url()') ? undefined : [{ start: valueIndex + value.indexOf(found[0]), end: valueIndex + value.indexOf(found[0]) + found[0].length, text: next, exact: false }]);
 }
 
 function checkStyles(css: string, scale: Scale, report: Report) {
@@ -343,9 +368,10 @@ interface TagContext {
   names: ReadonlyMap<string, string>;
   scale: Scale;
   elements: boolean;
+  deprecations: readonly Deprecation[];
 }
 
-function checkTags(text: string, { names, scale, elements }: TagContext, report: Report) {
+function checkTags(text: string, { names, scale, elements, deprecations }: TagContext, report: Report) {
   const label = (component: string) =>
     elements ? `<${tagName(component)}${component === 'IconButton' ? ' icon-only' : ''}>` : `<${component}>`;
   const wrapsNative = text.includes('<tl-field');
@@ -361,6 +387,7 @@ function checkTags(text: string, { names, scale, elements }: TagContext, report:
     const component = names.get(tag.name) ?? ELEMENTS.get(tag.name);
 
     if (component) {
+      for (const item of deprecations) if (item.component === component) checkDeprecated(item, tag, report);
       const iconOnly = component === 'IconButton' || (component === 'Button' && has('icononly') && attributes.get('icononly')!.value !== 'false');
       const emptyLabel = component === 'IconButton' && attributes.get('label')?.value === '' && !attributes.get('label')!.dynamic;
       if (iconOnly && (!named || emptyLabel)) {
@@ -397,6 +424,25 @@ function checkTags(text: string, { names, scale, elements }: TagContext, report:
     const style = attributes.get('style');
     if (style?.value) checkInlineStyle(style.value, style.dynamic, style.index, scale, report);
   }
+}
+
+const kebab = (name: string) => name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`);
+
+function checkDeprecated({ prop, value, to, since, use }: Deprecation, { name, index, attributes }: Tag, report: Report) {
+  const element = name.startsWith('tl-');
+  const write = (key: string) => (element ? kebab(key) : key);
+  if (!prop) {
+    report('deprecated', index, `<${name}> は廃止予定です（${since} から）。`, use);
+    return;
+  }
+  const attribute = attributes.get(prop.toLowerCase());
+  if (!attribute || (value !== undefined && (attribute.dynamic || attribute.value !== value))) return;
+  const at = value === undefined ? attribute.index + attribute.name.indexOf(write(prop)) : attribute.valueIndex;
+  const old = value ?? write(prop);
+  // `:variant` や `@change` のような書き方でも、名前の部分だけを替える
+  const fixable = to !== undefined && at !== undefined && (value !== undefined || attribute.name.includes(old));
+  report('deprecated', attribute.index, `<${name}> の ${write(prop)}${value === undefined ? '' : `="${value}"`} は廃止予定です（${since} から）。`, use,
+    fixable ? [{ start: at, end: at + old.length, text: value === undefined ? write(to) : to, exact: true }] : undefined);
 }
 
 function checkLinkText(text: string, { name, end, attributes, spread }: Tag, report: Report) {

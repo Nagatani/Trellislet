@@ -13,6 +13,7 @@ import {
 } from '../../components';
 import { DownloadIcon } from '../../components/lib/icons';
 import { AccessibilitySection } from '../Accessibility';
+import { MATURITY_LABELS, maturityOf } from '../../guidelines/status';
 import { UsageSection } from '../Usage';
 import { CodeBlock, CopyButton } from '../CodeBlock';
 import { collectFiles, FORMAT_DIR, type Format } from '../lib/files';
@@ -205,6 +206,7 @@ export function ComponentPage({ entry }: { entry: Entry }) {
   const changed = Object.fromEntries(Object.entries(values).filter(([prop, value]) => value !== defaults[prop]));
   const isElement = format === 'elements';
   const { element } = entry;
+  const maturity = maturityOf(entry.name);
   const unsupported = isElement && !element;
   const snippet = isElement && element ? element.html(changed, values) : entry.code(changed, values);
   const propDocs = [
@@ -225,6 +227,7 @@ export function ComponentPage({ entry }: { entry: Entry }) {
         </h1>
         <p>{entry.summary}</p>
         <div className="dx-row">
+          {maturity !== 'stable' && <Badge variant="warning">{MATURITY_LABELS[maturity]}</Badge>}
           <Badge variant="success">React</Badge>
           <Badge variant="success">{element ? `<${element.file}>` : entry.elementCode?.name}</Badge>
         </div>

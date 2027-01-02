@@ -1,6 +1,7 @@
 /** コードを書く人と AI に渡す、守り方の指示書（Markdown）。 */
 import { TEMPLATES } from '../templates/catalog.ts';
 import { PRINCIPLES, RULES } from './rules.ts';
+import { MATURITY_LABELS, maturityOf } from './status.ts';
 import { tagName, USAGE } from './usage.ts';
 
 export interface GuideOptions {
@@ -32,10 +33,15 @@ const TOKENS = [
 
 export function renderGuide({ installed, elements, dir, theme, checkCommand, addCommand }: GuideOptions): string {
   const write = (name: string) => (elements ? `\`<${tagName(name)}${name === 'IconButton' ? ' icon-only' : ''}>\`` : `\`${name}\``);
+  /** 安定していないものにだけ、印を付ける。 */
+  const mark = (name: string) => {
+    const maturity = maturityOf(name);
+    return maturity === 'stable' ? '' : `（${MATURITY_LABELS[maturity]}）`;
+  };
   const rules = Object.values(RULES);
   const list = (level: 'error' | 'warn') => rules.filter((rule) => rule.level === level).map(({ todo }) => `- ${todo}`);
   const names = Object.keys(USAGE);
-  const others = names.filter((name) => !installed.includes(name));
+  const others = names.filter((name) => !installed.includes(name) && maturityOf(name) !== 'deprecated');
   return [
     '## 画面を作るときの規則（Letforge / Trellislet）',
     '',
@@ -82,7 +88,7 @@ export function renderGuide({ installed, elements, dir, theme, checkCommand, add
       ? [
           '| 部品 | 使う場面 | 使わない場面 → 代わり |',
           '| --- | --- | --- |',
-          ...names.filter((name) => installed.includes(name)).map((name) => `| ${write(name)} | ${USAGE[name]!.use} | ${USAGE[name]!.avoid ?? ''} |`),
+          ...names.filter((name) => installed.includes(name)).map((name) => `| ${write(name)}${mark(name)} | ${USAGE[name]!.use} | ${USAGE[name]!.avoid ?? ''} |`),
         ]
       : ['まだ部品を入れていない。']),
     ...(others.length > 0
@@ -90,7 +96,7 @@ export function renderGuide({ installed, elements, dir, theme, checkCommand, add
           '',
           `次の部品はまだ入れていない。自作する前に \`${addCommand} <名前>\` で足す。`,
           '',
-          ...others.map((name) => `- ${write(name)}：${USAGE[name]!.use}`),
+          ...others.map((name) => `- ${write(name)}${mark(name)}：${USAGE[name]!.use}`),
         ]
       : []),
     '',

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { check, renderGuide, RULE_IDS, tagName, USAGE, type CheckOptions, type RuleId } from '../src/guidelines/index';
+import { applyEdits, check, DEPRECATIONS, EXPERIMENTAL, maturityOf, renderGuide, RULE_IDS, tagName, USAGE, type CheckOptions, type RuleId } from '../src/guidelines/index';
 
 const tokens = { path: 'theme/tokens.css', text: readFileSync('src/theme/tokens.css', 'utf8') };
 const run = (path: string, text: string, options: Partial<CheckOptions> = {}) => check({ files: [{ path, text }], tokens, ...options });
@@ -39,11 +39,13 @@ describe('規則ごとの検査', () => {
     ['raw-radius', 'a.css', '.a { border-radius: 6px; }', '.a { border-radius: 50%; }'],
     ['raw-duration', 'a.css', '.a { transition: color 0.2s ease; }', '.a { transition: color var(--tl-duration) cubic-bezier(0.2, 0, 0, 1); }'],
     ['raw-duration', 'a.css', '.a { animation: x 1s; }', '.a { animation: x 1s; } @media (prefers-reduced-motion: reduce) { .a { animation: none; } }'],
+    ['deprecated', 'a.html', '<tl-button kind="old">a</tl-button>', '<tl-button kind="new">a</tl-button>'],
     ['token-contrast', 'a.css', ':root { --tl-accent: #9ad0ff; }', ".x { --tl-accent: #9ad0ff; }"],
   ];
+  const deprecations = [{ component: 'Button', prop: 'kind', value: 'old', since: '9.0.0', use: '`new` を使う', to: 'new' }];
   it.each(cases)('%s（%s）', (rule, path, bad, good) => {
-    expect(ids(path, bad)).toEqual([rule]);
-    expect(ids(path, good)).toEqual([]);
+    expect(ids(path, bad, { deprecations })).toEqual([rule]);
+    expect(ids(path, good, { deprecations })).toEqual([]);
   });
 
   it('すべての規則に、検査の例がある', () => {
@@ -156,6 +158,55 @@ describe('使い分けと指示書', () => {
   it('指示書に書いたトークンは、すべて存在する', () => {
     for (const [name] of renderGuide({ ...options, elements: false }).matchAll(/--tl-[\w-]*\w(?![\w*-])/g)) {
       if (name !== '--tl-on') expect(tokens.text, name).toContain(`${name}:`);
+    }
+  });
+});
+
+describe('機械的な直し方', () => {
+  const fix = (path: string, text: string, options: Partial<CheckOptions> = {}, near = false) =>
+    applyEdits(text, run(path, text, options).flatMap(({ edits = [] }) => edits.filter(({ exact }) => exact || near)));
+
+  it('同じ大きさの寸法だけを直し、2 回目は何も変えない', () => {
+    const before = '.a { padding: 8px 12px !important; margin: -8px; gap: 13px; font-size: 14px; border-radius: 999px }\n/* 8px */ .b { padding: 8px /* 8px */; }';
+    const after = fix('a.css', before);
+    expect(after).toContain('padding: var(--tl-space-2) var(--tl-space-3) !important; margin: calc(var(--tl-space-2) * -1); gap: 13px;');
+    expect(after).toContain('/* 8px */ .b { padding: var(--tl-space-2)');
+    expect(fix('a.css', after)).toBe(after);
+  });
+
+  it('近い値に替えるのは、頼んだときだけ', () => {
+    const css = '.a { gap: 13px; transition: color 0.2s ease; }';
+    expect(fix('a.css', css)).toBe(css);
+    expect(fix('a.css', css, {}, true)).toBe('.a { gap: var(--tl-space-3); transition: color var(--tl-duration) ease; }');
+  });
+
+  const deprecations = [
+    { component: 'TextInput', prop: 'helpText', since: '9.0.0', use: '`description` を使う', to: 'description' },
+    { component: 'Button', prop: 'variant', value: 'main', since: '9.0.0', use: '`primary` を使う', to: 'primary' },
+    { component: 'Link', since: '9.0.0', use: 'Anchor を使う' },
+    { token: '--tl-gap', since: '9.0.0', use: '`--tl-space-3` を使う', to: '--tl-space-3' },
+  ];
+
+  it('廃止予定の props・値・トークンを、新しい名前に替える', () => {
+    expect(fix('a.tsx', tsx('<TextInput label="a" helpText={x} /><Button variant={\'main\'}>a</Button><Button variant="main" /><Button variant={x} />'), { deprecations }))
+      .toBe(tsx('<TextInput label="a" description={x} /><Button variant={\'primary\'}>a</Button><Button variant="primary" /><Button variant={x} />'));
+    expect(fix('a.vue', '<template><tl-input label="a" :help-text="x" /></template>', { deprecations })).toBe('<template><tl-input label="a" :description="x" /></template>');
+    expect(fix('a.css', ':root { --tl-gap: 1px; --tl-gap-x: 2px; } .a { gap: var(--tl-gap); }', { deprecations })).toBe(':root { --tl-space-3: 1px; --tl-gap-x: 2px; } .a { gap: var(--tl-space-3); }');
+  });
+
+  it('部品そのものの廃止は、代わりを示すだけにする', () => {
+    expect(run('a.tsx', tsx('<Link href="/a">料金表</Link>'), { deprecations })).toEqual([expect.objectContaining({ rule: 'deprecated', hint: 'Anchor を使う' })]);
+    expect(maturityOf('Link', deprecations)).toBe('deprecated');
+    expect(maturityOf('Button', deprecations)).toBe('stable');
+  });
+
+  it('成熟度と廃止の一覧は、実在する部品を指す', () => {
+    const names = Object.keys(USAGE);
+    expect(EXPERIMENTAL.filter((name) => !names.includes(name))).toEqual([]);
+    for (const { component, token, to, prop } of DEPRECATIONS) {
+      if (component) expect(names).toContain(component);
+      else expect(token).toMatch(/^--tl-/);
+      if (component && !prop) expect(to).toBeUndefined();
     }
   });
 });

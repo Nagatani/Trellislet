@@ -3,6 +3,8 @@ export interface Declaration {
   prop: string;
   value: string;
   index: number;
+  /** 値の始まり。 */
+  valueIndex: number;
 }
 
 export interface CssRule {
@@ -42,6 +44,7 @@ export function parseCss(css: string): CssRule[] {
         prop: match[1]!.startsWith('--') ? match[1]! : match[1]!.toLowerCase(),
         value: match[2]!.replace(/!important\s*$/, '').trim(),
         index: start + text.search(/\S/),
+        valueIndex: start + text.length - match[2]!.trimStart().length,
       });
     }
     start = end + 1;
