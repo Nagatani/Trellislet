@@ -157,6 +157,8 @@ WAI-ARIA Authoring Practices の型に従う。
 | `status.ts` | 部品の成熟度と、廃止予定のもの |
 | `verification.ts` | スクリーンリーダーで確かめた記録 |
 | `guide.ts` | AI と人に渡す指示書 |
+| `examples.ts` | 部品ごとの見本・操作・props の説明。ショーケースの内容（`src/docs`）から `npm run generate` で作る |
+| `high-contrast.ts` `color-vision.ts` | 高コントラストの色の計算と、色の見え方の違い |
 | `inspect.ts` | 表示された画面の検査。ブラウザで動く |
 | `inspector.ts` | その結果を示す校正パネル。開発中だけ使う |
 
