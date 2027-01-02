@@ -130,3 +130,12 @@ it('部品の CSS に、文字の大きさと行間の固定値を書いてい�
     .flatMap((file) => [...read(`src/components/${file}`).matchAll(/font-size: [\d.]+(?:rem|px);|line-height: (?:1|1\.25|1\.4|1\.5|1\.6|1\.8);/g)].map(([found]) => `${file}: ${found}`));
   expect(fixed).toEqual([]);
 });
+
+it('利用者のプロジェクトに入るコードは、ES2022 までの機能で書いている', () => {
+  const found = ['src/components', 'src/web-components', 'src/templates'].flatMap((dir) =>
+    filesIn(dir)
+      .filter((file) => /\.tsx?$/.test(file))
+      .flatMap((file) => [...read(`${dir}/${file}`).matchAll(/\.(?:findLast|findLastIndex|toSorted|toReversed|toSpliced|with)\(/g)].map(([use]) => `${dir}/${file}: ${use}`)),
+  );
+  expect(found).toEqual([]);
+});

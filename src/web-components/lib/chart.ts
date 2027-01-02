@@ -81,7 +81,7 @@ export function layoutChart({ kind, categories, series, stacked, zero, reference
         return [{ series: index, value, from, size: clean(to - from), end: value > 0 ? 'max' : 'min', gap: null }];
       });
     }
-    const last = { max: values.findLastIndex((value) => value !== null && value > 0), min: values.findLastIndex((value) => value !== null && value < 0) };
+    const last = { max: values.map((value) => value !== null && value > 0).lastIndexOf(true), min: values.map((value) => value !== null && value < 0).lastIndexOf(true) };
     const total = { max: 0, min: 0 };
     return [
       values.flatMap((value, index): ChartBar[] => {
@@ -109,7 +109,7 @@ export function layoutChart({ kind, categories, series, stacked, zero, reference
     });
     // 値のない所は線を切る。0 に落ちたようにも、つながっているようにも見せない
     const path = points.map((point, i) => (point ? `${points[i - 1] ? 'L' : 'M'}${x(i)} ${clean(100 - point.y)}` : '')).join('');
-    const last = points.findLast((point) => point !== null) ?? null;
+    const last = points.filter((point) => point !== null).at(-1) ?? null;
     // 前後に値のない点は線にならないので、丸で示す
     const dots = points.filter((point, i) => point !== null && (point === last || (!points[i - 1] && !points[i + 1]))).map((point) => point!);
     return { path, dots, last };
@@ -171,7 +171,7 @@ export function layoutSparkline(values: ReadonlyArray<number | null>, zero: bool
   const place = (value: number) => (max === min ? 50 : clean(((value - min) / (max - min)) * 100));
   const x = (index: number) => (values.length < 2 ? 50 : clean((index / (values.length - 1)) * 100));
   const step = (value: number, i: number) => `${i > 0 && isValue(values[i - 1]) ? 'L' : 'M'}${x(i)} ${clean(100 - place(value))}`;
-  const last = values.findLastIndex(isValue);
+  const last = values.map(isValue).lastIndexOf(true);
   // 塗りは、値が続く区間ごとに下端まで閉じる
   let from = 0;
   const area = values.map((value, i) => {
