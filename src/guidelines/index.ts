@@ -1,4 +1,6 @@
 export { check, type CheckOptions, type Edit, type Finding, type SourceFile } from './check.ts';
+export { COVERAGE, NO_GUARANTEE, renderChecklist, renderCoverage, type Coverage } from './checklist.ts';
+export { CRITERIA, type Criterion } from './criteria.ts';
 export { EXAMPLES, type Example } from './examples.ts';
 export { applyEdits } from './fix.ts';
 export { renderGuide, type GuideOptions } from './guide.ts';
