@@ -58,7 +58,8 @@ export async function compareShots([before, after]: [Shot, Shot]): Promise<CellD
         marks.data.set(same ? [255, 255, 255, 255] : [220, 0, 80, 255], (y * width + x) * 4);
       }
     }
-    if (pixels === 0) continue;
+    // 半透明を重ねたときの丸めで、ごく少ない点の色が 1 段階だけ揺れることがある。広い面なら 1 段階でも違いとする
+    if (pixels === 0 || (peak <= 2 && pixels <= 16)) continue;
     const { element, context } = canvas(width * 3 + 16, height);
     context.fillStyle = '#888';
     context.fillRect(0, 0, element.width, height);
