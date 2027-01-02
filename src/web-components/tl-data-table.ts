@@ -454,7 +454,7 @@ const valueOf = (row: Row, column: DataTableColumn): Comparable => (column.value
  *
  * - データが多いときや、`render` などの関数を使うときは、プロパティで渡す
  * - `sort`：最初の並び。`{ key, direction }`
- * - イベント：`tl-sort`（`detail.sort`。並べ替えなしは `null`）、`tl-change`（`detail.page`）、`tl-selection`（`detail.selected`）、`tl-query`（`detail` は `{ page, sort, query }`）、`tl-columns`（`detail.hidden`）
+ * - イベント：`tl-sort`（`detail.sort`。並べ替えなしは `null`）、`tl-change`（`detail.page`）、`tl-selection`（`detail.selected`、`detail.previous`）、`tl-query`（`detail` は `{ page, sort, query }`）、`tl-columns`（`detail.hidden`）
  * - 行の選択：`selectable` を付け、行を見分ける項目を `row-key`（既定は `id`）で示す。`selected` は選んだ行のキーの配列。選んだ行への操作は、スロット `actions` に置く
  * - サーバー側の処理：`remote` を付け、`rows` に今のページの行だけ、`total` に総数を渡す。`tl-query` を受け取ったら、読み直して `rows` を入れ替える。そのあいだは `loading` を付ける。条件に合うものすべてを選ぶと、`selected` は `'all'` になる
  * - `column-picker`：表示する列を選ぶボタンを付ける。隠した列は `hiddenColumns`
@@ -535,8 +535,9 @@ export class TlDataTable extends TlElement {
   }
 
   private select(next: RowKey[] | 'all', focusBar = false) {
+    const previous = this.selected;
     this.selected = next;
-    this.emit('tl-selection', { selected: next });
+    this.emit('tl-selection', { selected: next, previous });
     // 押したボタンが消えるので、フォーカスを帯に移して、続きから操作できるようにする
     if (focusBar) this.$('.tl-data-table__selection').focus();
   }
