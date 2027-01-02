@@ -59,8 +59,11 @@ const styles = /* css */ `
 .tl-error-summary__heading {
   margin: 0;
   color: var(--tl-danger-text);
-  font: inherit;
+  font-family: var(--tl-font-heading);
+  letter-spacing: var(--tl-heading-tracking);
+  font-size: 1em;
   font-weight: var(--tl-weight-bold);
+  line-height: inherit;
 }
 
 .tl-error-summary__list {
