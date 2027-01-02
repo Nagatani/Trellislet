@@ -10,6 +10,7 @@ import { readTags, type Tag } from './markup.ts';
 import { isRuleId, RULE_IDS, RULES, type RuleId } from './rules.ts';
 import { DEPRECATIONS, type Deprecation } from './status.ts';
 import { tagName, USAGE } from './usage.ts';
+import { SYNONYMS, VAGUE_BUTTON, VAGUE_ERROR, type TermList } from './writing.ts';
 
 export interface SourceFile {
   path: string;
@@ -51,6 +52,8 @@ export interface CheckOptions {
   /** 調べない規則。 */
   off?: readonly RuleId[];
   deprecations?: readonly Deprecation[];
+  /** 使う言葉 → 使わない言葉。 */
+  terms?: TermList;
 }
 
 type Report = (rule: RuleId, index: number, message: string, hint?: string, edits?: Edit[]) => void;
@@ -76,7 +79,7 @@ const isStyle = (path: string) => /\.(css|scss|less)$/.test(path);
 
 export function check({
   files, tokens, theme = 'minimal', modes = ['light', 'dark'], elements = false,
-  isLibrary = (specifier) => /^(?:[.~#]|@\/|trellislet|@letforge\/)/.test(specifier), off = [], deprecations = DEPRECATIONS,
+  isLibrary = (specifier) => /^(?:[.~#]|@\/|trellislet|@letforge\/)/.test(specifier), off = [], deprecations = DEPRECATIONS, terms = {},
 }: CheckOptions): Finding[] {
   const findings: Finding[] = [];
   const sheets: TokenSource[] = [];
@@ -104,6 +107,7 @@ export function check({
     return { path, text, code };
   });
 
+  const phrases: Array<{ path: string; items: Phrase[] }> = [];
   for (const { path, text, code } of prepared) {
     const report = reporter(path);
     const ownBefore = findings.length;
@@ -128,9 +132,15 @@ export function check({
       }
       const names = isMarkup(path) ? new Map<string, string>() : importedComponents(code, (specifier) => isLibrary(specifier, path));
       checkTags(markup, { names, scale, deprecations, elements: elements || isMarkup(path) }, report);
+      checkMessages(code, report);
+      phrases.push({ path, items: readPhrases(markup, code) });
     }
     applyIgnores(text, findings, ownBefore, report);
   }
+
+  const beforeTerms = findings.length;
+  checkTerms(phrases, terms, reporter);
+  for (const { path, text } of files) applyIgnores(text, findings, beforeTerms, () => {}, path);
 
   const beforeContrast = findings.length;
   checkContrast([base, ...sheets], { theme, modes, tokensPath: tokens.path }, reporter);
@@ -401,9 +411,16 @@ function checkTags(text: string, { names, scale, elements, deprecations }: TagCo
             : has('placeholder') ? 'placeholder の内容を label に移してください。' : 'label="お名前" のように付けてください。');
       }
       if (component === 'Link') checkLinkText(text, tag, report);
+      if (component === 'Button') checkButtonText(text, tag, report);
+      if (component === 'ConfirmDialog') {
+        const confirm = attributes.get('confirmlabel');
+        if (confirm && !confirm.dynamic && VAGUE_BUTTON.test(confirm.value ?? '')) reportButtonText(confirm.index, confirm.value!, report);
+      }
+      checkErrorText(component, text, tag, report);
     } else if (tag.name === 'button' || tag.name === 'select' || tag.name === 'textarea' || tag.name === 'input') {
       const type = attributes.get('type');
       const known = type && !type.dynamic ? INPUTS[type.value ?? ''] : undefined;
+      if (tag.name === 'button') checkButtonText(text, tag, report);
       const better = tag.name === 'button' ? 'Button' : tag.name === 'select' ? 'Select' : tag.name === 'textarea' ? 'Textarea' : known === undefined ? 'TextInput' : known;
       const hidden = attributes.get('hidden') ?? attributes.get('popover');
       if (better && !hidden && !(wrapsNative && tag.name !== 'button')) {
@@ -445,11 +462,115 @@ function checkDeprecated({ prop, value, to, since, use }: Deprecation, { name, i
     fixable ? [{ start: at, end: at + old.length, text: value === undefined ? write(to) : to, exact: true }] : undefined);
 }
 
-function checkLinkText(text: string, { name, end, attributes, spread }: Tag, report: Report) {
+function checkLinkText(text: string, tag: Tag, report: Report) {
+  const { name, end, attributes, spread } = tag;
   if (spread || attributes.has('arialabel')) return;
-  const content = /^([^<>{}]*)<\//.exec(text.slice(end, end + 200))?.[1]?.trim();
+  const content = plainContent(text, tag);
   if (content && VAGUE.test(content)) {
     report('link-text', end, `<${name}> の文字が「${content}」だけです。`, '「料金表を見る」のように、行き先を入れてください。');
+  }
+}
+
+/** タグの中に、文字だけが書かれているときの、その文字。 */
+const plainContent = (text: string, { end }: Tag) => /^([^<>{}]*)<\//.exec(text.slice(end, end + 200))?.[1]?.trim();
+
+// ---------- 言葉 ----------
+
+const reportButtonText = (index: number, text: string, report: Report) =>
+  report('button-text', index, `ボタンの文字が「${text}」だけです。`, '「削除する」「変更を保存」のように、押すと起きることを書いてください。');
+
+function checkButtonText(text: string, tag: Tag, report: Report) {
+  const content = plainContent(text, tag);
+  if (content && VAGUE_BUTTON.test(content)) reportButtonText(tag.end, content, report);
+}
+
+const reportErrorText = (index: number, text: string, report: Report) =>
+  report('error-text', index, `エラーの文が「${text}」だけです。`, '「金額を 1 円以上で入力してください」「保存できませんでした。もう一度お試しください。」のように、直し方を書いてください。');
+
+function checkErrorText(component: string, text: string, tag: Tag, report: Report) {
+  const vague = (key: string) => {
+    const attribute = tag.attributes.get(key);
+    return attribute && !attribute.dynamic && VAGUE_ERROR.test(attribute.value?.trim() ?? '') ? attribute : undefined;
+  };
+  for (const key of ['error', 'errorlabel']) {
+    const found = vague(key);
+    if (found) reportErrorText(found.index, found.value!.trim(), report);
+  }
+  if (component !== 'Alert' || tag.spread) return;
+  // 題名が短くても、中身に続きがあればよい
+  const content = plainContent(text, tag);
+  const closed = text.slice(tag.end - 2, tag.end) === '/>';
+  const title = vague('title') ?? vague('heading');
+  if (title && (closed || content === '')) reportErrorText(title.index, title.value!.trim(), report);
+  else if (!tag.attributes.has('title') && !tag.attributes.has('heading') && content && VAGUE_ERROR.test(content)) reportErrorText(tag.end, content, report);
+}
+
+/** `toast({ variant: 'danger', title: 'エラーが発生しました' })` のように、説明のない通知。 */
+function checkMessages(code: string, report: Report) {
+  for (const { index, 0: all, 1: body } of code.matchAll(/\btoast\(\s*\{([^{}]*)\}/g)) {
+    const title = /\btitle\s*:\s*(?:'([^'\n]*)'|"([^"\n]*)")/.exec(body!);
+    const value = (title?.[1] ?? title?.[2])?.trim();
+    if (value && VAGUE_ERROR.test(value) && !/\bdescription\b|\.\.\./.test(body!)) {
+      reportErrorText(index + all.indexOf(body!) + title!.index, value, report);
+    }
+  }
+}
+
+interface Phrase {
+  text: string;
+  index: number;
+}
+
+const TEXT_KEYS = /^(?:label|title|heading|description|placeholder|error|empty|alt|arialabel|\w+label)$/;
+const JAPANESE = /[ぁ-んァ-ヶ一-龠]/;
+
+/** 画面に出ると分かる言葉だけを集める。識別子・処理・比較に使う文字列は含めない。 */
+function readPhrases(markup: string, code: string): Phrase[] {
+  const phrases: Phrase[] = [];
+  const add = (text: string | undefined | null, index: number) => {
+    if (text && JAPANESE.test(text)) phrases.push({ text, index });
+  };
+  for (const { attributes } of readTags(markup)) {
+    for (const [key, { value, dynamic, index, valueIndex }] of attributes) if (!dynamic && TEXT_KEYS.test(key)) add(value, valueIndex ?? index);
+  }
+  // タグの間の文字。コードの一部かもしれない記号を含むものは見送る
+  for (const { 1: text, index } of markup.matchAll(/>([^<>{}=;'"`]+)(?=<[/A-Za-z!]|\{)/g)) add(text, index + 1);
+  for (const match of code.matchAll(/\b(?:label|title|heading|description|placeholder|\w+Label)\s*:\s*(?:'([^'\n]*)'|"([^"\n]*)")/g)) {
+    add(match[1] ?? match[2], match.index + match[0].length - 1 - (match[1] ?? match[2])!.length);
+  }
+  return phrases;
+}
+
+const count = (text: string, word: string) => text.split(word).length - 1;
+/** `use` の一部として書かれたもの（ユーザー の中の ユーザ）を除いて探す。 */
+const withoutWord = (text: string, word: string) => text.replaceAll(word, '\0'.repeat(word.length));
+/** 他社のサービスの名前が入る文は、その会社の呼び方に合わせることがある。 */
+const BRAND = /Google|Apple|Microsoft|GitHub|Facebook|LINE|Yahoo/i;
+
+function checkTerms(pages: ReadonlyArray<{ path: string; items: Phrase[] }>, terms: TermList, reporter: (path: string) => Report) {
+  const all = pages.flatMap(({ path, items }) => items.map((item) => ({ ...item, path })));
+  const reports = new Map<string, Report>();
+  const flag = (use: string, avoid: string, why: string, skip?: RegExp) => {
+    for (const { text, index, path } of all) {
+      if (skip?.test(text)) continue;
+      const rest = use.includes(avoid) ? withoutWord(text, use) : text;
+      const at = rest.indexOf(avoid);
+      if (at < 0) continue;
+      if (!reports.has(path)) reports.set(path, reporter(path));
+      reports.get(path)!('term', index + at, `「${avoid}」と書いています。${why}`, `「${use}」にそろえてください。`);
+    }
+  };
+  for (const [use, avoid] of Object.entries(terms)) for (const word of avoid) flag(use, word, 'letforge.json の terms で決めた言葉と違います。');
+
+  const decided = new Set(Object.entries(terms).flat(2));
+  for (const [long, short] of SYNONYMS) {
+    if (decided.has(long) || decided.has(short)) continue;
+    const texts = all.filter(({ text }) => !BRAND.test(text)).map(({ text }) => text);
+    const total = (word: string, other: string) => texts.reduce((sum, text) => sum + count(other.includes(word) ? withoutWord(text, other) : text, word), 0);
+    const [a, b] = [total(long, short), total(short, long)];
+    if (a === 0 || b === 0) continue;
+    const [use, avoid] = a >= b ? [long, short] : [short, long];
+    flag(use, avoid, `ほかの画面では「${use}」です。`, BRAND);
   }
 }
 

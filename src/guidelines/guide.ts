@@ -3,6 +3,7 @@ import { TEMPLATES } from '../templates/catalog.ts';
 import { PRINCIPLES, RULES } from './rules.ts';
 import { MATURITY_LABELS, maturityOf } from './status.ts';
 import { tagName, USAGE } from './usage.ts';
+import { TERMS, WRITING, type TermList } from './writing.ts';
 
 export interface GuideOptions {
   /** 導入済みの部品（React 版の名前）。 */
@@ -15,6 +16,8 @@ export interface GuideOptions {
   checkCommand: string;
   /** 部品を足すコマンド。末尾に部品の名前を付ける。 */
   addCommand: string;
+  /** 利用者が決めた言葉。 */
+  terms?: TermList;
 }
 
 const TOKENS = [
@@ -31,7 +34,7 @@ const TOKENS = [
   ['動き', '`--tl-duration` `--tl-duration-fast` `--tl-ease`'],
 ];
 
-export function renderGuide({ installed, elements, dir, theme, checkCommand, addCommand }: GuideOptions): string {
+export function renderGuide({ installed, elements, dir, theme, checkCommand, addCommand, terms = {} }: GuideOptions): string {
   const write = (name: string) => (elements ? `\`<${tagName(name)}${name === 'IconButton' ? ' icon-only' : ''}>\`` : `\`${name}\``);
   /** 安定していないものにだけ、印を付ける。 */
   const mark = (name: string) => {
@@ -63,6 +66,12 @@ export function renderGuide({ installed, elements, dir, theme, checkCommand, add
     '### 組み立て方',
     '',
     ...PRINCIPLES.map((text) => `- ${text}`),
+    '',
+    '### 画面の言葉',
+    '',
+    ...WRITING.map(({ title, rule, good, avoid }) => `- ${title}：${rule}例「${good}」。避ける例「${avoid}」`),
+    `- 言葉の使い分け：${TERMS.map(({ use, when }) => `「${use}」は${when}`).join('。')}。`,
+    ...Object.entries(terms).map(([use, avoid]) => `- 「${use}」を使う。${avoid.map((word) => `「${word}」`).join('')}とは書かない。`),
     '',
     // ひな形は React 版だけにある
     ...(elements
