@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef } from 'react';
 import { cx } from './lib/cx';
 import { ExternalLinkIcon } from './lib/icons';
+import { useLocale } from './lib/useLocale';
 import styles from './Link.module.css';
 
 export interface LinkProps extends ComponentPropsWithRef<'a'> {
@@ -19,6 +20,8 @@ export function Link({
   children,
   ...rest
 }: LinkProps) {
+  const { t } = useLocale();
+  externalLabel = t(externalLabel);
   return (
     <a
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : undefined)}

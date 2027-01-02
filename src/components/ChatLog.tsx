@@ -3,6 +3,7 @@ import { Button } from './Button';
 import { followBottom, type Follow } from './lib/chat';
 import { cx } from './lib/cx';
 import { ArrowDownIcon } from './lib/icons';
+import { useLocale } from './lib/useLocale';
 import styles from './ChatLog.module.css';
 
 export interface ChatLogProps {
@@ -30,6 +31,10 @@ export interface ChatLogProps {
 export function ChatLog({
   children, label = '会話', announcement = '', followKey, maxHeight, latestLabel = '最新の位置へ', unreadLabel = '新しい内容があります', className,
 }: ChatLogProps) {
+  const { t } = useLocale();
+  label = t(label);
+  latestLabel = t(latestLabel);
+  unreadLabel = t(unreadLabel);
   const scroller = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const follow = useRef<Follow>(undefined);

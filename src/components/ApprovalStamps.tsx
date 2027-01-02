@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cx } from './lib/cx';
+import { useLocale } from './lib/useLocale';
 import styles from './ApprovalStamps.module.css';
 
 export interface ApprovalSlot {
@@ -28,6 +29,8 @@ const STATUS = { approved: '承認', rejected: '差戻し', pending: '未承認'
 
 /** 稟議書などの押印欄。実際の印影ではなく、承認の状態を示す飾り。 */
 export function ApprovalStamps({ slots, variant = 'date', size = 'md', heading, label = '承認欄', className }: ApprovalStampsProps) {
+  const { t } = useLocale();
+  label = t(label);
   return (
     <div className={cx(styles.root, className)} data-variant={variant} data-size={size}>
       {heading && <span className={styles.heading}>{heading}</span>}
@@ -44,19 +47,19 @@ export function ApprovalStamps({ slots, variant = 'date', size = 'md', heading, 
                     <span className={styles.stamp} aria-hidden="true">
                       {variant === 'date' && (
                         <>
-                          <span>{STATUS[status]}</span>
+                          <span>{t(STATUS[status])}</span>
                           <span className={styles.date}>{slot.date}</span>
                         </>
                       )}
                       <span>{slot.name}</span>
                     </span>
                     <span className={styles.reading}>
-                      {STATUS[status]} {slot.name} {slot.date}
+                      {t(STATUS[status])} {slot.name} {slot.date}
                     </span>
                   </>
                 ) : (
                   <span className={styles.status}>
-                    {STATUS[status]}
+                    {t(STATUS[status])}
                     {status !== 'pending' && slot.name && <span className={styles.by}>{slot.name}</span>}
                     {status !== 'pending' && slot.date && <span className={styles.by}>{slot.date}</span>}
                   </span>

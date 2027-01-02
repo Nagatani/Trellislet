@@ -674,6 +674,14 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       "icons": "IconSet（名前と SVG 部品の対応）。省いた名前は標準の線画のまま"
     }
   },
+  "LocaleProvider": {
+    "summary": "内側の部品の既定の言葉と、日付・数の書式をまとめて切り替えます。日本語と英語を同梱しています。Web Components では setLocale() を呼びます。",
+    "react": "import { en, LocaleProvider } from './trellislet/components/LocaleProvider';\n\n<LocaleProvider locale={en}><App /></LocaleProvider>",
+    "elementCode": "import { setLocale } from './trellislet/web-components/tl-base';\nimport { en } from './trellislet/web-components/lib/en';\n\nsetLocale(en); // 表示中の要素にも、あとから増えた要素にも効く",
+    "props": {
+      "locale": "`en` か、{ lang, phrases }。省くと日本語"
+    }
+  },
   "Heading": {
     "summary": "見出しです。階層と大きさを別々に決められ、7 種の飾りから選べます。theme はテーマごとに形が変わります。",
     "react": "<Heading decoration=\"theme\">夏季休業のお知らせ</Heading>",

@@ -305,6 +305,29 @@ ${jsx('Menu', { label, items: raw('items'), onSelect: raw('run'), ...omit(change
     },
     files: ({ icons }) => (icons === 'standard' ? [] : [`icon-sets/${icons}`]),
   },
+  {
+    id: 'locale-provider', name: 'LocaleProvider', jp: '言葉と書式の切り替え', category: ACTIONS,
+    summary: '内側の部品の既定の言葉と、日付・数の書式をまとめて切り替えます。日本語と英語を同梱しています。Web Components では setLocale() を呼びます。',
+    controls: [select('locale', ['ja', 'en'], 'en', '`en` か、{ lang, phrases }。省くと日本語')],
+    render: ({ locale }, lib) => (
+      <lib.LocaleProvider locale={locale === 'en' ? lib.en : undefined}>
+        <div className="dx-stack dx-narrow">
+          <lib.DatePicker label="Date" defaultValue="2026-04-01" era />
+          <lib.Select label="Team" options={[{ value: 'design', label: 'Design' }]} />
+          <lib.NumberInput label="Amount" defaultValue={1234567} />
+          <lib.Link href="#/components/locale-provider" external>Release notes</lib.Link>
+          <lib.Calendar defaultValue="2026-04-01" />
+        </div>
+      </lib.LocaleProvider>
+    ),
+    code: (_, { locale }) => locale === 'en'
+      ? `import { en, LocaleProvider } from './trellislet/components/LocaleProvider';\n\n${jsx('LocaleProvider', { locale: raw('en') }, '<App />')}`
+      : jsx('LocaleProvider', {}, '<App />'),
+    elementCode: {
+      name: 'setLocale()',
+      code: ({ locale }) => `import { setLocale } from './trellislet/web-components/tl-base';\nimport { ${locale} } from './trellislet/web-components/lib/${locale === 'en' ? 'en' : 'locale'}';\n\nsetLocale(${locale}); // 表示中の要素にも、あとから増えた要素にも効く`,
+    },
+  },
   // ---------- フォーム
   {
     id: 'heading', name: 'Heading', jp: '見出し', category: TYPOGRAPHY,

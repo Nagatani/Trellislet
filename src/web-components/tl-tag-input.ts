@@ -205,7 +205,7 @@ export class TlTagInput extends TlFormElement {
         onclick: (event: Event) => event.target === event.currentTarget && this.$('#input').focus(),
       },
       value.map((word) => h('tl-tag', {
-        key: word, size, disabled, removable: true, 'remove-label': `${word}を削除`,
+        key: word, size, disabled, removable: true, 'remove-label': this.t('{name}を削除', { name: word }),
         'ontl-remove': (event: Event) => {
           event.stopPropagation(); // 要素の出し入れは、この要素の描き直しで行う
           event.preventDefault();

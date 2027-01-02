@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { cx } from './lib/cx';
 import { CloseIcon } from './lib/icons';
+import { useLocale } from './lib/useLocale';
 import styles from './Tag.module.css';
 
 export interface TagProps extends ComponentPropsWithRef<'span'> {
@@ -24,7 +25,8 @@ export function Tag({
   children,
   ...rest
 }: TagProps) {
-  const name = typeof children === 'string' ? `${children}を削除` : '削除';
+  const { t } = useLocale();
+  const name = typeof children === 'string' ? t('{name}を削除', { name: children }) : t('削除');
   return (
     <span
       {...rest}

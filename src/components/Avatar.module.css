@@ -64,7 +64,7 @@
 
 .status {
   position: absolute;
-  right: calc(-1 * var(--tl-border-width));
+  inset-inline-end: calc(-1 * var(--tl-border-width));
   bottom: calc(-1 * var(--tl-border-width));
   box-sizing: border-box;
   width: 32%;

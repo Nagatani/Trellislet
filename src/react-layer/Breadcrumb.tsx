@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { cx } from './lib/cx';
 import { ChevronRightIcon, MoreIcon } from './lib/icons';
+import { useLocale } from './lib/useLocale';
 import './Breadcrumb.css';
 
 export interface BreadcrumbItem {
@@ -30,6 +31,8 @@ export function Breadcrumb({
   label = 'パンくずリスト',
   className,
 }: BreadcrumbProps) {
+  const { t } = useLocale();
+  label = t(label);
   const [expanded, setExpanded] = useState(false);
   const collapsed = !expanded && items.length > Math.max(3, maxItems);
   const hidden = collapsed ? items.length - Math.max(3, maxItems) + 1 : 0;
@@ -49,7 +52,7 @@ export function Breadcrumb({
                 </span>
               )}
               {hidden > 0 && index === 1 ? (
-                <button type="button" className="tl-breadcrumb__link" aria-label="省略した階層を表示" onClick={() => setExpanded(true)}>
+                <button type="button" className="tl-breadcrumb__link" aria-label={t('省略した階層を表示')} onClick={() => setExpanded(true)}>
                   <MoreIcon />
                 </button>
               ) : last || (!item.href && !item.onClick) ? (

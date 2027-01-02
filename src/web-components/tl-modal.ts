@@ -105,7 +105,7 @@ const styles = /* css */ `
   position: absolute;
   /* 見出しの 1 行目と中心をそろえる */
   top: calc(var(--tl-space-5) + (1.125rem * var(--tl-text-scale) * var(--tl-leading-snug) - var(--tl-control-sm)) / 2);
-  right: var(--tl-space-4);
+  inset-inline-end: var(--tl-space-4);
 }
 
 @keyframes tl-modal-fade {

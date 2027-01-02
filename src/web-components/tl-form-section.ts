@@ -119,7 +119,7 @@ export class TlFormSection extends TlElement {
     }
     const mark = this.$('.tl-form-section__requirement');
     mark.dataset.requirement = this.requirement;
-    mark.textContent = this.requirement === 'required' ? '必須' : '任意';
+    mark.textContent = this.requirement === 'required' ? this.t('必須') : this.t('任意');
     mark.hidden = !this.requirement;
   }
 }

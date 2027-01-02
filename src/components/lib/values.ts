@@ -20,11 +20,16 @@ export function parseNumber(text: string): number | null | undefined {
   return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : undefined;
 }
 
-const collator = new Intl.Collator('ja', { numeric: true, sensitivity: 'base' });
+const collators = new Map<string, Intl.Collator>();
+/** 作るのに時間がかかるので、言語ごとに使い回す。 */
+const collatorOf = (lang: string) => {
+  if (!collators.has(lang)) collators.set(lang, new Intl.Collator(lang, { numeric: true, sensitivity: 'base' }));
+  return collators.get(lang)!;
+};
 
 /** 昇順の比較。数値と日付は大小で、文字列は自然順で比べる。 */
-export function compareValues(a: Comparable, b: Comparable): number {
-  if (typeof a === 'string' || typeof b === 'string') return collator.compare(String(a), String(b));
+export function compareValues(a: Comparable, b: Comparable, lang = 'ja-JP'): number {
+  if (typeof a === 'string' || typeof b === 'string') return collatorOf(lang).compare(String(a), String(b));
   return Number(a) - Number(b);
 }
 

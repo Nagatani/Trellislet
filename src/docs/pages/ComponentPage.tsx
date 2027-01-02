@@ -322,8 +322,8 @@ export function ComponentPage({ entry }: { entry: Entry }) {
         )}
         <Card size="sm">
           <dl className="dx-props">
-            {propDocs.map((prop) => (
-              <div key={prop.name}>
+            {propDocs.map((prop, index) => (
+              <div key={index}>
                 <dt>
                   <code>{prop.name}</code>
                 </dt>

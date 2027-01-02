@@ -34,6 +34,7 @@ const styles = /* css */ `
   align-items: center;
   justify-content: center;
   padding: 0.5em 0.4em;
+  /* 縦書きなので、論理プロパティでは右にならない */
   border-right: var(--tl-border-width) solid var(--tl-border-strong);
   background: var(--tl-surface-sunken);
   font-weight: var(--tl-weight-medium);
@@ -211,11 +212,11 @@ export class TlApprovalStamps extends TlElement {
             variant !== 'text' && status === 'approved' && name
               ? [
                   h('span', { class: 'tl-approval-stamps__stamp', 'aria-hidden': 'true' },
-                    variant === 'date' && [h('span', null, STATUS[status]), h('span', { class: 'tl-approval-stamps__date' }, date)],
+                    variant === 'date' && [h('span', null, this.t(STATUS[status])), h('span', { class: 'tl-approval-stamps__date' }, date)],
                     h('span', null, name)),
-                  h('span', { class: 'tl-approval-stamps__reading' }, `${STATUS[status]} ${name} ${date ?? ''}`),
+                  h('span', { class: 'tl-approval-stamps__reading' }, `${this.t(STATUS[status])} ${name} ${date ?? ''}`),
                 ]
-              : h('span', { class: 'tl-approval-stamps__status' }, STATUS[status],
+              : h('span', { class: 'tl-approval-stamps__status' }, this.t(STATUS[status]),
                   known && name && h('span', { class: 'tl-approval-stamps__by' }, name),
                   known && date && h('span', { class: 'tl-approval-stamps__by' }, date))));
       })),

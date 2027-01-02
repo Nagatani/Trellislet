@@ -132,7 +132,7 @@ const styles = /* css */ `
 }
 
 .tl-tabs[data-variant='line'][data-orientation='vertical'] .tl-tabs__indicator {
-  border-right: max(2px, calc(var(--tl-border-width) * 1.5)) solid var(--tl-accent);
+  border-inline-end: max(2px, calc(var(--tl-border-width) * 1.5)) solid var(--tl-accent);
   border-bottom: 0;
 }
 

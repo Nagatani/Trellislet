@@ -146,8 +146,8 @@
   .tl-stepper[data-variant='circle'][data-orientation='horizontal'] .tl-stepper__step:not(:first-child)::before {
     position: absolute;
     top: calc(var(--_marker) / 2 - 1px);
-    right: calc(50% + var(--_marker) / 2 + 4px);
-    left: calc(-50% + var(--_marker) / 2 + 4px);
+    inset-inline-end: calc(50% + var(--_marker) / 2 + 4px);
+    inset-inline-start: calc(-50% + var(--_marker) / 2 + 4px);
     height: 2px;
     background: var(--_color);
     content: '';
@@ -161,7 +161,7 @@
     position: absolute;
     top: calc(var(--_marker) + 4px);
     bottom: 4px;
-    left: calc(var(--_marker) / 2 - 1px);
+    inset-inline-start: calc(var(--_marker) / 2 - 1px);
     width: 2px;
     background: var(--tl-border);
     content: '';

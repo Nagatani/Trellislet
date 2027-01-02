@@ -427,7 +427,7 @@ export class TlCombobox extends TlFormElement {
         },
       }),
       h('button', {
-        type: 'button', tabindex: -1, class: 'tl-combobox__toggle', 'aria-label': '候補を表示', disabled,
+        type: 'button', tabindex: -1, class: 'tl-combobox__toggle', 'aria-label': this.t('候補を表示'), disabled,
         onmousedown: (event: Event) => event.preventDefault(),
         onclick: () => {
           this.$('#input').focus();
@@ -437,7 +437,7 @@ export class TlCombobox extends TlFormElement {
       }, icon('chevron-down'))),
       open && h('div', {
         id: 'list', role: 'listbox', popover: 'manual', class: 'tl-combobox__list', part: 'list', 'data-size': this.size,
-        'aria-label': this.label || this.getAttribute('aria-label') || '候補',
+        'aria-label': this.label || this.getAttribute('aria-label') || this.t('候補'),
         onmousedown: (event: Event) => event.preventDefault(),
       },
       matches.map((option, index) => h('div', {

@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Button } from './Button';
 import { cx } from './lib/cx';
 import { ResetIcon } from './lib/icons';
+import { useLocale } from './lib/useLocale';
 import { Popover } from './Popover';
 import styles from './AiLabel.module.css';
 
@@ -24,6 +25,10 @@ export interface AiLabelProps {
 export function AiLabel({
   children, label = 'AI が作成', title = 'AI が作った内容です', edited = false, onRevert, revertLabel = 'AI の案に戻す', size = 'sm', className,
 }: AiLabelProps) {
+  const { t } = useLocale();
+  label = t(label);
+  title = t(title);
+  revertLabel = t(revertLabel);
   const root = useRef<HTMLSpanElement>(null);
   const reverted = useRef(false);
   const revertible = edited && onRevert !== undefined;

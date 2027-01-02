@@ -120,7 +120,7 @@ export class TlConfirmDialog extends TlElement {
       body && h('div', { class: 'tl-confirm-dialog' },
         h('slot'),
         confirmText && h('tl-input', {
-          id: 'typed', autocomplete: 'off', label: `続けるには「${confirmText}」と入力してください`,
+          id: 'typed', autocomplete: 'off', label: this.t('続けるには「{text}」と入力してください', { text: confirmText }),
           '.value': this.typed, disabled: pending,
           'ontl-input': (event: CustomEvent) => {
             event.stopPropagation();

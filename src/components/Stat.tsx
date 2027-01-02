@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { cx } from './lib/cx';
 import { MinusIcon, TrendDownIcon, TrendUpIcon } from './lib/icons';
+import { useLocale } from './lib/useLocale';
 import { Skeleton } from './Skeleton';
 import styles from './Stat.module.css';
 
@@ -39,6 +40,7 @@ export function Stat({
   className,
   ...rest
 }: StatProps) {
+  const { t } = useLocale();
   const Trend = ICONS[trend];
   return (
     <div {...rest} className={cx(styles.root, className)} data-variant={variant} data-size={size} aria-busy={loading || undefined}>
@@ -58,7 +60,7 @@ export function Stat({
         <p className={styles.detail}>
           {change && (
             <span className={styles.change} data-tone={tone}>
-              <Trend aria-hidden={undefined} role="img" aria-label={TREND_LABEL[trend]} />
+              <Trend aria-hidden={undefined} role="img" aria-label={t(TREND_LABEL[trend])} />
               {change}
             </span>
           )}

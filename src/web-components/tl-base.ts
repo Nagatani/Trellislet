@@ -2,6 +2,8 @@
  * Trellislet Web Components の土台。各 tl-*.ts は、このファイルと lib/、中で使うほかの要素に依存する。
  */
 
+import { ja, translator, type Locale, type Translate } from './lib/locale';
+
 type PropValue = string | number | boolean;
 
 // SSR など HTMLElement がない環境でも、import だけなら失敗しないようにする
@@ -42,7 +44,7 @@ export abstract class TlElement extends Base {
         get(this: TlElement): PropValue {
           const raw = this.getAttribute(attribute);
           if (typeof fallback === 'boolean') return raw !== null;
-          if (raw === null) return fallback;
+          if (raw === null) return this.t(fallback);
           return typeof fallback === 'number' ? Number(raw) : raw;
         },
         set(this: TlElement, value: PropValue | null | undefined) {
@@ -115,6 +117,18 @@ export abstract class TlElement extends Base {
     }
     this.update();
     this.refreshIcons();
+  }
+
+  /** 部品の言葉を、`setLocale()` で選んだ言語にする。 */
+  protected readonly t: Translate = (text, values) => translate(text, values);
+  /** 日付と数の書式に使う言語。 */
+  protected get locale(): string {
+    return locale.lang;
+  }
+
+  /** `setLocale()` の内容を反映する。 */
+  refreshLocale(): void {
+    this.redraw();
   }
 
   /** `setIcons()` の内容を反映する。update() でアイコンを描き直した場合にも呼ぶ。 */
@@ -223,7 +237,7 @@ export abstract class TlFormElement extends TlElement {
   protected syncForm(value: string | null, input: HTMLInputElement | HTMLTextAreaElement): void {
     this.internals?.setFormValue?.(value);
     if (input.validity?.valid === false) {
-      this.internals?.setValidity?.(input.validity, input.validationMessage || '入力内容を確認してください', input);
+      this.internals?.setValidity?.(input.validity, input.validationMessage || this.t('入力内容を確認してください'), input);
     } else {
       this.internals?.setValidity?.({});
     }
@@ -232,7 +246,7 @@ export abstract class TlFormElement extends TlElement {
   /** 内側に input を持たない要素のフォームの値。`missing` は必須なのに未入力の状態。 */
   protected syncValue(value: string | FormData | null, missing: boolean, anchor: HTMLElement): void {
     this.internals?.setFormValue?.(value);
-    if (missing) this.internals?.setValidity?.({ valueMissing: true }, 'この項目を入力してください', anchor);
+    if (missing) this.internals?.setValidity?.({ valueMissing: true }, this.t('この項目を入力してください'), anchor);
     else this.internals?.setValidity?.({});
   }
 }
@@ -287,6 +301,8 @@ export type ElementIconName =
 /** 名前 → `<svg>` の文字列。省いた名前は標準のアイコンのままになる。 */
 export type ElementIconSet = Partial<Record<ElementIconName, string>>;
 
+let locale: Locale = ja;
+let translate = translator(ja);
 let iconSet: ElementIconSet = {};
 const elements = new Set<WeakRef<TlElement>>();
 /** 差し替え後の svg → 標準の svg */
@@ -302,6 +318,13 @@ export function setIcons(set: ElementIconSet): void {
     if (element) element.refreshIcons();
     else elements.delete(ref);
   }
+}
+
+/** すべての `<tl-*>` の既定の言葉と、日付・数の書式を切り替える。表示中のものにも効く。`ja` を渡すと日本語に戻る。 */
+export function setLocale(next: Locale): void {
+  locale = next;
+  translate = translator(next);
+  for (const ref of elements) ref.deref()?.refreshLocale();
 }
 
 function replaceIcons(root: ShadowRoot): void {

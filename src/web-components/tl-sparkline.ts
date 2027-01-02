@@ -148,7 +148,7 @@ export class TlSparkline extends TlElement {
     const base = this.$('.tl-sparkline');
     Object.assign(base.dataset, { variant, size: this.size, color: this.color });
     base.toggleAttribute('data-full-width', this.fullWidth);
-    base.setAttribute('aria-label', describeSparkline(this.label, values, (value) => formatValue(value, format, unit)));
+    base.setAttribute('aria-label', describeSparkline(this.label, values, (value) => formatValue(value, format, unit, this.locale), this.t));
     // 中身は計算した数だけなので、そのまま HTML にできる
     base.innerHTML = variant === 'bar'
       ? bars.map((bar) => `<span class="tl-sparkline__slot">${bar ? `<span class="tl-sparkline__bar" style="bottom: ${bar.from}%; height: ${bar.size}%"></span>` : ''}</span>`).join('')

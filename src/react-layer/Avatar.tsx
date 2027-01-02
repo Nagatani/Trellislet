@@ -1,6 +1,7 @@
 // src/components から `npm run generate` で生成。直接編集しない。
 import { useState, type ComponentPropsWithRef } from 'react';
 import { cx } from './lib/cx';
+import { useLocale } from './lib/useLocale';
 import './Avatar.css';
 
 const TONES = ['accent', 'success', 'warning', 'danger', 'info'] as const;
@@ -27,13 +28,14 @@ export interface AvatarProps extends Omit<ComponentPropsWithRef<'span'>, 'childr
 const STATUS_LABEL = { online: 'オンライン', busy: '取り込み中', offline: 'オフライン' };
 
 export function Avatar({ name, src, variant = 'circle', size = 'md', status, className, ...rest }: AvatarProps) {
+  const { t } = useLocale();
   const [failedSrc, setFailedSrc] = useState<string>();
   const seed = [...name].reduce((sum, char) => sum + (char.codePointAt(0) ?? 0), 0);
   return (
     <span
       {...rest}
       role="img"
-      aria-label={status ? `${name}（${STATUS_LABEL[status]}）` : name}
+      aria-label={status ? t('{name}（{status}）', { name, status: t(STATUS_LABEL[status]) }) : name}
       className={cx('tl-avatar', className)}
       data-variant={variant}
       data-size={size}

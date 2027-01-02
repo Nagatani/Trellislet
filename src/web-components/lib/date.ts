@@ -23,6 +23,9 @@ export function addMonths(value: string, months: number): string {
   return toIso(new Date(Date.UTC(year, month, Math.min(date.getUTCDate(), last))));
 }
 
+/** 曜日の名前。0 が日曜日。2023 年 1 月 1 日は日曜日。 */
+export const weekdayName = (day: number, style: 'short' | 'long', lang = 'ja-JP') => formatDate(`2023-01-0${day + 1}`, { weekday: style }, false, lang);
+
 export const weekday = (value: string): number => parseIso(value)!.getUTCDay();
 
 /** 利用者のいる場所での今日。 */
@@ -39,10 +42,10 @@ export function monthGrid(value: string, weekStart: 0 | 1): string[][] {
 }
 
 /** 日付を日本語で表す。`era` を付けると和暦になる。 */
-export function formatDate(value: string, options: Intl.DateTimeFormatOptions, era = false): string {
+export function formatDate(value: string, options: Intl.DateTimeFormatOptions, era = false, lang = 'ja-JP'): string {
   const date = parseIso(value);
   if (!date) return value;
-  return new Intl.DateTimeFormat(era ? 'ja-JP-u-ca-japanese' : 'ja-JP', { ...options, timeZone: 'UTC' }).format(date);
+  return new Intl.DateTimeFormat(era ? `${lang}-u-ca-japanese` : lang, { ...options, timeZone: 'UTC' }).format(date);
 }
 
 /** `2026/4/1`、`20260401`、`2026年4月1日`、`令和8年4月1日`、`R8.4.1` を `2026-04-01` にする。 */

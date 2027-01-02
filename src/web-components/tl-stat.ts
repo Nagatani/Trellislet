@@ -97,6 +97,8 @@ const styles = /* css */ `
 `;
 // #endregion
 
+const TREND_LABEL: Record<string, string> = { up: '増加', down: '減少', flat: '横ばい' };
+
 /**
  * `<tl-stat label="売上高" value="1,284" unit="万円" change="+12.4%" trend="up"></tl-stat>`
  *
@@ -135,9 +137,9 @@ export class TlStat extends TlElement {
         <p class="tl-stat__value" part="value"><span id="value"></span><span class="tl-stat__unit"></span></p>
         <p class="tl-stat__detail">
           <span class="tl-stat__change">
-            <span data-trend="up" role="img" aria-label="増加">${icons.trendUp}</span>
-            <span data-trend="down" role="img" aria-label="減少">${icons.trendDown}</span>
-            <span data-trend="flat" role="img" aria-label="横ばい">${icons.minus()}</span>
+            <span data-trend="up" role="img">${icons.trendUp}</span>
+            <span data-trend="down" role="img">${icons.trendDown}</span>
+            <span data-trend="flat" role="img">${icons.minus()}</span>
             <span id="change"></span>
           </span>
           <span class="tl-stat__note"></span>
@@ -160,7 +162,10 @@ export class TlStat extends TlElement {
     const change = this.$('.tl-stat__change');
     change.hidden = !this.change;
     setAttribute(change, 'data-tone', this.tone || { up: 'positive', down: 'negative', flat: 'neutral' }[this.trend]);
-    for (const mark of change.querySelectorAll<HTMLElement>('[data-trend]')) mark.hidden = mark.dataset.trend !== this.trend;
+    for (const mark of change.querySelectorAll<HTMLElement>('[data-trend]')) {
+      mark.hidden = mark.dataset.trend !== this.trend;
+      mark.setAttribute('aria-label', this.t(TREND_LABEL[mark.dataset.trend!]!));
+    }
   }
 }
 

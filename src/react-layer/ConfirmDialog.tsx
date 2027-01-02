@@ -4,6 +4,7 @@ import { Button } from './Button';
 import { Modal } from './Modal';
 import { TextInput } from './TextInput';
 import './ConfirmDialog.css';
+import { useLocale } from './lib/useLocale';
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -25,6 +26,7 @@ export interface ConfirmDialogProps {
 
 /** 実行してよいかを尋ねる。 */
 export function ConfirmDialog(props: ConfirmDialogProps) {
+  const { t } = useLocale();
   const {
     open,
     onClose,
@@ -32,11 +34,11 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
     title,
     description,
     children,
-    confirmLabel = '実行する',
-    cancelLabel = 'キャンセル',
+    confirmLabel = t('実行する'),
+    cancelLabel = t('キャンセル'),
     variant = 'default',
     confirmText,
-    errorLabel = '処理できませんでした。もう一度お試しください。',
+    errorLabel = t('処理できませんでした。もう一度お試しください。'),
   } = props;
   const id = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -102,7 +104,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
               id={`${id}-confirm`}
               data-autofocus
               autoComplete="off"
-              label={`続けるには「${confirmText}」と入力してください`}
+              label={t('続けるには「{text}」と入力してください', { text: confirmText })}
               value={typed}
               disabled={pending}
               onChange={(event) => setTyped(event.target.value)}

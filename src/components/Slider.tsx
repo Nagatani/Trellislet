@@ -2,6 +2,7 @@ import { useId, useRef, type ComponentPropsWithRef, type CSSProperties, type Rea
 import { cx } from './lib/cx';
 import { ResetIcon } from './lib/icons';
 import { useControllable } from './lib/useControllable';
+import { useLocale } from './lib/useLocale';
 import styles from './Slider.module.css';
 
 export interface SliderProps
@@ -44,6 +45,8 @@ export function Slider({
   className,
   ...rest
 }: SliderProps) {
+  const { t } = useLocale();
+  resetLabel = t(resetLabel);
   const autoId = useId();
   const id = idProp ?? autoId;
   const [value, setValue] = useControllable(valueProp, defaultValue ?? min, onValueChange);

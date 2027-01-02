@@ -274,7 +274,7 @@ export class TlTimeInput extends TlFormElement {
           id: 'input', type: 'text', role: 'spinbutton', part: 'input', class: 'tl-text-input__input', inputmode: 'numeric', autocomplete: 'off',
           placeholder: this.placeholder || ' ', value: this.draft ?? value, required, disabled, readonly,
           'aria-valuenow': value ? toMinutes(value) : undefined,
-          'aria-valuetext': value ? `${Number(value.slice(0, 2))}時${Number(value.slice(3))}分` : '未入力',
+          'aria-valuetext': value ? this.t('{hour}時{minute}分', { hour: Number(value.slice(0, 2)), minute: this.locale.startsWith('ja') ? Number(value.slice(3)) : value.slice(3) }) : this.t('未入力'),
           'aria-valuemin': min ? toMinutes(min) : undefined, 'aria-valuemax': max ? toMinutes(max) : undefined,
           oninput: (event: Event) => {
             this.draft = (event.target as HTMLInputElement).value;

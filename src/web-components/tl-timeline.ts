@@ -88,7 +88,7 @@ const styles = /* css */ `
   position: absolute;
   top: 1.7em;
   bottom: 0;
-  left: calc(var(--_marker) / 2 - 1px);
+  inset-inline-start: calc(var(--_marker) / 2 - 1px);
   width: 2px;
   background: var(--tl-border);
   content: '';
@@ -122,7 +122,7 @@ const styles = /* css */ `
 }
 
 .tl-timeline[data-variant='ledger'] .tl-timeline__item::before {
-  left: calc(8em + 0.75em + var(--_marker) / 2 - 1px);
+  inset-inline-start: calc(8em + 0.75em + var(--_marker) / 2 - 1px);
 }
 
 .tl-timeline[data-variant='ledger'] .tl-timeline__time {

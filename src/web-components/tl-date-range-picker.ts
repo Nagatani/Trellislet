@@ -409,31 +409,31 @@ export class TlDateRangePicker extends TlFormElement {
     return h('button', {
       key: label, type: 'button', class: 'tl-date-range-picker__preset', disabled: start > end || !this.allowed(start) || !this.allowed(end),
       onclick: () => this.choose({ start, end }),
-    }, label);
+    }, this.t(label));
   }
 
   protected update() {
     const { start, end, open, first, error, required, size, era } = this;
     const disabled = this.isDisabled;
-    const wareki = (date: string) => formatDate(date, { era: 'long', year: 'numeric', month: 'long', day: 'numeric' }, true);
+    const wareki = (date: string) => formatDate(date, { era: 'long', year: 'numeric', month: 'long', day: 'numeric' }, true, this.locale);
     patch(this.$('.tl-field'), field(this,
       h('span', {
         class: 'tl-date-range-picker', part: 'control', role: 'group', 'aria-label': this.getAttribute('aria-label') ?? this.label, 'data-variant': this.variant,
         'data-size': size, 'data-invalid': error !== '', 'data-disabled': disabled,
       },
-      this.input('start', '開始日'),
-      h('span', { class: 'tl-date-range-picker__separator', 'aria-hidden': 'true' }, '〜'),
-      this.input('end', '終了日'),
+      this.input('start', this.t('開始日')),
+      h('span', { class: 'tl-date-range-picker__separator', 'aria-hidden': 'true' }, this.t('〜')),
+      this.input('end', this.t('終了日')),
       h('button', {
-        id: 'toggle', type: 'button', class: 'tl-date-range-picker__toggle', 'aria-label': 'カレンダーを開く',
+        id: 'toggle', type: 'button', class: 'tl-date-range-picker__toggle', 'aria-label': this.t('カレンダーを開く'),
         'aria-haspopup': 'dialog', 'aria-expanded': open, disabled,
         onclick: () => (this.open ? this.close(false) : this.show()),
       }, icon('calendar'))),
-      era && start && end && h('span', { class: 'tl-date-range-picker__era' }, `${wareki(start)}〜${wareki(end)}`),
-      open && h('div', { id: 'panel', role: 'dialog', popover: 'manual', 'aria-label': '期間を選ぶ', class: 'tl-date-range-picker__panel', part: 'panel' },
-        h('p', { class: 'tl-date-range-picker__hint', role: 'status' }, first ? '終了日を選んでください' : '開始日を選んでください'),
+      era && start && end && h('span', { class: 'tl-date-range-picker__era' }, `${wareki(start)}${this.t('〜')}${wareki(end)}`),
+      open && h('div', { id: 'panel', role: 'dialog', popover: 'manual', 'aria-label': this.t('期間を選ぶ'), class: 'tl-date-range-picker__panel', part: 'panel' },
+        h('p', { class: 'tl-date-range-picker__hint', role: 'status' }, first ? this.t('終了日を選んでください') : this.t('開始日を選んでください')),
         h('div', { class: 'tl-date-range-picker__body' },
-          this.presets.length > 0 && h('div', { class: 'tl-date-range-picker__presets', role: 'group', 'aria-label': 'よく使う期間' }, this.presets.map((item) => this.preset(item))),
+          this.presets.length > 0 && h('div', { class: 'tl-date-range-picker__presets', role: 'group', 'aria-label': this.t('よく使う期間') }, this.presets.map((item) => this.preset(item))),
           h('tl-calendar', {
             min: this.min || undefined, max: this.max || undefined, 'week-start': this.weekStart, era, size: size === 'lg' ? 'lg' : 'sm',
             '.blockedDates': this.blockedDates, '.isBlocked': this.isBlocked, '.range': first ? { start: first, end: '' } : { start, end },

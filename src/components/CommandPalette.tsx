@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { SearchIcon, SpinnerIcon } from './lib/icons';
 import { useModalLayer } from './lib/useModalLayer';
 import { usePresence } from './lib/usePresence';
+import { useLocale } from './lib/useLocale';
 import styles from './CommandPalette.module.css';
 
 export interface CommandItem {
@@ -42,6 +43,10 @@ export function CommandPalette({
   size = 'md',
   loading = false,
 }: CommandPaletteProps) {
+  const { t } = useLocale();
+  label = t(label);
+  placeholder = t(placeholder);
+  empty = t(empty);
   const latest = useRef({ open, onOpenChange });
   useEffect(() => {
     latest.current = { open, onOpenChange };

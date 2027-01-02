@@ -29,7 +29,7 @@ describe('collectFiles', () => {
     ]);
     expect(collectFiles(['web-components/tl-button.ts'], sources)).toEqual([
       'web-components/tl-button.ts',
-      'web-components/tl-base.ts',
+      'web-components/tl-base.ts', 'web-components/lib/locale.ts',
       'theme/tokens.css',
       'theme/base.css',
     ]);

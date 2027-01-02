@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { cx } from './lib/cx';
 import { CheckIcon, CloseIcon } from './lib/icons';
+import { useLocale } from './lib/useLocale';
 import './Stepper.css';
 
 export interface StepItem {
@@ -39,6 +40,8 @@ export function Stepper({
   label = '手順',
   className,
 }: StepperProps) {
+  const { t } = useLocale();
+  label = t(label);
   return (
     <ol
       aria-label={label}
@@ -58,7 +61,7 @@ export function Stepper({
             )}
             <span className="tl-stepper__text">
               <span className="tl-stepper__label">{step.label}</span>
-              <span className="tl-stepper__state">（{STATE_LABEL[state]}）</span>
+              <span className="tl-stepper__state">{t('（{state}）', { state: t(STATE_LABEL[state]) })}</span>
               {step.description && <span className="tl-stepper__description">{step.description}</span>}
             </span>
           </>

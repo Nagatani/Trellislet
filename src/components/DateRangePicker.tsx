@@ -7,6 +7,7 @@ import { CalendarIcon } from './lib/icons';
 import { useControllable } from './lib/useControllable';
 import { useDismiss } from './lib/useDismiss';
 import { useFloating } from './lib/useFloating';
+import { useLocale } from './lib/useLocale';
 import styles from './DateRangePicker.module.css';
 
 export type { DateRange, RangePreset, RangePresetName } from './lib/date';
@@ -61,6 +62,7 @@ export function DateRangePicker({
   era = false,
   ...calendar
 }: DateRangePickerProps) {
+  const { lang, t } = useLocale();
   const autoId = useId();
   const id = idProp ?? autoId;
   const [value, setValue] = useControllable(valueProp, defaultValue, onValueChange);
@@ -108,7 +110,7 @@ export function DateRangePicker({
       show();
     }
   };
-  const wareki = (date: string) => formatDate(date, { era: 'long', year: 'numeric', month: 'long', day: 'numeric' }, true);
+  const wareki = (date: string) => formatDate(date, { era: 'long', year: 'numeric', month: 'long', day: 'numeric' }, true, lang);
 
   return (
     <Field id={id} label={label} description={description} error={error} required={required}>
@@ -124,7 +126,7 @@ export function DateRangePicker({
         data-disabled={disabled || undefined}
       >
         {SIDES.map(([side, name]) => [
-          side === 'end' && <span key="separator" className={styles.separator} aria-hidden="true">〜</span>,
+          side === 'end' && <span key="separator" className={styles.separator} aria-hidden="true">{t('〜')}</span>,
           <input
             key={side}
             {...fieldAria({ id, description, error })}
@@ -132,7 +134,7 @@ export function DateRangePicker({
             type="text"
             autoComplete="off"
             className={styles.input}
-            aria-label={name}
+            aria-label={t(name)}
             placeholder={side === 'start' ? '2026/04/01' : '2026/04/30'}
             value={draft[side] ?? value[side].replaceAll('-', '/')}
             required={required}
@@ -146,7 +148,7 @@ export function DateRangePicker({
           ref={toggleRef}
           type="button"
           className={styles.toggle}
-          aria-label="カレンダーを開く"
+          aria-label={t('カレンダーを開く')}
           aria-haspopup="dialog"
           aria-expanded={open}
           disabled={disabled}
@@ -155,15 +157,15 @@ export function DateRangePicker({
           <CalendarIcon />
         </button>
       </span>
-      {era && value.start && value.end && <span className={styles.era}>{`${wareki(value.start)}〜${wareki(value.end)}`}</span>}
+      {era && value.start && value.end && <span className={styles.era}>{`${wareki(value.start)}${t('〜')}${wareki(value.end)}`}</span>}
       {startName && <input type="hidden" name={startName} value={value.start} disabled={disabled} />}
       {endName && <input type="hidden" name={endName} value={value.end} disabled={disabled} />}
       {open && (
-        <div ref={panelRef} role="dialog" popover="manual" aria-label="期間を選ぶ" className={styles.panel}>
-          <p className={styles.hint} role="status">{first ? '終了日を選んでください' : '開始日を選んでください'}</p>
+        <div ref={panelRef} role="dialog" popover="manual" aria-label={t('期間を選ぶ')} className={styles.panel}>
+          <p className={styles.hint} role="status">{first ? t('終了日を選んでください') : t('開始日を選んでください')}</p>
           <div className={styles.body}>
             {presets.length > 0 && (
-              <div className={styles.presets} role="group" aria-label="よく使う期間">
+              <div className={styles.presets} role="group" aria-label={t('よく使う期間')}>
                 {presets.map((item) => {
                   const { label: name, ...range } = rangePreset(item, fiscalStart);
                   // 選べる範囲からはみ出す分は切り詰める
@@ -171,7 +173,7 @@ export function DateRangePicker({
                   const end = max && range.end > max ? max : range.end;
                   return (
                     <button key={name} type="button" className={styles.preset} disabled={start > end || !allowed(start) || !allowed(end)} onClick={() => choose({ start, end })}>
-                      {name}
+                      {t(name)}
                     </button>
                   );
                 })}

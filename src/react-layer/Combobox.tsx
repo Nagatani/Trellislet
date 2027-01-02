@@ -7,6 +7,7 @@ import { useControllable } from './lib/useControllable';
 import { useDismiss } from './lib/useDismiss';
 import { useFloating } from './lib/useFloating';
 import { normalize } from './lib/values';
+import { useLocale } from './lib/useLocale';
 import './Combobox.css';
 
 export interface ComboboxOption {
@@ -59,6 +60,9 @@ export function Combobox({
   id: idProp,
   className,
 }: ComboboxProps) {
+  const { t } = useLocale();
+  placeholder = t(placeholder);
+  empty = t(empty);
   const autoId = useId();
   const id = idProp ?? autoId;
   const [value, setValue] = useControllable(valueProp, defaultValue, onValueChange);
@@ -159,7 +163,7 @@ export function Combobox({
           type="button"
           tabIndex={-1}
           className="tl-combobox__toggle"
-          aria-label="候補を表示"
+          aria-label={t('候補を表示')}
           disabled={disabled}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
@@ -180,7 +184,7 @@ export function Combobox({
           popover="manual"
           className="tl-combobox__list"
           data-size={size}
-          aria-label={ariaLabel ?? '候補'}
+          aria-label={ariaLabel ?? t('候補')}
           onMouseDown={(event) => event.preventDefault()}
         >
           {matches.map((option, index) => (

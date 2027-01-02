@@ -2,6 +2,7 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { IconButton } from './IconButton';
 import { cx } from './lib/cx';
 import { CloseIcon, DangerIcon, InfoIcon, SuccessIcon, WarningIcon } from './lib/icons';
+import { useLocale } from './lib/useLocale';
 import styles from './Alert.module.css';
 
 const ICONS = { info: InfoIcon, success: SuccessIcon, warning: WarningIcon, danger: DangerIcon };
@@ -32,6 +33,8 @@ export function Alert({
   children,
   ...rest
 }: AlertProps) {
+  const { t } = useLocale();
+  closeLabel = t(closeLabel);
   const Icon = ICONS[variant];
   return (
     <div

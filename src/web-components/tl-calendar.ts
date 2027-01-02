@@ -1,4 +1,4 @@
-import { addDays, addMonths, formatDate, monthGrid, orderRange, parseIso, today, weekday, type DateRange } from './lib/date';
+import { addDays, addMonths, formatDate, monthGrid, orderRange, parseIso, today, weekday, type DateRange, weekdayName } from './lib/date';
 import { h, icon, patch } from './lib/render';
 import { TlElement } from './tl-base';
 
@@ -158,7 +158,6 @@ const styles = /* css */ `
 `;
 // #endregion
 
-const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
 
 /**
  * `<tl-calendar value="2026-04-01" min="2026-04-01" blocked-dates='["2026-04-29"]'></tl-calendar>`
@@ -253,22 +252,22 @@ export class TlCalendar extends TlElement {
     const month = cursor.slice(0, 7);
     const first = `${month}-01`;
     const next = addMonths(first, 1);
-    const heading = formatDate(first, { year: 'numeric', month: 'long' }, era);
+    const heading = formatDate(first, { year: 'numeric', month: 'long' }, era, this.locale);
     patch(base, [
       h('div', { class: 'tl-calendar__header' },
         h('button', {
-          type: 'button', class: 'tl-calendar__nav', 'aria-label': '前の月', disabled: Boolean(min && addDays(first, -1) < min),
+          type: 'button', class: 'tl-calendar__nav', 'aria-label': this.t('前の月'), disabled: Boolean(min && addDays(first, -1) < min),
           onclick: () => this.show(addMonths(first, -1)),
         }, icon('chevron-left')),
         h('span', { class: 'tl-calendar__title', 'aria-live': 'polite' }, heading),
         h('button', {
-          type: 'button', class: 'tl-calendar__nav', 'aria-label': '次の月', disabled: Boolean(max && next > max),
+          type: 'button', class: 'tl-calendar__nav', 'aria-label': this.t('次の月'), disabled: Boolean(max && next > max),
           onclick: () => this.show(next),
         }, icon('chevron-right'))),
       h('table', { role: 'grid', 'aria-label': heading, class: 'tl-calendar__grid', onkeydown: (event: KeyboardEvent) => this.onKeyDown(event) },
-        h('thead', null, h('tr', null, WEEKDAYS.map((_, index) => {
+        h('thead', null, h('tr', null, Array.from({ length: 7 }, (_, index) => {
           const day = (index + weekStart) % 7;
-          return h('th', { scope: 'col', class: 'tl-calendar__weekday', 'data-day': day, abbr: `${WEEKDAYS[day]}曜日` }, WEEKDAYS[day]);
+          return h('th', { scope: 'col', class: 'tl-calendar__weekday', 'data-day': day, abbr: weekdayName(day, 'long', this.locale) }, weekdayName(day, 'short', this.locale));
         }))),
         h('tbody', null, monthGrid(cursor, weekStart).map((week) =>
           h('tr', { key: week[0] }, week.map((date) =>
@@ -277,7 +276,7 @@ export class TlCalendar extends TlElement {
                 type: 'button', class: 'tl-calendar__day', tabindex: date === cursor ? 0 : -1,
                 'data-day': weekday(date), 'data-outside': date.slice(0, 7) !== month, 'data-selected': edge(date), 'data-inside': inside(date),
                 'aria-current': date === now ? 'date' : undefined,
-                'aria-label': formatDate(date, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }, era),
+                'aria-label': formatDate(date, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }, era, this.locale),
                 'aria-disabled': blocked(date) || undefined,
                 onpointerenter: () => point(date),
                 onpointerleave: () => point(''),

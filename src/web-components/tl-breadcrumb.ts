@@ -133,7 +133,7 @@ export class TlBreadcrumb extends TlElement {
           index > 0 && h('span', { class: 'tl-breadcrumb__separator', 'aria-hidden': 'true' }, this.separator === 'slash' ? '/' : icon('chevron-right')),
           hidden > 0 && index === 1
             ? h('button', {
-                key: 'more', type: 'button', class: 'tl-breadcrumb__link', 'aria-label': '省略した階層を表示',
+                key: 'more', type: 'button', class: 'tl-breadcrumb__link', 'aria-label': this.t('省略した階層を表示'),
                 onclick: () => {
                   this.expanded = true;
                   this.redraw();

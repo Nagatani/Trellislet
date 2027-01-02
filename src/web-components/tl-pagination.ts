@@ -139,17 +139,17 @@ export class TlPagination extends TlElement {
     const step = (key: string, label: string, to: number, off: boolean, name: 'chevron-left' | 'chevron-right') =>
       h('button', { key, type: 'button', class: 'tl-pagination__page', 'aria-label': label, disabled: disabled || off, onclick: () => this.go(to) }, icon(name));
     patch(base, [
-      step('prev', '前のページ', page - 1, page <= 1, 'chevron-left'),
+      step('prev', this.t('前のページ'), page - 1, page <= 1, 'chevron-left'),
       getPageRange(page, pageCount, this.siblings).map((item, index) =>
         item === null
           ? h('span', { key: `gap-${index}`, class: 'tl-pagination__gap', 'aria-hidden': 'true' }, '…')
           : h('button', {
               key: item, type: 'button', class: 'tl-pagination__page', disabled,
-              'aria-label': `${item} ページ目`,
+              'aria-label': this.t('{page} ページ目', { page: item }),
               'aria-current': item === page ? 'page' : undefined,
               onclick: () => this.go(item),
             }, item)),
-      step('next', '次のページ', page + 1, page >= pageCount, 'chevron-right'),
+      step('next', this.t('次のページ'), page + 1, page >= pageCount, 'chevron-right'),
     ]);
   }
 }

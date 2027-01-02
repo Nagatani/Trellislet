@@ -199,12 +199,12 @@ const styles = /* css */ `
 .tl-data-table__cell[data-sticky] {
   position: sticky;
   z-index: 1;
-  left: 0;
+  inset-inline-start: 0;
 }
 
 .tl-data-table__head[data-check] + .tl-data-table__head[data-sticky],
 .tl-data-table__cell[data-check] + .tl-data-table__cell[data-sticky] {
-  left: var(--_check);
+  inset-inline-start: var(--_check);
 }
 
 .tl-data-table__head[data-sticky],
@@ -516,7 +516,7 @@ export class TlDataTable extends TlElement {
       const [a, b] = [valueOf(rowA, column), valueOf(rowB, column)];
       // 空の値は、昇順でも降順でも末尾に集める
       if (isBlank(a) || isBlank(b)) return Number(isBlank(a)) - Number(isBlank(b));
-      return sign * compareValues(a, b);
+      return sign * compareValues(a, b, this.locale);
     });
   }
 
@@ -595,22 +595,22 @@ export class TlDataTable extends TlElement {
     patch(base, [
       (this.searchable || this.columnPicker) && h('div', { class: 'tl-data-table__toolbar' },
         this.searchable && h('tl-input', {
-          type: 'search', size, clearable: true, 'aria-label': `${caption}を検索`, placeholder: this.searchPlaceholder,
+          type: 'search', size, clearable: true, 'aria-label': this.t('{caption}を検索', { caption }), placeholder: this.searchPlaceholder,
           'ontl-input': search, 'ontl-change': search, 'ontl-clear': search,
         }, icon('search', { slot: 'leading' })),
         this.columnPicker && h('span', { class: 'tl-data-table__columns' },
-          h('tl-popover', { label: '表示する列', size, 'ontl-open': stop, 'ontl-close': stop },
-            h('div', { class: 'tl-data-table__picker', role: 'group', 'aria-label': '表示する列' }, this.columns.map(({ key, header, required }, index) =>
+          h('tl-popover', { label: this.t('表示する列'), size, 'ontl-open': stop, 'ontl-close': stop },
+            h('div', { class: 'tl-data-table__picker', role: 'group', 'aria-label': this.t('表示する列') }, this.columns.map(({ key, header, required }, index) =>
               h('div', { key },
                 check({ '.checked': !hiddenColumns.includes(key), disabled: required || index === 0 }, (on) => {
                   this.hiddenColumns = on ? hiddenColumns.filter((item) => item !== key) : [...hiddenColumns, key];
                   this.emit('tl-columns', { hidden: this.hiddenColumns });
                 }, header))))))),
-      selectable && h('div', { class: 'tl-data-table__selection', role: 'group', 'aria-label': `${caption}の選択`, tabindex: -1 },
+      selectable && h('div', { class: 'tl-data-table__selection', role: 'group', 'aria-label': this.t('{caption}の選択', { caption }), tabindex: -1 },
         h('span', { class: 'tl-data-table__count', role: 'status' },
-          count === 0 ? '選択していません' : all ? `条件に合う ${total} 件すべてを選択中` : `${count} 件を選択中`),
-        hasMore && button({ 'data-size': 'sm', 'data-variant': 'ghost', onclick: () => this.select(remote ? 'all' : visible.map(keyOf), true) }, `${total} 件すべてを選ぶ`),
-        count > 0 && button({ 'data-size': 'sm', 'data-variant': 'ghost', onclick: () => this.select([], true) }, '選択を外す'),
+          count === 0 ? this.t('選択していません') : all ? this.t('条件に合う {total} 件すべてを選択中', { total }) : this.t('{count} 件を選択中', { count })),
+        hasMore && button({ 'data-size': 'sm', 'data-variant': 'ghost', onclick: () => this.select(remote ? 'all' : visible.map(keyOf), true) }, this.t('{total} 件すべてを選ぶ', { total })),
+        count > 0 && button({ 'data-size': 'sm', 'data-variant': 'ghost', onclick: () => this.select([], true) }, this.t('選択を外す')),
         count > 0 && h('span', { class: 'tl-data-table__actions' }, h('slot', { name: 'actions' }))),
       // 横スクロールをキーボードでも動かせるようにする
       h('div', {
@@ -622,7 +622,7 @@ export class TlDataTable extends TlElement {
           h('thead', null, h('tr', null,
             selectable && h('th', { scope: 'col', class: 'tl-data-table__head', 'data-check': true, 'data-sticky': sticky },
               check({
-                'aria-label': `このページの ${shown.length} 件を選ぶ`, '.checked': shown.length > 0 && onPage === shown.length,
+                'aria-label': this.t('このページの {count} 件を選ぶ', { count: shown.length }), '.checked': shown.length > 0 && onPage === shown.length,
                 '.indeterminate': onPage > 0 && onPage < shown.length, disabled: all || loading || shown.length === 0,
               }, (on) => toggleRows(shown, on))),
             columns.map((column, index) => {
@@ -645,16 +645,16 @@ export class TlDataTable extends TlElement {
                   columns.map(() => h('td', { class: 'tl-data-table__cell' }, h('tl-skeleton')))))
               : shown.map((row) => h('tr', { key: selectable ? String(keyOf(row)) : undefined, class: 'tl-data-table__row', 'data-selected': selectable && isChosen(row) },
                   selectable && h('td', { class: 'tl-data-table__cell', 'data-check': true, 'data-sticky': sticky },
-                    check({ 'aria-label': `${valueOf(row, this.columns[0]!) ?? ''}を選ぶ`, '.checked': isChosen(row), disabled: all }, (on) => toggleRows([row], on))),
+                    check({ 'aria-label': this.t('{name}を選ぶ', { name: String(valueOf(row, this.columns[0]!) ?? '') }), '.checked': isChosen(row), disabled: all }, (on) => toggleRows([row], on))),
                   columns.map((column, index) => h('td', { class: 'tl-data-table__cell', 'data-sticky': sticky && index === 0, 'data-align': column.align, 'data-nowrap': column.nowrap },
                     column.render ? column.render(row) : String(valueOf(row, column) ?? ''))))),
             !loading && shown.length === 0 && h('tr', { key: 'empty' },
               h('td', { class: 'tl-data-table__empty', colspan: columns.length + (selectable ? 1 : 0) }, this.empty))))),
       pageSize > 0 && !loading && h('div', { class: 'tl-data-table__footer' },
         h('span', { class: 'tl-data-table__count', role: 'status' },
-          total === 0 ? '0 件' : `${total} 件中 ${start + 1}–${Math.min(start + pageSize, total)} 件`),
+          total === 0 ? this.t('0 件') : this.t('{total} 件中 {start}–{end} 件', { total, start: start + 1, end: Math.min(start + pageSize, total) })),
         pageCount > 1 && h('tl-pagination', {
-          size: 'sm', '.page': page, 'page-count': pageCount, label: `${caption}のページ送り`,
+          size: 'sm', '.page': page, 'page-count': pageCount, label: this.t('{caption}のページ送り', { caption }),
           'ontl-change': (event: CustomEvent) => {
             event.stopPropagation();
             this.page = event.detail.page;

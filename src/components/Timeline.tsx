@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cx } from './lib/cx';
+import { useLocale } from './lib/useLocale';
 import styles from './Timeline.module.css';
 
 export interface TimelineItem {
@@ -24,6 +25,8 @@ export interface TimelineProps {
 
 /** 出来事を時間の順に並べる。操作の履歴や沿革に使う。 */
 export function Timeline({ items, variant = 'line', size = 'md', label = '履歴', className }: TimelineProps) {
+  const { t } = useLocale();
+  label = t(label);
   return (
     <ol aria-label={label} className={cx(styles.root, className)} data-variant={variant} data-size={size}>
       {items.map((item) => (

@@ -5,6 +5,7 @@ import { cx } from './lib/cx';
 import { MinusIcon, PlusIcon } from './lib/icons';
 import { useControllable } from './lib/useControllable';
 import { decimals, parseNumber } from './lib/values';
+import { useLocale } from './lib/useLocale';
 import './NumberInput.css';
 
 export { parseNumber } from './lib/values';
@@ -59,13 +60,14 @@ export function NumberInput({
   onKeyDown,
   ...rest
 }: NumberInputProps) {
+  const { lang, t } = useLocale();
   const autoId = useId();
   const id = idProp ?? autoId;
   const [value, setValue] = useControllable<number | null>(valueProp, defaultValue, onValueChange);
   /** 入力中の文字。確定すると消え、整形した値を表示する。 */
   const [draft, setDraft] = useState<string>();
   const format = (n: number | null) =>
-    n === null ? '' : n.toLocaleString('ja-JP', { useGrouping: grouping, maximumFractionDigits: 20 });
+    n === null ? '' : n.toLocaleString(lang, { useGrouping: grouping, maximumFractionDigits: 20 });
   const clamp = (n: number) => Math.min(max, Math.max(min, n));
 
   const commit = () => {
@@ -106,7 +108,7 @@ export function NumberInput({
             type="button"
             tabIndex={-1}
             className="tl-number-input__step"
-            aria-label="減らす"
+            aria-label={t('減らす')}
             disabled={locked || (value !== null && value <= min)}
             onClick={() => move(-1)}
           >
@@ -128,7 +130,7 @@ export function NumberInput({
           disabled={disabled}
           readOnly={readOnly}
           aria-valuenow={value ?? undefined}
-          aria-valuetext={value === null ? '未入力' : undefined}
+          aria-valuetext={value === null ? t('未入力') : undefined}
           aria-valuemin={Number.isFinite(min) ? min : undefined}
           aria-valuemax={Number.isFinite(max) ? max : undefined}
           onChange={(event) => setDraft(event.target.value)}
@@ -144,7 +146,7 @@ export function NumberInput({
             type="button"
             tabIndex={-1}
             className="tl-number-input__step"
-            aria-label="増やす"
+            aria-label={t('増やす')}
             disabled={locked || (value !== null && value >= max)}
             onClick={() => move(1)}
           >

@@ -397,12 +397,12 @@ export class TlChatComposer extends TlElement {
         ondragover: (event: Event) => accept && event.preventDefault(),
         ondrop: (event: DragEvent) => this.receive(event, event.dataTransfer),
       },
-        files.length > 0 && h('ul', { class: 'tl-chat-composer__files', role: 'list', 'aria-label': '添付するファイル' }, files.map((file, index) =>
+        files.length > 0 && h('ul', { class: 'tl-chat-composer__files', role: 'list', 'aria-label': this.t('添付するファイル') }, files.map((file, index) =>
           h('li', { key: `${file.name}-${index}`, class: 'tl-chat-composer__file' },
             icon('file'),
             h('span', { class: 'tl-chat-composer__file-name' }, file.name),
             h('span', { class: 'tl-chat-composer__bytes' }, formatBytes(file.size)),
-            iconButton(`${file.name} を取り消す`, 'close', {
+            iconButton(this.t('{name} を取り消す', { name: file.name }), 'close', {
               onclick: () => {
                 this.files = this.files.filter((other) => other !== file);
                 this.$('textarea').focus();

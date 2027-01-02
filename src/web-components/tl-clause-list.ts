@@ -108,8 +108,8 @@ export class TlClauseList extends TlElement {
       const no = this.start + index;
       return h('section', { class: 'tl-clause-list__clause', 'aria-labelledby': `title-${index}` },
         h('div', { class: 'tl-clause-list__title', id: `title-${index}`, role: 'heading', 'aria-level': this.headingLevel },
-          h('span', { class: 'tl-clause-list__number' }, article ? `第${no}条` : `${no}.`),
-          article ? ['（', clause.title, '）'] : clause.title),
+          h('span', { class: 'tl-clause-list__number' }, article ? this.t('第{number}条', { number: no }) : `${no}.`),
+          article ? [this.t('（'), clause.title, this.t('）')] : clause.title),
         clause.body !== undefined && h('div', { class: 'tl-clause-list__body' }, clause.body),
         clause.paragraphs && h('ol', { class: 'tl-clause-list__paragraphs' }, clause.paragraphs.map(({ text, items }, at) =>
           h('li', { class: 'tl-clause-list__paragraph' },
