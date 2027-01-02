@@ -546,6 +546,7 @@
 }
 
 .dx-usage dd {
+  grid-column: 2;
   margin: 0;
 }
 

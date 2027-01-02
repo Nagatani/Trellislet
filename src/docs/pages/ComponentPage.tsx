@@ -12,6 +12,7 @@ import {
   useToast,
 } from '../../components';
 import { DownloadIcon } from '../../components/lib/icons';
+import { AccessibilitySection } from '../Accessibility';
 import { UsageSection } from '../Usage';
 import { CodeBlock, CopyButton } from '../CodeBlock';
 import { collectFiles, FORMAT_DIR, type Format } from '../lib/files';
@@ -306,6 +307,8 @@ export function ComponentPage({ entry }: { entry: Entry }) {
           </dl>
         </section>
       )}
+
+      <AccessibilitySection name={entry.name} />
 
       <section aria-labelledby="props">
         <h2 id="props">Props（React）</h2>

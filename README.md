@@ -461,6 +461,7 @@ if (import.meta.env.DEV) {
 | `npm run generate` | `src/components/` から残り 2 形式の CSS と TSX を作り直す |
 | `npm test` | ユニットテスト（操作、変換、コントラスト比、依存の有無） |
 | `npm run test:visual` | 部品の見た目を、`main` から分かれた所と実際の Chrome で描き比べる。`-- --only button,card` で絞れる |
+| `npm run test:a11y` | 全部品を実際の Chrome で開き、axe でアクセシビリティを調べる（[確かめ方](docs/accessibility-check.md)） |
 | `npm run typecheck` | 型検査 |
 | `npm run build` | 生成物の鮮度確認、型検査、ビルド |
 

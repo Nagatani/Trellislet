@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { cx } from './lib/cx';
 import styles from './LedgerTable.module.css';
 
@@ -57,14 +57,16 @@ export function LedgerTable<Row>({
   empty = '明細はありません',
   className,
 }: LedgerTableProps<Row>) {
+  const captionId = useId();
   const span = columns.length + (numbered ? 1 : 0);
   const blanks = Math.max(0, minRows - Math.max(rows.length, 1));
   return (
     <div className={cx(styles.root, className)} data-variant={variant} data-size={size}>
       {unit && <p className={styles.unit}>{unit}</p>}
-      <div className={styles.scroll}>
+      {/* 狭い画面では、フォーカスして矢印キーで横に動かす */}
+      <div className={styles.scroll} role="region" aria-labelledby={captionId} tabIndex={0}>
         <table className={styles.table}>
-          <caption className={styles.caption} data-hidden={hideCaption || undefined}>
+          <caption id={captionId} className={styles.caption} data-hidden={hideCaption || undefined}>
             {caption}
           </caption>
           <thead>

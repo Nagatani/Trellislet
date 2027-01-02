@@ -32,6 +32,11 @@ const styles = /* css */ `
   overflow-x: auto;
 }
 
+.tl-ledger-table__scroll:focus-visible {
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: 2px;
+}
+
 .tl-ledger-table__table {
   width: 100%;
   border: var(--tl-border-width) solid var(--tl-border-strong);
@@ -188,7 +193,8 @@ export class TlLedgerTable extends TlElement {
     const blanks = Math.max(0, this.minRows - Math.max(rows.length, 1));
     patch(base, [
       this.unit && h('p', { class: 'tl-ledger-table__unit' }, this.unit),
-      h('div', { class: 'tl-ledger-table__scroll' },
+      // 狭い画面では、フォーカスして矢印キーで横に動かす
+      h('div', { class: 'tl-ledger-table__scroll', role: 'region', 'aria-label': this.caption, tabindex: 0 },
         h('table', { class: 'tl-ledger-table__table' },
           h('caption', { class: 'tl-ledger-table__caption', 'data-hidden': this.hideCaption }, this.caption),
           h('thead', null, h('tr', null,

@@ -8,7 +8,7 @@
 | --- | --- |
 | `dependencies` | **置かない**（`tests/project.test.ts` が検査） |
 | `peerDependencies` | `react` / `react-dom` 19 以上。React 版を使う場合だけ必要 |
-| `devDependencies` | Vite、TypeScript、React、Vitest、jsdom、playwright-core（見た目の検査）と型定義のみ |
+| `devDependencies` | Vite、TypeScript、React、Vitest、jsdom、playwright-core（ブラウザでの検査）、axe-core（アクセシビリティの検査）と型定義のみ |
 
 クラス名の結合、フォーカストラップ、浮動要素の配置、アイコン、構文ハイライト、ZIP 生成、テスト用の描画ヘルパーは自前で書く。
 
@@ -180,6 +180,14 @@ WAI-ARIA Authoring Practices の型に従う。
 ## 8. テスト
 
 Vitest + jsdom。挙動（フォーカストラップ、キーボード操作、並べ替え、属性反映、イベント）、トークンのコントラスト、生成物の変換規則、依存ゼロの維持を対象にする。
+
+### アクセシビリティの検査
+
+`npm run test:a11y` は、見た目の検査と同じ場面を実際のブラウザで開き、axe で調べる。PR では CI が必ず走らせる。
+
+- 名前や役割は代表のテーマで、色のコントラストは全テーマの明暗で調べる。使えない状態の色は、WCAG と同じく対象から外す。
+- axe が判断できない箇所は、人が確かめて理由を `visual/a11y.ts` に書く。出なくなったのに残っていれば失敗する。
+- 読み上げは人が確かめ、`src/guidelines/verification.ts` に記録する。記録のない部品は、ショーケースで「未確認」と表示する。手順は [docs/accessibility-check.md](docs/accessibility-check.md)。
 
 ### 見た目の検査
 

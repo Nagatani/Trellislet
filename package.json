@@ -37,7 +37,8 @@
     "test:watch": "vitest",
     "build": "npm run generate:check && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test:visual": "node scripts/visual.ts"
+    "test:visual": "node scripts/visual.ts",
+    "test:a11y": "node scripts/a11y.ts"
   },
   "peerDependencies": {
     "react": ">=19",
@@ -48,6 +49,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "axe-core": "^4.14.1",
     "jsdom": "^31.3.0",
     "playwright-core": "^1.66.1",
     "react": "^19.3.1",

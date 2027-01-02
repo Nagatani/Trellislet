@@ -1,5 +1,5 @@
 // src/components から `npm run generate` で生成。直接編集しない。
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { cx } from './lib/cx';
 import './LedgerTable.css';
 
@@ -58,14 +58,16 @@ export function LedgerTable<Row>({
   empty = '明細はありません',
   className,
 }: LedgerTableProps<Row>) {
+  const captionId = useId();
   const span = columns.length + (numbered ? 1 : 0);
   const blanks = Math.max(0, minRows - Math.max(rows.length, 1));
   return (
     <div className={cx('tl-ledger-table', className)} data-variant={variant} data-size={size}>
       {unit && <p className="tl-ledger-table__unit">{unit}</p>}
-      <div className="tl-ledger-table__scroll">
+      {/* 狭い画面では、フォーカスして矢印キーで横に動かす */}
+      <div className="tl-ledger-table__scroll" role="region" aria-labelledby={captionId} tabIndex={0}>
         <table className="tl-ledger-table__table">
-          <caption className="tl-ledger-table__caption" data-hidden={hideCaption || undefined}>
+          <caption id={captionId} className="tl-ledger-table__caption" data-hidden={hideCaption || undefined}>
             {caption}
           </caption>
           <thead>
