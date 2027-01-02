@@ -41,6 +41,7 @@ export const USAGE: Readonly<Record<string, Usage>> = {
   // 知らせる
   Toast: u('操作の結果を、作業を止めずに知らせる', '対処が必要なエラー → Alert、欄の誤り → 入力欄の error'),
   Alert: u('その場所に関わる状況と対処を、消えずに伝える', '画面全体へのお知らせ → Banner'),
+  ErrorSummary: u('送信したときに 2 か所以上の誤りがあるとき、上部にまとめて各欄へのリンクを並べる', '誤りが 1 か所だけ → その欄へフォーカスを移す、通信の失敗など欄に関わらないもの → Alert'),
   Banner: u('メンテナンスなど、すべての画面に関わるお知らせ', '一部の内容への注意 → Alert'),
   EmptyState: u('一覧が空のときに、理由と次の操作を示す'),
   Spinner: u('短く、終わる時期が分からない待ち', '画面の形が分かる → Skeleton、進み具合が分かる → ProgressBar'),

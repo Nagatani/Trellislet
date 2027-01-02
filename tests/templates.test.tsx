@@ -115,7 +115,10 @@ describe('ひな形の動き', () => {
   it('入力と確認：誤りがあれば進まず、送信に失敗しても入力が残る', async () => {
     const submit = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error('見本')).mockResolvedValue();
     await show(<FormScreen submit={submit} />);
+    // 2 か所の誤りは上部にまとめ、そこから欄へ移る
     await press('確認へ進む');
+    expect(document.activeElement!.textContent).toContain('2 か所の誤り');
+    await act(async () => document.activeElement!.querySelector('a')!.click());
     expect(document.activeElement!.id).toBe('request-title');
     type('request-title', '交通費の精算');
     await press('確認へ進む');

@@ -1,5 +1,5 @@
 import { omit, type Entry, type Values } from './lib/entry';
-import { escapeHtml, html, json, type Attributes } from './lib/markup';
+import { escapeHtml, html, json, type Attributes, raw } from './lib/markup';
 
 /**
  * 配列のデータを持つ部品の、Web Components 版の例。
@@ -193,6 +193,18 @@ ${html('tl-command-palette', {
       html('tl-segmented-control', { label: '期間', value: 'month', ...changed }, `<option value="month">月次</option>
 <option value="quarter">四半期</option>
 <option value="year">年次</option>`),
+  },
+  'error-summary': {
+    file: 'tl-error-summary',
+    html: (changed) => `<div class="dx-wide dx-stack">
+${html('tl-error-summary', { errors: raw('{"title":"件名を入力してください","kind":"種類を選んでください"}'), ...changed })}
+<tl-input id="title" label="件名" error="件名を入力してください"></tl-input>
+<tl-radio-group id="kind" label="種類" orientation="horizontal" error="種類を選んでください">
+  <option value="備品">備品</option>
+  <option value="交通費">交通費</option>
+</tl-radio-group>
+<div><tl-button>送信する</tl-button></div>
+</div>`,
   },
   'form-section': {
     file: 'tl-form-section',

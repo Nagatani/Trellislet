@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Alert, Button, DescriptionList, EmptyState, FormSection, NumberInput, PageHeader, RadioGroup, Stepper, Textarea, TextInput,
+  Alert, Button, DescriptionList, EmptyState, ErrorSummary, FormSection, NumberInput, PageHeader, RadioGroup, Stepper, Textarea, TextInput,
 } from '../components';
 import { wait } from './useLoad';
 import './screens.css';
@@ -34,7 +34,9 @@ export interface FormScreenProps {
 export function FormScreen({ submit = () => wait() }: FormScreenProps) {
   const [step, setStep] = useState(0);
   const [request, setRequest] = useState(EMPTY);
-  const [checked, setChecked] = useState(false);
+  /** 確かめた回数。0 のうちは、誤りを出さない。 */
+  const [checks, setChecks] = useState(0);
+  const [summarized, setSummarized] = useState(false);
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -52,13 +54,15 @@ export function FormScreen({ submit = () => wait() }: FormScreenProps) {
     setStep(next);
   };
   const errors = validate(request);
-  const shown: Partial<typeof errors> = checked ? errors : {};
+  const shown: Partial<typeof errors> = checks > 0 ? errors : {};
 
   const confirm = () => {
-    setChecked(true);
-    const first = Object.entries(errors).find(([, error]) => error);
-    if (first) document.getElementById(first[0])?.focus();
-    else go(1);
+    const wrong = Object.entries(errors).filter(([, error]) => error);
+    if (wrong.length === 0) return go(1);
+    setChecks(checks + 1);
+    // 1 か所だけなら、まとめを読まずに直せるよう、その欄へ移る
+    setSummarized(wrong.length > 1);
+    if (wrong.length === 1) document.getElementById(wrong[0]![0])?.focus();
   };
   const send = async () => {
     setSending(true);
@@ -86,6 +90,7 @@ export function FormScreen({ submit = () => wait() }: FormScreenProps) {
               confirm();
             }}
           >
+            {summarized && <ErrorSummary errors={shown} focusKey={checks} />}
             <FormSection title="申請の内容" requirement="required" headingLevel={2}>
               <TextInput
                 id="request-title"
@@ -150,7 +155,8 @@ export function FormScreen({ submit = () => wait() }: FormScreenProps) {
                 variant="outline"
                 onClick={() => {
                   setRequest(EMPTY);
-                  setChecked(false);
+                  setChecks(0);
+                  setSummarized(false);
                   go(0);
                 }}
               >

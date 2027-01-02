@@ -23,6 +23,7 @@ export * from './Divider';
 export * from './DocumentSheet';
 export * from './Drawer';
 export * from './EmptyState';
+export * from './ErrorSummary';
 export * from './FileUpload';
 export * from './FormSection';
 export * from './Heading';

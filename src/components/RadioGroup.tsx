@@ -12,6 +12,8 @@ export interface RadioOption {
 
 export interface RadioGroupProps {
   options: RadioOption[];
+  /** まとまりの id。ErrorSummary からの移動先にする。 */
+  id?: string;
   label?: ReactNode;
   'aria-label'?: string;
   description?: ReactNode;
@@ -31,6 +33,7 @@ export interface RadioGroupProps {
 /** ネイティブのラジオボタンなので、矢印キーでの移動はブラウザに任せている。 */
 export function RadioGroup({
   options,
+  id: idProp,
   label,
   'aria-label': ariaLabel,
   description,
@@ -46,11 +49,13 @@ export function RadioGroup({
   required,
   className,
 }: RadioGroupProps) {
-  const id = useId();
+  const autoId = useId();
+  const id = idProp ?? autoId;
   const [value, setValue] = useControllable(valueProp, defaultValue, onValueChange);
   const describedBy = [error && `${id}-error`, description && `${id}-description`].filter(Boolean).join(' ');
   return (
     <fieldset
+      id={id}
       role="radiogroup"
       className={cx(styles.root, className)}
       data-variant={variant}

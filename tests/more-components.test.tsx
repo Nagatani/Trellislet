@@ -1,8 +1,8 @@
 import { act, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  ApprovalStamps, Breadcrumb, Calendar, Checkbox, ClauseList, Combobox, ConfirmDialog, DatePicker, FileUpload, formatBytes,
-  IconSetProvider, LedgerTable, Menu, NumberInput, parseDate, parseNumber, PinInput, Popover, SegmentedControl, SideNav, Stepper, TagInput, TreeView,
+  ApprovalStamps, Breadcrumb, Calendar, Checkbox, ClauseList, Combobox, ConfirmDialog, DatePicker, ErrorSummary, FileUpload, formatBytes,
+  IconSetProvider, LedgerTable, Menu, NumberInput, parseDate, parseNumber, PinInput, Popover, RadioGroup, SegmentedControl, SideNav, Stepper, TagInput, TextInput, TreeView,
 } from '../src/components';
 import { retroIcons } from '../src/components/icon-sets/retro';
 import { addMonths, monthGrid, parseIso } from '../src/components/lib/date';
@@ -346,5 +346,55 @@ describe('追加した Web Components', () => {
     const change = stat.shadowRoot!.querySelector<HTMLElement>('.tl-stat__change')!;
     expect(change.dataset.tone).toBe('positive');
     expect([...change.querySelectorAll<HTMLElement>('[data-trend]')].filter((el) => !el.hidden).map((el) => el.dataset.trend)).toEqual(['down']);
+  });
+});
+
+describe('ErrorSummary', () => {
+  const Form = ({ title = '', kind = '', count = 1 }) => {
+    const errors = { title: title ? undefined : '件名を入力してください', kind: kind ? undefined : '種類を選んでください' };
+    return (
+      <>
+        <ErrorSummary errors={errors} focusKey={count} />
+        <TextInput id="title" label="件名" defaultValue={title} error={errors.title} />
+        <RadioGroup id="kind" label="種類" options={[{ value: 'a', label: 'A', disabled: true }, { value: 'b', label: 'B' }]} error={errors.kind} />
+      </>
+    );
+  };
+
+  it('現れるとフォーカスを受け取り、リンクから欄へ移れる', () => {
+    render(<Form />);
+    const summary = $('[role="group"]');
+    expect(document.activeElement).toBe(summary);
+    expect(summary.textContent).toContain('入力内容に 2 か所の誤りがあります');
+    const links = $$('a');
+    expect(links.map((link) => link.textContent)).toEqual(['件名を入力してください', '種類を選んでください']);
+    click(links[0]!);
+    expect(document.activeElement).toBe($('#title'));
+    // まとまりなら、押せる最初の選択肢へ
+    click(links[1]!);
+    expect(document.activeElement).toBe($('input[value="b"]'));
+  });
+
+  it('送信し直すとまとめへ戻り、直し終えると消える', () => {
+    const { rerender } = render(<Form />);
+    $('#title').focus();
+    rerender(<Form title="備品" />);
+    expect(document.activeElement).toBe($('#title'));
+    rerender(<Form title="備品" count={2} />);
+    expect(document.activeElement).toBe($('[role="group"]'));
+    expect($$('a')).toHaveLength(1);
+    rerender(<Form title="備品" kind="b" />);
+    expect($$('[role="group"]')).toHaveLength(0);
+  });
+
+  it('Web Components 版も、現れたときにフォーカスを受け取り、欄へ移れる', async () => {
+    const host = mount<HTMLElement>('<div><tl-error-summary></tl-error-summary><tl-input id="wc-title" label="件名"></tl-input></div>');
+    const summary = host.firstElementChild as HTMLElement & { errors: Record<string, string> };
+    expect(summary.shadowRoot!.querySelector<HTMLElement>('.tl-error-summary')!.hidden).toBe(true);
+    summary.errors = { 'wc-title': '件名を入力してください' };
+    expect(document.activeElement).toBe(summary);
+    const focus = vi.spyOn($('#wc-title'), 'focus');
+    summary.shadowRoot!.querySelector('a')!.click();
+    expect(focus).toHaveBeenCalled();
   });
 });
