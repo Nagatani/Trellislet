@@ -169,7 +169,8 @@ export class TlCheckbox extends TlFormElement {
     required: false,
   };
   static override styles = `${styles}
-:host { display: inline-block; }`;
+/* inline-block だと、置いた場所の行の高さが加わる */
+:host { display: inline-flex; }`;
 
   declare checked: boolean;
   declare indeterminate: boolean;

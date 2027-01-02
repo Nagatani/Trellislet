@@ -5,14 +5,7 @@ export const PARITY_STATES = { theme: 'minimal', mode: 'light', states: true } a
 
 /** React 版と Web Components 版で違う部品と、その理由。そろったら外す（残っていると検査が失敗する）。 */
 export const DIFFERENT: Readonly<Record<string, string>> = {
-  // 部品の寸法が違うもの。直したい（Nagatani/Letforge の Issue 69）
-  'approval-stamps': '置いた行の高さが数 px 大きい',
-  checkbox: '小・大などで、置いた行の高さが数 px 大きい',
-  'clause-list': '見出しの行間が広い',
-  'data-table': '検索欄のアイコンが 1.15 倍大きい（見本の列の数も違う）',
-  'icon-button': 'アイコンが 1.15 倍大きい',
-  menu: 'ボタンの矢印が小さい',
-  // 部品は同じで、ショーケースの見本の中身や幅が違うもの
+  // どれも部品は同じで、ショーケースの見本の中身や幅が違うもの
   calendar: '見本の囲みの有無',
   'command-palette': '見本のボタンのアイコンの有無',
   divider: '見本の幅',

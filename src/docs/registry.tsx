@@ -258,7 +258,7 @@ const REACT_ENTRIES: Entry[] = [
         html(
           'tl-button',
           { iconOnly: true, 'aria-label': label, variant, ...omit(changed, 'label', 'variant') },
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">\n  <path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7ZM10 20.5h4" />\n</svg>',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">\n  <path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7ZM10 20.5h4" />\n</svg>',
         ),
     },
   },
@@ -405,16 +405,19 @@ const REACT_ENTRIES: Entry[] = [
       text('label', '利用規約に同意する', 'ラベル'),
       text('description', '', '補足の説明'),
       text('error', '', 'エラー文'),
+      bool('defaultChecked', '最初からオンにする'),
       bool('indeterminate', '一部選択の状態にする'),
       disabled,
     ],
     props: [{ name: 'onCheckedChange', type: '(checked: boolean) => void', description: '切り替わったときに呼ばれる' }],
     keys: [['Space', '切り替える']],
-    render: (props, lib) => <lib.Checkbox {...props} />,
+    // 最初の状態は描いたあとに変えられないので、切り替えたら作り直す
+    render: (props, lib) => <lib.Checkbox key={String(props.defaultChecked)} {...props} />,
     code: (changed, { label }) => jsx('Checkbox', { label, ...omit(changed, 'label'), onCheckedChange: raw('setAgreed') }),
     element: {
       file: 'tl-checkbox',
-      html: (changed, { label }) => html('tl-checkbox', { name: 'agree', ...omit(changed, 'label') }, escapeHtml(label)),
+      html: (changed, { label, defaultChecked }) =>
+        html('tl-checkbox', { name: 'agree', checked: defaultChecked, ...omit(changed, 'label', 'defaultChecked') }, escapeHtml(label)),
     },
   },
   {
@@ -436,11 +439,8 @@ const REACT_ENTRIES: Entry[] = [
       { name: 'onCheckedChange', type: '(checked: boolean) => void', description: '切り替わったときに呼ばれる' },
     ],
     keys: [['Space', '切り替える']],
-    render: (props, lib) => (
-      <div className={props.variant === 'card' ? 'dx-narrow' : undefined}>
-        <lib.Switch {...props} defaultChecked />
-      </div>
-    ),
+    render: (props, lib) =>
+      props.variant === 'card' ? <div className="dx-narrow"><lib.Switch {...props} defaultChecked /></div> : <lib.Switch {...props} defaultChecked />,
     code: (changed, { label }) =>
       jsx('Switch', { label, defaultChecked: true, ...omit(changed, 'label'), onCheckedChange: raw('setNotify') }),
     element: {

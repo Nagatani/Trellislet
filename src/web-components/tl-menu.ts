@@ -399,8 +399,13 @@ export class TlMenu extends TlElement {
           this.open = true;
         },
       },
-      h('slot', { name: 'icon' }, iconOnly && icon('more')),
-      !iconOnly && [label, icon('chevron-down')]),
+      iconOnly
+        ? h('slot', { name: 'icon' }, icon('more'))
+        : [
+            this.has('icon') && h('span', { class: 'tl-button__icon' }, h('slot', { name: 'icon' })),
+            label,
+            h('span', { class: 'tl-button__icon' }, icon('chevron-down')),
+          ]),
       open && h('div', {
         id: 'menu', role: 'menu', popover: 'manual', class: 'tl-menu__list', part: 'list', 'data-size': size, 'aria-labelledby': 'trigger',
         onkeydown: (event: KeyboardEvent) => this.onKeyDown(event),

@@ -238,7 +238,7 @@ export class TlSelect extends TlFormElement {
   static override data = { options: [] };
   static override styles = `${styles}
 :host { display: block; }
-::slotted(svg) { flex: none; width: 1.15em; height: 1.15em; }`;
+::slotted(svg) { flex: none; width: 1em; height: 1em; }`;
 
   declare value: string;
   declare label: string;

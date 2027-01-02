@@ -226,3 +226,9 @@ it('tl-progress は value がなければ不定の表示になる', () => {
   el.value = 30;
   expect(inner(el, '[role="progressbar"]').getAttribute('aria-valuenow')).toBe('30');
 });
+
+it('部品のアイコンは、渡した線の太さで描く', () => {
+  const el = mount<HTMLElement>('<tl-checkbox checked>同意する</tl-checkbox>');
+  const marks = [...el.shadowRoot!.querySelectorAll('.tl-checkbox__box > svg')];
+  expect(marks.map((svg) => svg.getAttribute('stroke-width'))).toEqual(['3', '3']);
+});
