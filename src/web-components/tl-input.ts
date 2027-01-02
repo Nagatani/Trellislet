@@ -202,6 +202,7 @@ export class TlInput extends TlFormElement {
     type: 'text',
     name: '',
     autocomplete: '',
+    inputmode: '',
     maxlength: '',
     pattern: '',
     variant: 'outline',
@@ -291,7 +292,7 @@ export class TlInput extends TlFormElement {
     input.readOnly = this.readonly;
     input.required = this.required;
     input.placeholder = this.placeholder || ' ';
-    for (const name of ['autocomplete', 'maxlength', 'pattern']) {
+    for (const name of ['autocomplete', 'inputmode', 'maxlength', 'pattern']) {
       setAttribute(input, name, this.getAttribute(name));
     }
     this.forwardAria(input);

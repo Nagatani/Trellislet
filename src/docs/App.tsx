@@ -54,9 +54,13 @@ function Nav({ route, onNavigate }: { route: string; onNavigate?: () => void }) 
       <section>
         <h2 className="dx-nav-title">画面のひな形</h2>
         <ul className="dx-nav">
-          {TEMPLATES.map(({ name, label }) => link(`templates/${name}`, label))}
+          {TEMPLATES.filter(({ kind }) => kind === 'screen').map(({ name, label }) => link(`templates/${name}`, label))}
           {link('templates/application', '稟議書の例')}
         </ul>
+      </section>
+      <section>
+        <h2 className="dx-nav-title">入力欄の型</h2>
+        <ul className="dx-nav">{TEMPLATES.filter(({ kind }) => kind === 'fields').map(({ name, label }) => link(`templates/${name}`, label))}</ul>
       </section>
       {CATEGORIES.map((category) => (
         <section key={category}>
@@ -135,9 +139,9 @@ export function App() {
         onSelect: () => void import('../guidelines/inspector').then(({ startInspector }) => startInspector()),
       },
       { id: 'guide', label: '使い分けガイド', group: '表示', keywords: 'guideline 部品 選び方 規則 迷う', onSelect: () => navigate('guide') },
-      ...TEMPLATES.map(({ name, label }) => ({
+      ...TEMPLATES.map(({ name, kind, label }) => ({
         id: `template-${name}`,
-        label: `${label}のひな形`,
+        label: kind === 'screen' ? `${label}のひな形` : `${label}の入力欄`,
         group: 'テンプレート',
         icon: <GridIcon />,
         keywords: `template ${name}`,
@@ -171,7 +175,7 @@ export function App() {
   );
 
   // 飾りのない画面だけの表示。狭い画面での見え方を確かめるときに使う
-  if (template && route.startsWith('screens/')) return <TemplatePreview template={template} />;
+  if (template && route.startsWith('screens/')) return <TemplatePreview key={template.name} template={template} />;
 
   const modeLabel = mode === 'dark' ? 'ライトモードにする' : 'ダークモードにする';
   return (

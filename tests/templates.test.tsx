@@ -44,7 +44,7 @@ const PEOPLE: Member[] = ['一', '二', '三'].map((name, index) => ({ id: Strin
 
 describe('ひな形', () => {
   it('目録とファイルが一致し、すべての画面を見本で試せる', () => {
-    const files = readdirSync('src/templates').filter((name) => name.endsWith('Screen.tsx')).map((name) => name.replace('.tsx', ''));
+    const files = readdirSync('src/templates').filter((name) => name.endsWith('.tsx')).map((name) => name.replace('.tsx', ''));
     expect(TEMPLATES.map(({ file }) => file).sort()).toEqual(files.sort());
     expect(Object.keys(STATES)).toEqual(TEMPLATES.map(({ name }) => name));
   });

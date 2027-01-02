@@ -47,9 +47,9 @@ export function formatDate(value: string, options: Intl.DateTimeFormatOptions, e
 /** `2026/4/1`、`20260401`、`2026年4月1日`、`令和8年4月1日`、`R8.4.1` を `2026-04-01` にする。 */
 export function parseDate(text: string): string | undefined {
   const plain = text.normalize('NFKC').trim().replace('元年', '1年');
-  const eras: Record<string, number> = { 令和: 2018, r: 2018, 平成: 1988, h: 1988, 昭和: 1925, s: 1925 };
+  const eras: Record<string, number> = { 令和: 2018, r: 2018, 平成: 1988, h: 1988, 昭和: 1925, s: 1925, 大正: 1911, t: 1911, 明治: 1867, m: 1867 };
   const [, era = '', year, month, day] =
-    plain.match(/^(令和|平成|昭和|[rhs])?\s*(\d{1,4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?$/i) ??
+    plain.match(/^(令和|平成|昭和|大正|明治|[rhstm])?\s*(\d{1,4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?$/i) ??
     plain.match(/^()(\d{4})(\d{2})(\d{2})$/) ??
     [];
   if (!year || (!era && year.length < 4)) return undefined;
