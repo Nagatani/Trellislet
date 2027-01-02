@@ -671,7 +671,7 @@
     border-radius: 0;
   }
 
-  .dx-screen > .screen {
+  .dx-screen > * {
     padding-inline: 0;
   }
 

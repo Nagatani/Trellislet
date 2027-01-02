@@ -177,6 +177,19 @@ ${html('tl-command-palette', {
     html: (changed, { label, era }) =>
       html('tl-date-picker', { label, name: 'date', value: '2026-04-01', era, ...omit(changed, 'label', 'era') }),
   },
+  stack: { file: 'tl-stack', html: (changed) => html('tl-stack', changed, '<tl-card size="sm">下書き</tl-card>\n<tl-card size="sm">確認中</tl-card>\n<tl-card size="sm">承認済み</tl-card>') },
+  inline: {
+    file: 'tl-inline',
+    html: (changed) => html('tl-inline', changed, '<tl-button>申請する</tl-button>\n<tl-button variant="outline">入力に戻る</tl-button>\n<tl-text>提出の締め切りは 4 月 30 日です。</tl-text>'),
+  },
+  grid: {
+    file: 'tl-grid',
+    html: (changed) => html('tl-grid', { column: 'sm', ...changed }, '<tl-stat label="売上" value="1,284,000" unit="円"></tl-stat>\n<tl-stat label="注文" value="312" unit="件"></tl-stat>\n<tl-stat label="返品" value="4" unit="件"></tl-stat>'),
+  },
+  container: {
+    file: 'tl-container',
+    html: (changed) => html('tl-container', { size: 'sm', ...changed }, '<tl-page-header heading="設定" heading-level="2"></tl-page-header>\n<tl-card>通知の設定</tl-card>\n<tl-card>アカウント</tl-card>'),
+  },
   'date-range-picker': {
     file: 'tl-date-range-picker',
     html: (changed, { label }) =>

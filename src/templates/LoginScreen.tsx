@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Alert, Button, Card, Link, PageHeader, TextInput } from '../components';
+import { Alert, Button, Card, Container, Link, PageHeader, Stack, TextInput } from '../components';
 import { wait } from './useLoad';
-import './screens.css';
 
 export interface LoginScreenProps {
   /** ログインの処理。失敗したら例外を投げる。成功した後の画面の移動も、ここで行う。 */
@@ -38,48 +37,49 @@ export function LoginScreen({ signIn = () => wait(), resetHref = '#' }: LoginScr
   };
 
   return (
-    <div className="screen screen-narrow">
+    <Container size="sm">
       <PageHeader title="ログイン" />
       <Card>
         <form
-          className="screen-stack"
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
             if (!sending) void submit();
           }}
         >
-          {failed && (
-            <Alert variant="danger" title="ログインできませんでした">
-              メールアドレスとパスワードを確かめて、もう一度お試しください。
-            </Alert>
-          )}
-          <TextInput
-            id="login-email"
-            label="メールアドレス"
-            type="email"
-            autoComplete="username"
-            required
-            value={email}
-            onValueChange={setEmail}
-            error={checked ? emailError : undefined}
-          />
-          <TextInput
-            id="login-password"
-            label="パスワード"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onValueChange={setPassword}
-            error={checked ? passwordError : undefined}
-          />
-          <Button type="submit" fullWidth loading={sending}>
-            ログイン
-          </Button>
-          <Link href={resetHref}>パスワードを忘れた場合</Link>
+          <Stack>
+            {failed && (
+              <Alert variant="danger" title="ログインできませんでした">
+                メールアドレスとパスワードを確かめて、もう一度お試しください。
+              </Alert>
+            )}
+            <TextInput
+              id="login-email"
+              label="メールアドレス"
+              type="email"
+              autoComplete="username"
+              required
+              value={email}
+              onValueChange={setEmail}
+              error={checked ? emailError : undefined}
+            />
+            <TextInput
+              id="login-password"
+              label="パスワード"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onValueChange={setPassword}
+              error={checked ? passwordError : undefined}
+            />
+            <Button type="submit" fullWidth loading={sending}>
+              ログイン
+            </Button>
+            <Link href={resetHref}>パスワードを忘れた場合</Link>
+          </Stack>
         </form>
       </Card>
-    </div>
+    </Container>
   );
 }

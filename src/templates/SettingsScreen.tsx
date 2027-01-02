@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Button, Card, ConfirmDialog, PageHeader, Select, Switch, Tabs, TextInput, useToast } from '../components';
+import { Button, Card, ConfirmDialog, Container, Grid, PageHeader, Select, Stack, Switch, Tabs, TextInput, useToast } from '../components';
 import { wait } from './useLoad';
-import './screens.css';
 
 export interface Profile {
   name: string;
@@ -68,11 +67,11 @@ function ProfileForm({ profile, save }: { profile: Profile; save: (profile: Prof
           </Button>
         }
       >
-        <div className="screen-fields">
+        <Grid align="start">
           <TextInput label="表示名" required value={draft.name} onValueChange={(name) => set({ name })} error={nameError} />
           <TextInput label="メールアドレス" type="email" autoComplete="email" value={draft.email} onValueChange={(email) => set({ email })} />
           <Select label="タイムゾーン" options={TIMEZONES} value={draft.timezone} onValueChange={(timezone) => set({ timezone })} />
-        </div>
+        </Grid>
       </Card>
     </form>
   );
@@ -93,7 +92,7 @@ function Notices({ save }: { save: (id: string, enabled: boolean) => Promise<voi
   };
   return (
     <Card title="通知" headingLevel={2} description="変更はすぐに反映されます">
-      <div className="screen-stack">
+      <Stack>
         {NOTICES.map(({ id, label, description }) => (
           <Switch
             key={id}
@@ -104,7 +103,7 @@ function Notices({ save }: { save: (id: string, enabled: boolean) => Promise<voi
             onCheckedChange={(next) => void change(id, next)}
           />
         ))}
-      </div>
+      </Stack>
     </Card>
   );
 }
@@ -145,7 +144,7 @@ export function SettingsScreen({
   deleteAccount = () => wait(),
 }: SettingsScreenProps) {
   return (
-    <div className="screen screen-medium">
+    <Container size="md">
       <PageHeader title="設定" />
       <Tabs
         label="設定の種類"
@@ -155,6 +154,6 @@ export function SettingsScreen({
           { value: 'account', label: 'アカウント', content: <Account remove={deleteAccount} /> },
         ]}
       />
-    </div>
+    </Container>
   );
 }

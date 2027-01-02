@@ -2,7 +2,7 @@
 
 外部の UI ライブラリや CSS フレームワークに頼らない UI 部品集です。必要なファイルだけを自分のプロジェクトにコピーして使います。
 
-- **62 種の部品**を、React（2 形式）と Web Components の **3 つの形式すべて**で使える。見積書や稟議書を組める帳票の部品も含む
+- **66 種の部品**を、React（2 形式）と Web Components の **3 つの形式すべて**で使える。見積書や稟議書を組める帳票の部品も含む
 - どの形式でも同じ見た目
 - **8 テーマ × ライト / ダーク**を属性だけで切り替え
 - 部品が使うアイコンを、**6 種のセット**からまとめて切り替え
@@ -410,7 +410,7 @@ setIcons(retroIcons);
 
 ## ガイドラインの検査
 
-`src/guidelines/` に、部品を使って画面を作るときの規則 22 種と、62 種の部品の使い分けをまとめています。`check()` は、利用側のコードが規則に沿っているかを調べます。部品を使うだけなら不要です。
+`src/guidelines/` に、部品を使って画面を作るときの規則 22 種と、66 種の部品の使い分けをまとめています。`check()` は、利用側のコードが規則に沿っているかを調べます。部品を使うだけなら不要です。
 
 ```ts
 import { check, renderGuide } from 'trellislet/guidelines';
@@ -493,6 +493,7 @@ if (import.meta.env.DEV) {
 | 分類 | 部品 |
 | --- | --- |
 | 基本・アクション | Button、IconButton（`<tl-button icon-only>`）、Badge、Tag、Avatar、ButtonGroup、Menu、Link、Kbd、Divider、IconSetProvider（`setIcons()`） |
+| 並びと余白 | Stack（縦）、Inline（横）、Grid（格子）、Container（画面の外枠） |
 | 文字 | Heading（見出し）、Text（本文・強調）、Prose（文章） |
 | フォーム | TextInput（`<tl-input>`）、Textarea、Select、Checkbox、Switch、RadioGroup、Slider、NumberInput、Combobox、TagInput、Calendar、DatePicker、DateRangePicker、TimeInput、FileUpload、PinInput、SegmentedControl、FormSection、ErrorSummary |
 | フィードバック | Modal、Drawer、Toast、Tooltip、Alert、Skeleton、ProgressBar（`<tl-progress>`）、Banner、ConfirmDialog、Popover、EmptyState、Spinner |

@@ -1,6 +1,8 @@
-import { Alert, Badge, Button, Card, DataTable, EmptyState, PageHeader, ProgressBar, Stat, type DataTableColumn } from '../components';
+import {
+  Alert, Badge, Button, Card, Container, DataTable, EmptyState, Grid, PageHeader, ProgressBar, Stat,
+  type DataTableColumn,
+} from '../components';
 import { useLoad, wait } from './useLoad';
-import './screens.css';
 
 interface Sale {
   id: string;
@@ -58,7 +60,7 @@ export function DashboardScreen({ load = loadSample }: DashboardScreenProps) {
   const { data, loading, failed, reload } = useLoad(load);
   if (failed) {
     return (
-      <div className="screen">
+      <Container>
         <PageHeader title="今月の状況" />
         <Alert
           variant="danger"
@@ -71,23 +73,23 @@ export function DashboardScreen({ load = loadSample }: DashboardScreenProps) {
         >
           通信の状態を確かめてください。
         </Alert>
-      </div>
+      </Container>
     );
   }
   return (
-    <div className="screen" aria-busy={loading}>
+    <Container aria-busy={loading}>
       <PageHeader title="今月の状況" description="前の月の同じ日までと比べています。" />
-      <div className="screen-stats">
+      <Grid column="sm">
         {(data?.stats ?? ['売上', '注文', '返品'].map((label) => ({ label, value: '' }))).map((stat) => (
           <Stat key={stat.label} {...stat} loading={loading} />
         ))}
-      </div>
+      </Grid>
       {data?.notices.map(({ id, title, description }) => (
         <Alert key={id} variant="warning" title={title}>
           {description}
         </Alert>
       ))}
-      <div className="screen-split">
+      <Grid column="aside" gap={5} align="start">
         <Card title="商品ごとの売上" headingLevel={2}>
           <DataTable
             caption="商品ごとの売上"
@@ -102,7 +104,7 @@ export function DashboardScreen({ load = loadSample }: DashboardScreenProps) {
         <Card title="目標" headingLevel={2} loading={loading}>
           {data && <ProgressBar label={data.goal.label} value={data.goal.value} max={data.goal.max} showValue />}
         </Card>
-      </div>
-    </div>
+      </Grid>
+    </Container>
   );
 }

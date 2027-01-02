@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Alert, Button, DescriptionList, EmptyState, ErrorSummary, FormSection, NumberInput, PageHeader, RadioGroup, Stepper, Textarea, TextInput,
+  Alert, Button, Container, DescriptionList, EmptyState, ErrorSummary, FormSection, Inline, NumberInput,
+  PageHeader, RadioGroup, Stack, Stepper, TextInput, Textarea,
 } from '../components';
 import { wait } from './useLoad';
-import './screens.css';
 
 export interface Request {
   title: string;
@@ -78,10 +78,10 @@ export function FormScreen({ submit = () => wait() }: FormScreenProps) {
   };
 
   return (
-    <div className="screen screen-medium">
+    <Container size="md">
       <PageHeader title="経費の申請" description="入力した内容を確かめてから、申請します。" />
       <Stepper steps={STEPS} current={step === 2 ? STEPS.length : step} onStepClick={step === 1 && !sending ? go : undefined} />
-      <div ref={bodyRef} tabIndex={-1} role="group" aria-label={STEPS[step]!.label} className="screen-stack">
+      <Stack ref={bodyRef} tabIndex={-1} role="group" aria-label={STEPS[step]!.label}>
         {step === 0 && (
           <form
             noValidate
@@ -115,9 +115,9 @@ export function FormScreen({ submit = () => wait() }: FormScreenProps) {
             <FormSection title="補足" requirement="optional" headingLevel={2}>
               <Textarea label="理由" value={request.reason} onValueChange={(reason) => set({ reason })} />
             </FormSection>
-            <div className="screen-row">
+            <Inline>
               <Button type="submit">確認へ進む</Button>
-            </div>
+            </Inline>
           </form>
         )}
         {step === 1 && (
@@ -135,14 +135,14 @@ export function FormScreen({ submit = () => wait() }: FormScreenProps) {
                 { term: '理由', description: request.reason || 'なし' },
               ]}
             />
-            <div className="screen-row">
+            <Inline>
               <Button loading={sending} onClick={() => void send()}>
                 申請する
               </Button>
               <Button variant="outline" disabled={sending} onClick={() => go(0)}>
                 入力に戻る
               </Button>
-            </div>
+            </Inline>
           </>
         )}
         {step === 2 && (
@@ -165,7 +165,7 @@ export function FormScreen({ submit = () => wait() }: FormScreenProps) {
             }
           />
         )}
-      </div>
-    </div>
+      </Stack>
+    </Container>
   );
 }

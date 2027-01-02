@@ -70,6 +70,11 @@ export const USAGE: Readonly<Record<string, Usage>> = {
   Stepper: u('順番のある手続きの、今の段階を示す', '自由に行き来する内容 → Tabs'),
   SideNav: u('主な画面への案内を、いつも同じ場所に置く'),
   PageHeader: u('画面の題名と、画面全体への操作'),
+  // 並びと余白
+  Container: u('画面の一番外で、最大の幅と余白を決める', 'カードなど、画面の中のまとまり → Stack'),
+  Stack: u('入力欄や段落など、縦に並べるものの間隔をそろえる', 'FormSection や Card の中身のように、部品が間隔を決めている所'),
+  Inline: u('ボタンや短い項目を横に並べ、入りきらなければ折り返す', '1 つの対象への同格の操作 → ButtonGroup'),
+  Grid: u('同じ重さのカードや数値を、幅に合わせた列に並べる', '行と列に意味がある情報 → DataTable'),
   // 文字と書類
   Heading: u('見出し'),
   Text: u('見出し以外の文字。大きさ・色・太さを選ぶ', '記事などの長い HTML → Prose'),
@@ -89,6 +94,7 @@ export const CHOICES: ReadonlyArray<{ id: string; question: string; hint: string
   { id: 'wait', question: '待ってもらう', hint: '進み具合と、出てくる内容の形が分かるかで決めます。', components: ['Spinner', 'Skeleton', 'ProgressBar'] },
   { id: 'switch', question: '内容を切り替える、順に進める', hint: '順番があるか、別の画面かで決めます。', components: ['Tabs', 'Stepper', 'SideNav', 'Accordion'] },
   { id: 'data', question: '情報を並べて見せる', hint: '1 件か複数件か、何のために見るかで決めます。', components: ['DataTable', 'LedgerTable', 'DescriptionList', 'Stat', 'Timeline'] },
+  { id: 'layout', question: '並べて、間隔をそろえる', hint: '縦か横か、列をそろえるかで決めます。間隔は、関連の強いものほど小さくします。', components: ['Stack', 'Inline', 'Grid', 'Container'] },
   { id: 'label', question: '状態や分類を添える', hint: '利用者が外せるかで決めます。', components: ['Badge', 'Tag'] },
 ];
 

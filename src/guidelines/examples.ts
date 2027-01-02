@@ -704,6 +704,49 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       "as": "描画する要素。文中では span など（Web Components では inline 属性）"
     }
   },
+  "Stack": {
+    "summary": "縦に並べて、間隔をそろえます。関連の強いものは小さい番号、まとまりの間は大きい番号にします。",
+    "react": "<Stack>\n  <TextInput label=\"件名\" />\n  <Textarea label=\"理由\" />\n</Stack>",
+    "element": "<tl-stack>\n  <tl-card size=\"sm\">下書き</tl-card>\n  <tl-card size=\"sm\">確認中</tl-card>\n  <tl-card size=\"sm\">承認済み</tl-card>\n</tl-stack>",
+    "props": {
+      "gap": "間隔。--tl-space-1〜6 の番号",
+      "align": "横の位置",
+      "as": "出力する要素。項目の並びなら ul にして、中に li を置く"
+    }
+  },
+  "Inline": {
+    "summary": "横に並べます。入りきらない分は、次の行へ折り返します。",
+    "react": "<Inline>\n  <Button>申請する</Button>\n  <Button variant=\"outline\">入力に戻る</Button>\n</Inline>",
+    "element": "<tl-inline>\n  <tl-button>申請する</tl-button>\n  <tl-button variant=\"outline\">入力に戻る</tl-button>\n  <tl-text>提出の締め切りは 4 月 30 日です。</tl-text>\n</tl-inline>",
+    "props": {
+      "gap": "間隔。--tl-space-1〜6 の番号",
+      "align": "縦の位置",
+      "justify": "横の位置",
+      "as": "出力する要素。項目の並びなら ul にして、中に li を置く"
+    }
+  },
+  "Grid": {
+    "summary": "同じ幅の列に並べます。列の数は、置いた場所の幅に合わせて変わります。",
+    "react": "<Grid column=\"sm\">\n  <Stat label=\"売上\" value=\"1,284,000\" unit=\"円\" />\n  <Stat label=\"注文\" value=\"312\" unit=\"件\" />\n</Grid>",
+    "element": "<tl-grid column=\"sm\">\n  <tl-stat label=\"売上\" value=\"1,284,000\" unit=\"円\"></tl-stat>\n  <tl-stat label=\"注文\" value=\"312\" unit=\"件\"></tl-stat>\n  <tl-stat label=\"返品\" value=\"4\" unit=\"件\"></tl-stat>\n</tl-grid>",
+    "props": {
+      "column": "1 列の最小の幅。aside は、主な内容と添える内容の 2 列",
+      "gap": "間隔。--tl-space-1〜6 の番号",
+      "align": "縦の位置",
+      "as": "出力する要素。項目の並びなら ul にして、中に li を置く"
+    }
+  },
+  "Container": {
+    "summary": "読みやすい最大幅と余白を決め、中のまとまりを縦に並べます。1 つの画面の一番外に 1 つ置きます。",
+    "react": "<Container as=\"main\" size=\"md\">\n  <PageHeader title=\"設定\" />\n  <Card>…</Card>\n</Container>",
+    "element": "<tl-container size=\"sm\">\n  <tl-page-header heading=\"設定\" heading-level=\"2\"></tl-page-header>\n  <tl-card>通知の設定</tl-card>\n  <tl-card>アカウント</tl-card>\n</tl-container>",
+    "props": {
+      "size": "最大の幅（26rem・48rem・72rem）",
+      "gap": "まとまりの間隔。--tl-space-1〜6 の番号",
+      "flush": "上下の余白をなくす",
+      "as": "出力する要素。画面の主な内容なら main"
+    }
+  },
   "Prose": {
     "summary": "記事や規約など、素の HTML をまとめて整えます。Markdown から作った HTML にもそのまま使えます。",
     "react": "<Prose>\n  <h2>活版印刷のはじまり</h2>\n  <p>金属の<mark>活字を組んで刷る</mark>方法は、15 世紀に広まりました。文字の大きさは<em>号数</em>で呼ばれ、<a href=\"#/components/prose\">今の組版</a>にも名残があります。</p>\n  <h3>用語</h3>\n  <ul>\n    <li><strong>字送り</strong>：隣の文字までの距離</li>\n    <li><ruby>行間<rt>ぎょうかん</rt></ruby>：行と行のあいだ</li>\n  </ul>\n  <blockquote><p>読みやすさは、余白で決まる。</p></blockquote>\n  <table>\n    <thead><tr><th>号数</th><th>ポイント</th></tr></thead>\n    <tbody><tr><td>五号</td><td>10.5</td></tr><tr><td>四号</td><td>13.75</td></tr></tbody>\n  </table>\n  <p>CSS では <code>line-height</code> で指定します。</p>\n</Prose>",

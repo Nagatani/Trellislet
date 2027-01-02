@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import {
-  Alert, Badge, Button, Card, DataTable, EmptyState, Link, PageHeader, SegmentedControl, useToast, type DataTableColumn, type RowKey,
+  Alert, Badge, Button, Card, Container, DataTable, EmptyState, Link, PageHeader, SegmentedControl, Stack,
+  useToast, type DataTableColumn, type RowKey,
 } from '../components';
 import { useLoad, wait } from './useLoad';
-import './screens.css';
 
 export interface Member {
   id: string;
@@ -105,7 +105,7 @@ export function ListScreen({
   ];
 
   return (
-    <div className="screen">
+    <Container>
       <PageHeader title="メンバー" description="このプロジェクトを見られる人の一覧です。" actions={<Button onClick={onCreate}>メンバーを招待</Button>} />
       {failed ? (
         <Alert
@@ -123,7 +123,7 @@ export function ListScreen({
         <EmptyState variant="outline" title="メンバーはまだいません" description="右上の「メンバーを招待」から、一緒に使う人を加えられます。" />
       ) : (
         <Card>
-          <div className="screen-stack">
+          <Stack>
             <div>
               <SegmentedControl label="状態" options={FILTERS} value={filter} onValueChange={changeFilter} />
             </div>
@@ -161,9 +161,9 @@ export function ListScreen({
                 />
               }
             />
-          </div>
+          </Stack>
         </Card>
       )}
-    </div>
+    </Container>
   );
 }
