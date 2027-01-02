@@ -10,7 +10,7 @@ import type { LedgerColumn, TreeNode } from '../components';
 import {
   bool, disabled, num, omit, select, size, text, useStateCode, type Control, type Entry, type Values,
 } from './lib/entry';
-import { escapeHtml, html, jsx, raw, type Attributes } from './lib/markup';
+import { escapeHtml, html, json, jsx, raw, type Attributes } from './lib/markup';
 import type { Lib } from './state';
 
 const ACTIONS = '基本・アクション';
@@ -18,6 +18,7 @@ const FORMS = 'フォーム';
 export const LAYOUT = '並びと余白';
 const FEEDBACK = 'フィードバック';
 const DATA = 'ナビゲーション・データ';
+const CHARTS = 'グラフ';
 export const DOCUMENTS = '帳票・書類';
 export const TYPOGRAPHY = '文字';
 
@@ -58,6 +59,23 @@ const valueProps = (type: string) => [
 const asProp = { name: 'as', type: 'string', description: '出力する要素。項目の並びなら ul にして、中に li を置く' };
 
 const SETS = { standard: undefined, modern: modernIcons, organic: organicIcons, retro: retroIcons, cyberpunk: cyberpunkIcons, wa: waIcons, showa: showaIcons };
+
+const MONTHS = ['4月', '5月', '6月', '7月', '8月', '9月'];
+const SALES = [{ name: '店舗', values: [120, 98, 134, 142, 118, 156] }, { name: '通販', values: [64, 72, 70, 88, 97, 103] }];
+const RANKING = ['ウールの毛布', '木のスツール', 'リネンのカーテン', '陶器のマグ'];
+const TREND = [98, 104, 101, 112, 109, 120, 128];
+const chartCode = (categories: string[], series: object[]) => ({ categories: raw(JSON.stringify(categories)), series: raw(JSON.stringify(series)) });
+const chartHtml = (categories: string[], series: object[]) => ({ categories: JSON.stringify(categories), series: json(series) });
+const chartControls = [size, bool('hideCaption', '題名を見た目から隠し、読み上げだけに残す'), bool('hideTable', '「表で見る」を付けない')];
+const chartProps = [
+  { name: 'caption / categories', type: 'string / string[]', description: '題名と、横軸の名前（必須）' },
+  { name: 'series', type: 'ChartSeries[]', description: 'name / values（ない所は null）/ color（1〜8。省くと並び順）（必須）' },
+  { name: 'unit / format', type: 'string / (value: number) => string', description: '値の単位と書き方' },
+  { name: 'reference', type: '{ label, value }', description: '目標や平均など、比べる基準の線' },
+  { name: 'categoryLabel', type: 'string', description: '表の 1 列目の見出し' },
+];
+const CHART_KEYS: Array<[string, string]> = [['← → ↑ ↓', '隣の値を読む'], ['Home / End', '最初・最後の値を読む'], ['Esc', '値の表示を消す']];
+const barData = ({ direction }: Values) => (direction === 'horizontal' ? [RANKING, [{ name: '売上', values: [361, 504, 283, 136] }]] : [MONTHS, SALES]) as [string[], typeof SALES];
 
 const KINDS = ['備品', '交通費'].map((value) => ({ value, label: value }));
 
@@ -619,6 +637,45 @@ ${jsx('ErrorSummary', { ...filled(changed), errors: raw('errors'), focusKey: raw
     render: (props, lib) => <div className="dx-narrow"><lib.Stat {...(props as { label: string; value: string })} /></div>,
     code: (_, all) => jsx('Stat', filled(all)),
     element: { file: 'tl-stat', html: (_, all) => html('tl-stat', { ...filled(all), style: 'width: 18rem' }) },
+  },
+  // ---------- グラフ
+  {
+    id: 'sparkline', name: 'Sparkline', jp: '小さな推移', category: CHARTS,
+    summary: '数値の横に添える、軸のない小さなグラフです。増減の形だけを見せます。値を読んでほしいときは LineChart を使います。',
+    controls: [
+      select('variant', ['line', 'area', 'bar'], 'line', '線、塗り、棒'), size, num('color', 1, 1, 8, 'グラフの色の番号'),
+      bool('fullWidth', '置いた場所の幅いっぱいに広げる'), text('unit', '万円', '値の単位。読み上げに使う'),
+    ],
+    props: [{ name: 'label / values', type: 'string / (number | null)[]', description: '何の値かと、古い順の値（必須）' }, { name: 'format', type: '(value: number) => string', description: '値の書き方' }],
+    render: (props, lib) => <div className="dx-narrow"><lib.Sparkline {...props} label="売上の推移" values={TREND} /></div>,
+    code: (changed) => jsx('Sparkline', { label: '売上の推移', values: raw(JSON.stringify(TREND)), unit: '万円', ...changed }),
+    element: { file: 'tl-sparkline', html: (changed) => html('tl-sparkline', { label: '売上の推移', values: JSON.stringify(TREND), unit: '万円', ...changed }) },
+  },
+  {
+    id: 'bar-chart', name: 'BarChart', jp: '棒グラフ', category: CHARTS,
+    summary: '項目どうしの量を、棒の長さで比べます。縦軸は必ず 0 から始まります。名前が長いときは横向きにし、大きい順に並べます。',
+    controls: [
+      select('direction', ['vertical', 'horizontal'], 'vertical', '棒を伸ばす向き'), bool('stacked', '積み上げて、合計と内訳を見せる'),
+      bool('showValues', '棒の先に値を書く（12 本まで）'), bool('patterns', '色に模様を重ねる。白黒の印刷に使う'), ...chartControls,
+    ],
+    props: chartProps,
+    keys: CHART_KEYS,
+    render: (props, lib) => {
+      const [categories, series] = barData(props);
+      return <div className="dx-wide"><lib.BarChart {...props} caption="売上" unit="万円" categoryLabel={props.direction === 'horizontal' ? '商品' : '月'} categories={categories} series={series} /></div>;
+    },
+    code: (changed, all) => jsx('BarChart', { caption: '売上', unit: '万円', categoryLabel: all.direction === 'horizontal' ? '商品' : '月', ...chartCode(...barData(all)), ...changed }),
+    element: { file: 'tl-bar-chart', html: (changed, all) => html('tl-bar-chart', { caption: '売上', unit: '万円', categoryLabel: all.direction === 'horizontal' ? '商品' : '月', ...chartHtml(...barData(all)), ...changed }) },
+  },
+  {
+    id: 'line-chart', name: 'LineChart', jp: '折れ線グラフ', category: CHARTS,
+    summary: '時間に沿った変化を、線の傾きで見せます。系列は色だけでなく、線の種類と名前でも見分けられます。',
+    controls: [bool('zero', '縦軸を 0 から始める'), ...chartControls],
+    props: chartProps,
+    keys: CHART_KEYS,
+    render: (props, lib) => <div className="dx-wide"><lib.LineChart {...props} caption="売上の推移" unit="万円" categoryLabel="月" categories={MONTHS} series={SALES} reference={{ label: '店舗の目標', value: 130 }} /></div>,
+    code: (changed) => jsx('LineChart', { caption: '売上の推移', unit: '万円', categoryLabel: '月', ...chartCode(MONTHS, SALES), reference: raw("{ label: '店舗の目標', value: 130 }"), ...changed }),
+    element: { file: 'tl-line-chart', html: (changed) => html('tl-line-chart', { caption: '売上の推移', unit: '万円', categoryLabel: '月', ...chartHtml(MONTHS, SALES), reference: '{"label":"店舗の目標","value":130}', ...changed }) },
   },
   // ---------- 帳票・書類
   {

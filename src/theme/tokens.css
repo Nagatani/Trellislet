@@ -10,6 +10,7 @@
  * - 属性を省略すると minimal / light になる。
  * - data-theme と data-mode は同じ要素に付ける。html 以外の要素に付ければ部分適用もできる。
  * - すべて :where() で詳細度 0 にしてあるので、利用側は :root { --tl-accent: ... } だけで上書きできる。
+ * - グラフの色は、--tl-chart-1〜8（分類。番号の順に使う）、--tl-chart-seq-1〜5（少ない → 多い）、--tl-chart-div-1〜5（負 → 正。3 が中間）。
  * - 色は tests/contrast.test.ts が 全テーマ × 明暗のコントラスト比を検査する（16 進表記を保つこと）。
  */
 
@@ -169,6 +170,25 @@
   --tl-info-soft: #e6f0fd;
   --tl-info-text: #0a56ba;
 
+  --tl-chart-1: #465dc2;
+  --tl-chart-2: #b1407f;
+  --tl-chart-3: #579216;
+  --tl-chart-4: #864907;
+  --tl-chart-5: #0e8895;
+  --tl-chart-6: #9c710c;
+  --tl-chart-7: #8c54bb;
+  --tl-chart-8: #bb4130;
+  --tl-chart-seq-1: #4688e9;
+  --tl-chart-seq-2: #2b6dcb;
+  --tl-chart-seq-3: #0b52ad;
+  --tl-chart-seq-4: #003b85;
+  --tl-chart-seq-5: #00265b;
+  --tl-chart-div-1: #853400;
+  --tl-chart-div-2: #d66427;
+  --tl-chart-div-3: #858a91;
+  --tl-chart-div-4: #298de6;
+  --tl-chart-div-5: #04528f;
+
   --tl-shadow-control: 0 1px 1px rgb(0 0 0 / 0.04);
   --tl-shadow-control-active: none;
   --tl-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
@@ -215,6 +235,25 @@
   --tl-on-info: #03162f;
   --tl-info-soft: #14294a;
   --tl-info-text: #93c0ff;
+
+  --tl-chart-1: #7f9cfe;
+  --tl-chart-2: #e477b0;
+  --tl-chart-3: #81bb51;
+  --tl-chart-4: #b66401;
+  --tl-chart-5: #0fa3b2;
+  --tl-chart-6: #ca920a;
+  --tl-chart-7: #b37fe2;
+  --tl-chart-8: #e97360;
+  --tl-chart-seq-1: #2c69c0;
+  --tl-chart-seq-2: #4b88e2;
+  --tl-chart-seq-3: #6fa8fd;
+  --tl-chart-seq-4: #a5c9ff;
+  --tl-chart-seq-5: #dbe9fe;
+  --tl-chart-div-1: #ff9869;
+  --tl-chart-div-2: #b04b07;
+  --tl-chart-div-3: #676b72;
+  --tl-chart-div-4: #096dbb;
+  --tl-chart-div-5: #7cbcfd;
 
   --tl-shadow-control: none;
   --tl-shadow-control-active: none;
@@ -282,6 +321,25 @@
   --tl-info-soft: #e2ebfa;
   --tl-info-text: #2b559b;
 
+  --tl-chart-1: #055c5c;
+  --tl-chart-2: #c0626e;
+  --tl-chart-3: #4871b8;
+  --tl-chart-4: #7d7107;
+  --tl-chart-5: #96497c;
+  --tl-chart-6: #3d8444;
+  --tl-chart-7: #7b61af;
+  --tl-chart-8: #a25e13;
+  --tl-chart-seq-1: #149496;
+  --tl-chart-seq-2: #077a7b;
+  --tl-chart-seq-3: #006061;
+  --tl-chart-seq-4: #044748;
+  --tl-chart-seq-5: #003031;
+  --tl-chart-div-1: #7a2f00;
+  --tl-chart-div-2: #bc6841;
+  --tl-chart-div-3: #7a8584;
+  --tl-chart-div-4: #4486c7;
+  --tl-chart-div-5: #004b85;
+
   --tl-shadow-control: 0 2px 6px rgb(28 75 80 / 0.1);
   --tl-shadow-control-active: 0 1px 2px rgb(28 75 80 / 0.12);
   --tl-shadow-sm: 0 3px 10px rgb(28 75 80 / 0.08);
@@ -328,6 +386,25 @@
   --tl-on-info: #0a1f42;
   --tl-info-soft: #243a5c;
   --tl-info-text: #b0cbf5;
+
+  --tl-chart-1: #5edada;
+  --tl-chart-2: #e08690;
+  --tl-chart-3: #6c94d7;
+  --tl-chart-4: #95892f;
+  --tl-chart-5: #e498c8;
+  --tl-chart-6: #66a76a;
+  --tl-chart-7: #a891dc;
+  --tl-chart-8: #c58449;
+  --tl-chart-seq-1: #0a8d8f;
+  --tl-chart-seq-2: #1baaac;
+  --tl-chart-seq-3: #46c6c7;
+  --tl-chart-seq-4: #8edcdc;
+  --tl-chart-seq-5: #aaf9f9;
+  --tl-chart-div-1: #fdb696;
+  --tl-chart-div-2: #b46b49;
+  --tl-chart-div-3: #778181;
+  --tl-chart-div-4: #4681bb;
+  --tl-chart-div-5: #a0cefd;
 
   --tl-shadow-control: 0 2px 6px rgb(0 0 0 / 0.25);
   --tl-shadow-control-active: 0 1px 2px rgb(0 0 0 / 0.3);
@@ -395,6 +472,25 @@
   --tl-info-soft: #cdd9ff;
   --tl-info-text: #002bc7;
 
+  --tl-chart-1: #4756f9;
+  --tl-chart-2: #c30362;
+  --tl-chart-3: #4b8f02;
+  --tl-chart-4: #824c05;
+  --tl-chart-5: #077980;
+  --tl-chart-6: #d01400;
+  --tl-chart-7: #8747f3;
+  --tl-chart-8: #886c0a;
+  --tl-chart-seq-1: #2f75fe;
+  --tl-chart-seq-2: #0056ef;
+  --tl-chart-seq-3: #0043c0;
+  --tl-chart-seq-4: #003193;
+  --tl-chart-seq-5: #002068;
+  --tl-chart-div-1: #762e02;
+  --tl-chart-div-2: #cd5609;
+  --tl-chart-div-3: #7c8087;
+  --tl-chart-div-4: #0482df;
+  --tl-chart-div-5: #014980;
+
   --tl-shadow-control: 3px 3px 0 #000000;
   --tl-shadow-control-active: 1px 1px 0 #000000;
   --tl-shadow-sm: 4px 4px 0 #000000;
@@ -442,6 +538,25 @@
   --tl-on-info: #000000;
   --tl-info-soft: #13246b;
   --tl-info-text: #a9bdff;
+
+  --tl-chart-1: #97adfd;
+  --tl-chart-2: #ff6e9e;
+  --tl-chart-3: #68b724;
+  --tl-chart-4: #b46a00;
+  --tl-chart-5: #03b2bc;
+  --tl-chart-6: #fe7661;
+  --tl-chart-7: #a37dff;
+  --tl-chart-8: #bc9610;
+  --tl-chart-seq-1: #306ce2;
+  --tl-chart-seq-2: #4f8afd;
+  --tl-chart-seq-3: #7facfe;
+  --tl-chart-seq-4: #afcbfd;
+  --tl-chart-seq-5: #dce9ff;
+  --tl-chart-div-1: #fea982;
+  --tl-chart-div-2: #bd520a;
+  --tl-chart-div-3: #71757c;
+  --tl-chart-div-4: #0177cc;
+  --tl-chart-div-5: #90c6fe;
 
   --tl-shadow-control: 3px 3px 0 #ffffff;
   --tl-shadow-control-active: 1px 1px 0 #ffffff;
@@ -509,6 +624,25 @@
   --tl-info-soft: #e1ebfa;
   --tl-info-text: #174f9f;
 
+  --tl-chart-1: #4487bf;
+  --tl-chart-2: #914972;
+  --tl-chart-3: #5b5101;
+  --tl-chart-4: #ad7031;
+  --tl-chart-5: #0c8491;
+  --tl-chart-6: #994b35;
+  --tl-chart-7: #7368b0;
+  --tl-chart-8: #347841;
+  --tl-chart-seq-1: #5a86c6;
+  --tl-chart-seq-2: #426cab;
+  --tl-chart-seq-3: #2b5490;
+  --tl-chart-seq-4: #133c77;
+  --tl-chart-seq-5: #00255b;
+  --tl-chart-div-1: #7a340c;
+  --tl-chart-div-2: #bb6e4a;
+  --tl-chart-div-3: #80858c;
+  --tl-chart-div-4: #4d89c4;
+  --tl-chart-div-5: #0c4e84;
+
   --tl-shadow-control: none;
   --tl-shadow-control-active: none;
   --tl-shadow-sm: 0 1px 2px rgb(20 34 60 / 0.08);
@@ -555,6 +689,25 @@
   --tl-on-info: #04162f;
   --tl-info-soft: #1a3154;
   --tl-info-text: #a5c7ff;
+
+  --tl-chart-1: #82c0f6;
+  --tl-chart-2: #cc84aa;
+  --tl-chart-3: #968c3e;
+  --tl-chart-4: #f2b67f;
+  --tl-chart-5: #41afbd;
+  --tl-chart-6: #dd8f79;
+  --tl-chart-7: #8f86ca;
+  --tl-chart-8: #73b07b;
+  --tl-chart-seq-1: #5178b2;
+  --tl-chart-seq-2: #6b94cf;
+  --tl-chart-seq-3: #86b0ed;
+  --tl-chart-seq-4: #afcdf9;
+  --tl-chart-seq-5: #dce9fc;
+  --tl-chart-div-1: #fbb08e;
+  --tl-chart-div-2: #a86343;
+  --tl-chart-div-3: #73787f;
+  --tl-chart-div-4: #467bb0;
+  --tl-chart-div-5: #96c9fe;
 
   --tl-shadow-control: none;
   --tl-shadow-control-active: none;
@@ -622,6 +775,25 @@
   --tl-info-soft: #dfe8ee;
   --tl-info-text: #234d76;
 
+  --tl-chart-1: #2780ca;
+  --tl-chart-2: #644c00;
+  --tl-chart-3: #a84a82;
+  --tl-chart-4: #4e882b;
+  --tl-chart-5: #6e58b4;
+  --tl-chart-6: #bc5246;
+  --tl-chart-7: #0e8486;
+  --tl-chart-8: #9b4b03;
+  --tl-chart-seq-1: #4081d2;
+  --tl-chart-seq-2: #2769b7;
+  --tl-chart-seq-3: #07519d;
+  --tl-chart-seq-4: #003b7a;
+  --tl-chart-seq-5: #002855;
+  --tl-chart-div-1: #762f03;
+  --tl-chart-div-2: #c36130;
+  --tl-chart-div-3: #7c8188;
+  --tl-chart-div-4: #3284d0;
+  --tl-chart-div-5: #024981;
+
   --tl-shadow-control: none;
   --tl-shadow-control-active: none;
   --tl-shadow-sm: 0 1px 2px rgb(70 50 30 / 0.1);
@@ -668,6 +840,25 @@
   --tl-on-info: #0a1d31;
   --tl-info-soft: #22364a;
   --tl-info-text: #b1cfec;
+
+  --tl-chart-1: #579edf;
+  --tl-chart-2: #c09c3c;
+  --tl-chart-3: #bd6a98;
+  --tl-chart-4: #538539;
+  --tl-chart-5: #9c8cdf;
+  --tl-chart-6: #cb6e61;
+  --tl-chart-7: #02b7bb;
+  --tl-chart-8: #de8c59;
+  --tl-chart-seq-1: #4177bb;
+  --tl-chart-seq-2: #5c93d9;
+  --tl-chart-seq-3: #78b0f8;
+  --tl-chart-seq-4: #a7cdfe;
+  --tl-chart-seq-5: #dae9fe;
+  --tl-chart-div-1: #fdac88;
+  --tl-chart-div-2: #b05f38;
+  --tl-chart-div-3: #71767d;
+  --tl-chart-div-4: #3779b9;
+  --tl-chart-div-5: #93c8ff;
 
   --tl-shadow-control: none;
   --tl-shadow-control-active: none;
@@ -735,6 +926,25 @@
   --tl-info-soft: #cdeef6;
   --tl-info-text: #00596f;
 
+  --tl-chart-1: #11848c;
+  --tl-chart-2: #8d4dd4;
+  --tl-chart-3: #8e2701;
+  --tl-chart-4: #8b7006;
+  --tl-chart-5: #b42f98;
+  --tl-chart-6: #009054;
+  --tl-chart-7: #096a99;
+  --tl-chart-8: #ae4403;
+  --tl-chart-seq-1: #128c92;
+  --tl-chart-seq-2: #0b7478;
+  --tl-chart-seq-3: #055c60;
+  --tl-chart-seq-4: #014548;
+  --tl-chart-seq-5: #003032;
+  --tl-chart-div-1: #702b02;
+  --tl-chart-div-2: #c65308;
+  --tl-chart-div-3: #747e7e;
+  --tl-chart-div-4: #047ed7;
+  --tl-chart-div-5: #01457a;
+
   --tl-shadow-control: 0 0 0 1px rgb(179 0 105 / 0.12);
   --tl-shadow-control-active: none;
   --tl-shadow-sm: 3px 3px 0 rgb(0 108 134 / 0.16);
@@ -781,6 +991,25 @@
   --tl-on-info: #00242a;
   --tl-info-soft: #073b45;
   --tl-info-text: #77ecfa;
+
+  --tl-chart-1: #11bdc8;
+  --tl-chart-2: #b880fe;
+  --tl-chart-3: #dd4c1c;
+  --tl-chart-4: #cfa80f;
+  --tl-chart-5: #e365c4;
+  --tl-chart-6: #08a762;
+  --tl-chart-7: #03a9f1;
+  --tl-chart-8: #f76a1f;
+  --tl-chart-seq-1: #007a80;
+  --tl-chart-seq-2: #069ba2;
+  --tl-chart-seq-3: #11bec5;
+  --tl-chart-seq-4: #31e1e9;
+  --tl-chart-seq-5: #a1fafe;
+  --tl-chart-div-1: #ff9869;
+  --tl-chart-div-2: #b14e0c;
+  --tl-chart-div-3: #656e6f;
+  --tl-chart-div-4: #0b6ebc;
+  --tl-chart-div-5: #7cbcfd;
 
   --tl-shadow-control: 0 0 8px rgb(255 90 180 / 0.25);
   --tl-shadow-control-active: 0 0 3px rgb(255 90 180 / 0.35);
@@ -848,6 +1077,25 @@
   --tl-info-soft: #e1e7f4;
   --tl-info-text: #28447f;
 
+  --tl-chart-1: #2c4e8b;
+  --tl-chart-2: #903f3f;
+  --tl-chart-3: #388f61;
+  --tl-chart-4: #7d73bc;
+  --tl-chart-5: #a75f35;
+  --tl-chart-6: #00717c;
+  --tl-chart-7: #857818;
+  --tl-chart-8: #ab5f86;
+  --tl-chart-seq-1: #6281c5;
+  --tl-chart-seq-2: #4b68aa;
+  --tl-chart-seq-3: #355090;
+  --tl-chart-seq-4: #203977;
+  --tl-chart-seq-5: #0d225e;
+  --tl-chart-div-1: #783209;
+  --tl-chart-div-2: #b96c48;
+  --tl-chart-div-3: #7f838a;
+  --tl-chart-div-4: #4b87c2;
+  --tl-chart-div-5: #094c83;
+
   --tl-shadow-control: none;
   --tl-shadow-control-active: none;
   --tl-shadow-sm: 0 1px 2px rgb(40 52 30 / 0.1);
@@ -894,6 +1142,25 @@
   --tl-on-info: #0a1a3a;
   --tl-info-soft: #26365a;
   --tl-info-text: #bccff4;
+
+  --tl-chart-1: #5d7fbb;
+  --tl-chart-2: #bb6d6b;
+  --tl-chart-3: #70bc8f;
+  --tl-chart-4: #b0a8ef;
+  --tl-chart-5: #d08b65;
+  --tl-chart-6: #4dbac7;
+  --tl-chart-7: #998d3f;
+  --tl-chart-8: #d88eb3;
+  --tl-chart-seq-1: #5a75b2;
+  --tl-chart-seq-2: #7490cf;
+  --tl-chart-seq-3: #8fadee;
+  --tl-chart-seq-4: #b4caf9;
+  --tl-chart-seq-5: #dee8fd;
+  --tl-chart-div-1: #faaf8d;
+  --tl-chart-div-2: #a86445;
+  --tl-chart-div-3: #73777e;
+  --tl-chart-div-4: #457aaf;
+  --tl-chart-div-5: #96c8fd;
 
   --tl-shadow-control: none;
   --tl-shadow-control-active: none;
@@ -961,6 +1228,25 @@
   --tl-info-soft: #cfe8e2;
   --tl-info-text: #17545f;
 
+  --tl-chart-1: #8d2428;
+  --tl-chart-2: #097371;
+  --tl-chart-3: #b6650b;
+  --tl-chart-4: #6451ac;
+  --tl-chart-5: #157d36;
+  --tl-chart-6: #a94f8d;
+  --tl-chart-7: #807400;
+  --tl-chart-8: #3f6bbf;
+  --tl-chart-seq-1: #c4594a;
+  --tl-chart-seq-2: #a94133;
+  --tl-chart-seq-3: #8f281d;
+  --tl-chart-seq-4: #750903;
+  --tl-chart-seq-5: #540000;
+  --tl-chart-div-1: #742d01;
+  --tl-chart-div-2: #c05f2e;
+  --tl-chart-div-3: #847b79;
+  --tl-chart-div-4: #2f7fca;
+  --tl-chart-div-5: #00487f;
+
   --tl-shadow-control: inset 0 -3px 0 rgb(60 30 10 / 0.28);
   --tl-shadow-control-active: inset 0 2px 0 rgb(60 30 10 / 0.34);
   --tl-shadow-sm: 0 2px 0 rgb(58 36 22 / 0.22);
@@ -1008,6 +1294,25 @@
   --tl-on-info: #04252a;
   --tl-info-soft: #1f4347;
   --tl-info-text: #a2d8dc;
+
+  --tl-chart-1: #c45f5d;
+  --tl-chart-2: #11b5b3;
+  --tl-chart-3: #ec9a55;
+  --tl-chart-4: #a698f3;
+  --tl-chart-5: #5db26d;
+  --tl-chart-6: #cf78b3;
+  --tl-chart-7: #b3a534;
+  --tl-chart-8: #6d99ea;
+  --tl-chart-seq-1: #c15e50;
+  --tl-chart-seq-2: #de7868;
+  --tl-chart-seq-3: #fa9181;
+  --tl-chart-seq-4: #ffb9ad;
+  --tl-chart-seq-5: #ffe0da;
+  --tl-chart-div-1: #febc9f;
+  --tl-chart-div-2: #be6438;
+  --tl-chart-div-3: #877e7c;
+  --tl-chart-div-4: #3a84ca;
+  --tl-chart-div-5: #a9d2fd;
 
   --tl-shadow-control: inset 0 -3px 0 rgb(0 0 0 / 0.3);
   --tl-shadow-control-active: inset 0 2px 0 rgb(0 0 0 / 0.36);

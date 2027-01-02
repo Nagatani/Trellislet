@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { colorDifference } from '../src/guidelines/color-vision';
-import { failingPairs, PAIRS, resolveTokens, tokenColor } from '../src/guidelines/contrast';
+import { contrast, failingPairs, PAIRS, resolveTokens, tokenColor } from '../src/guidelines/contrast';
 import { blankComments } from '../src/guidelines/css';
 import { MORE_PAIRS } from '../src/guidelines/high-contrast';
 
@@ -31,6 +31,40 @@ describe.each(['minimal', 'soft', 'brutal', 'formal', 'classic', 'cyber', 'wa', 
     const attributes = { 'data-theme': theme, 'data-mode': 'light' };
     const without = resolveTokens([{ path, css: css.slice(0, css.indexOf("[data-contrast='more']")) }], attributes);
     for (const setting of [{}, { 'data-contrast': 'normal' }] as Array<Record<string, string>>) expect(resolveTokens([{ path, css }], { ...attributes, ...setting }).get('--tl-border')?.value).toBe(without.get('--tl-border')?.value);
+  });
+});
+
+describe.each(['minimal', 'soft', 'brutal', 'formal', 'classic', 'cyber', 'wa', 'showa'])('%s のグラフの色', (theme) => {
+  const SURFACES = ['bg', 'surface', 'surface-raised', 'surface-sunken'];
+  describe.each(['light', 'dark'])('%s', (mode) => {
+    const tokens = resolveTokens([{ path, css }], { 'data-theme': theme, 'data-mode': mode });
+    const colors = (name: string, count: number) => Array.from({ length: count }, (_, i) => tokenColor(tokens, `--tl-chart-${name}${i + 1}`)!);
+    const all = [...colors('', 8), ...colors('seq-', 5), ...colors('div-', 5)];
+
+    it('どの面の上でも 3:1 以上になる', () => {
+      const ratios = all.flatMap((color) => SURFACES.map((name) => contrast(color, tokenColor(tokens, `--tl-${name}`)!)));
+      expect(ratios).toHaveLength(72);
+      expect(Math.min(...ratios)).toBeGreaterThanOrEqual(3);
+    });
+
+    it('隣り合う色と、先頭の 4 色どうしは、色の見え方が違っても区別できる', () => {
+      const palette = colors('', 8);
+      const pairs = palette.flatMap((a, i) => palette.slice(i + 1).flatMap((b, j) => (j === 0 || i + 1 + j < 4 ? [[a, b] as const] : [])));
+      const closest = (vision: 'normal' | 'protan' | 'deutan' | 'tritan') => Math.min(...pairs.map(([a, b]) => colorDifference(a, b, vision)));
+      expect(closest('normal')).toBeGreaterThanOrEqual(0.15);
+      for (const vision of ['protan', 'deutan'] as const) expect(closest(vision), vision).toBeGreaterThanOrEqual(0.08);
+      expect(closest('tritan')).toBeGreaterThanOrEqual(0.06);
+    });
+
+    it('順序の色は、番号が大きいほど背景から離れ、正負の色は中間から両端へ強くなる', () => {
+      const surface = tokenColor(tokens, '--tl-surface')!;
+      const seq = colors('seq-', 5).map((color) => contrast(color, surface));
+      expect(seq).toEqual([...seq].sort((a, b) => a - b));
+      const [a, b, , d, e] = colors('div-', 5);
+      expect(contrast(a!, surface)).toBeGreaterThan(contrast(b!, surface));
+      expect(contrast(e!, surface)).toBeGreaterThan(contrast(d!, surface));
+      for (const vision of ['protan', 'deutan'] as const) expect(colorDifference(b!, d!, vision), vision).toBeGreaterThan(0.08);
+    });
   });
 });
 
