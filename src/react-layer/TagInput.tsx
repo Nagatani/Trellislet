@@ -3,6 +3,7 @@ import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'rea
 import { Field, fieldAria } from './Field';
 import { cx } from './lib/cx';
 import { useControllable } from './lib/useControllable';
+import { useLocale } from './lib/useLocale';
 import { Tag } from './Tag';
 import './TagInput.css';
 
@@ -46,6 +47,8 @@ export function TagInput({
   id: idProp,
   className,
 }: TagInputProps) {
+  const { t } = useLocale();
+  placeholder = t(placeholder);
   const autoId = useId();
   const id = idProp ?? autoId;
   const inputRef = useRef<HTMLInputElement>(null);

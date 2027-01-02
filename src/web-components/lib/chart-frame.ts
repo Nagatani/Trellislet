@@ -56,7 +56,7 @@ export abstract class TlChart extends TlElement {
     const chart = layoutChart({ kind, categories, series, stacked, zero, reference, size });
     const current = this.active === null ? null : Math.min(this.active, count - 1);
     const slot = (index: number) => series[index]!.color ?? index + 1;
-    const write = (value: number) => formatValue(value, format, unit);
+    const write = (value: number) => formatValue(value, format, unit, this.locale);
     const largest = Math.max(...chart.ticks.map(({ value }) => Math.abs(value)));
     const start = (at: number) => `${horizontal ? 'inset-inline-start' : 'bottom'}: ${at}%`;
     const values = showValues && (stacked ? count : count * series.length) <= 12;
@@ -73,7 +73,7 @@ export abstract class TlChart extends TlElement {
     patch(frame, [
       h('figcaption', { class: 'tl-chart-frame__head' },
         h('span', { id: 'caption', class: 'tl-chart-frame__caption', 'data-hidden': this.hideCaption }, caption),
-        unit && h('span', { class: 'tl-chart-frame__unit' }, `単位：${unit}`)),
+        unit && h('span', { class: 'tl-chart-frame__unit' }, this.t('単位：{unit}', { unit }))),
       (series.length > 1 || reference) && !chart.empty && h('ul', { class: 'tl-chart-frame__legend', role: 'list' },
         series.length > 1 && series.map(({ name }, index) => h('li', { class: 'tl-chart-frame__item' }, key(kind, slot(index)), name)),
         reference && h('li', { class: 'tl-chart-frame__item' }, key('reference'), `${reference.label} ${write(reference.value)}`)),
@@ -83,11 +83,11 @@ export abstract class TlChart extends TlElement {
         style: horizontal ? `grid-template-rows: repeat(${count}, minmax(${stacked ? 2.25 : Math.max(2.25, series.length * 1.125 + 0.75)}rem, auto)) auto` : undefined,
       },
         h('div', { class: 'tl-chart-frame__ticks', 'aria-hidden': 'true' },
-          chart.ticks.map(({ value }) => h('span', { class: 'tl-chart-frame__tick' }, formatTick(value, largest, format)))),
+          chart.ticks.map(({ value }) => h('span', { class: 'tl-chart-frame__tick' }, formatTick(value, largest, format, this.locale)))),
         h('div', {
-          class: 'tl-chart-frame__plot', part: 'plot', role: 'slider', tabindex: 0, 'aria-label': `${caption}の値`,
+          class: 'tl-chart-frame__plot', part: 'plot', role: 'slider', tabindex: 0, 'aria-label': this.t('{caption}の値', { caption }),
           'aria-orientation': horizontal ? 'vertical' : 'horizontal', 'aria-valuemin': 1, 'aria-valuemax': count, 'aria-valuenow': (current ?? 0) + 1,
-          'aria-valuetext': describePoint(categories[current ?? 0]!, series, current ?? 0, write),
+          'aria-valuetext': describePoint(categories[current ?? 0]!, series, current ?? 0, write, this.t),
           style: horizontal ? `grid-row: 1 / span ${count}` : undefined,
           onkeydown: (event: KeyboardEvent) => this.onKeyDown(event, current),
           onpointerdown: point,
@@ -108,7 +108,7 @@ export abstract class TlChart extends TlElement {
                   })),
                   values && isValue(total) && h('span', {
                     class: 'tl-chart-frame__value', style: start(Math.max(0, ...bars.map(({ from, size: length }) => from + length), chart.place(0))),
-                  }, formatValue(total, format)));
+                  }, formatValue(total, format, '', this.locale)));
               }),
               kind === 'line' && series.map(({ values: all }, place) => {
                 const value = all[index];
@@ -135,8 +135,8 @@ export abstract class TlChart extends TlElement {
             style: horizontal ? `grid-row: ${index + 1}` : undefined,
           }, h('span', null, category))))),
       !this.hideTable && !chart.empty && h('details', { class: 'tl-chart-frame__details' },
-        h('summary', { class: 'tl-chart-frame__summary' }, '表で見る'),
-        h('div', { class: 'tl-chart-frame__scroll', role: 'region', 'aria-label': `${caption}の表`, tabindex: 0 },
+        h('summary', { class: 'tl-chart-frame__summary' }, this.t('表で見る')),
+        h('div', { class: 'tl-chart-frame__scroll', role: 'region', 'aria-label': this.t('{caption}の表', { caption }), tabindex: 0 },
           h('table', { class: 'tl-chart-frame__table' },
             h('thead', null, h('tr', null,
               h('th', { scope: 'col', class: 'tl-chart-frame__cell' }, this.categoryLabel),
@@ -145,7 +145,7 @@ export abstract class TlChart extends TlElement {
               h('th', { scope: 'row', class: 'tl-chart-frame__cell' }, category),
               series.map(({ values: all }) => {
                 const value = all[row];
-                return h('td', { class: 'tl-chart-frame__cell', 'data-number': true }, isValue(value) ? formatValue(value, format) : '—');
+                return h('td', { class: 'tl-chart-frame__cell', 'data-number': true }, isValue(value) ? formatValue(value, format, '', this.locale) : '—');
               }))))))),
     ]);
   }

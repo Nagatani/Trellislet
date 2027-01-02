@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { cx } from './lib/cx';
 import { useControllable } from './lib/useControllable';
+import { useLocale } from './lib/useLocale';
 import styles from './SideNav.module.css';
 
 export interface SideNavItem {
@@ -49,6 +50,8 @@ export function SideNav({
   label = 'メインメニュー',
   className,
 }: SideNavProps) {
+  const { t } = useLocale();
+  label = t(label);
   const [value, setValue] = useControllable(valueProp, defaultValue, onValueChange);
   return (
     <nav

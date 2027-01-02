@@ -8,7 +8,9 @@ import { organicIcons } from '../components/icon-sets/organic';
 import { retroIcons } from '../components/icon-sets/retro';
 import { showaIcons } from '../components/icon-sets/showa';
 import { waIcons } from '../components/icon-sets/wa';
-import { setIcons } from '../web-components';
+import { setIcons, setLocale } from '../web-components';
+import { en } from '../components/lib/en';
+import { ja } from '../components/lib/locale';
 import * as elementSets from './element-icon-sets';
 import type { Format } from './lib/files';
 
@@ -62,6 +64,8 @@ interface Settings {
   density: Density;
   /** 何も選ばなければ、OS の設定に合わせる。 */
   contrast: 'auto' | 'more';
+  /** 部品の既定の言葉と書式。 */
+  locale: 'ja' | 'en';
 }
 
 interface SettingsApi extends Settings {
@@ -81,12 +85,14 @@ function load(): Settings {
   let iconSet: IconSetName = 'standard';
   let density: Density = 'normal';
   let contrast: Settings['contrast'] = 'auto';
+  let locale: Settings['locale'] = 'ja';
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<Settings>;
     format = FORMATS.find(({ value }) => value === saved.format)?.value ?? format;
     iconSet = ICON_SETS.find(({ value }) => value === saved.iconSet)?.value ?? iconSet;
     if (saved.density === 'touch') density = 'touch';
     if (saved.contrast === 'more') contrast = 'more';
+    if (saved.locale === 'en') locale = 'en';
   } catch {
     // 保存内容が壊れていれば既定値を使う
   }
@@ -98,6 +104,7 @@ function load(): Settings {
     textSize: TEXT_SIZES.find(({ value }) => value === textSize)?.value ?? 'md',
     density,
     contrast,
+    locale,
   };
 }
 
@@ -121,6 +128,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setIcons(settings.iconSet === 'standard' ? {} : elementSets[settings.iconSet]);
   }, [settings.iconSet]);
 
+  const locale = settings.locale === 'en' ? en : ja;
+  useEffect(() => setLocale(locale), [locale]);
+
   const api = useMemo<SettingsApi>(
     () => ({
       ...settings,
@@ -133,9 +143,13 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   // 2 つの形式は別々の Context を持つので、両方に渡す
   return (
     <SettingsContext value={api}>
-      <modulesLib.IconSetProvider icons={api.icons}>
-        <layerLib.IconSetProvider icons={api.icons}>{children}</layerLib.IconSetProvider>
-      </modulesLib.IconSetProvider>
+      <modulesLib.LocaleProvider locale={locale}>
+        <layerLib.LocaleProvider locale={locale}>
+          <modulesLib.IconSetProvider icons={api.icons}>
+            <layerLib.IconSetProvider icons={api.icons}>{children}</layerLib.IconSetProvider>
+          </modulesLib.IconSetProvider>
+        </layerLib.LocaleProvider>
+      </modulesLib.LocaleProvider>
     </SettingsContext>
   );
 }

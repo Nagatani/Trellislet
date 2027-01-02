@@ -1,6 +1,7 @@
 // src/components から `npm run generate` で生成。直接編集しない。
 import { useId, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { cx } from './lib/cx';
+import { useLocale } from './lib/useLocale';
 import './FormSection.css';
 
 export interface FormSectionProps extends Omit<ComponentPropsWithRef<'section'>, 'title'> {
@@ -27,6 +28,7 @@ export function FormSection({
   children,
   ...rest
 }: FormSectionProps) {
+  const { t } = useLocale();
   const id = useId();
   const Heading = `h${headingLevel}` as const;
   return (
@@ -37,7 +39,7 @@ export function FormSection({
           {title}
           {requirement && (
             <span className="tl-form-section__requirement" data-requirement={requirement}>
-              {requirement === 'required' ? '必須' : '任意'}
+              {requirement === 'required' ? t('必須') : t('任意')}
             </span>
           )}
         </Heading>

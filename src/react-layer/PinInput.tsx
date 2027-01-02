@@ -2,6 +2,7 @@
 import { useId, useRef, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { cx } from './lib/cx';
 import { useControllable } from './lib/useControllable';
+import { useLocale } from './lib/useLocale';
 import './PinInput.css';
 
 export interface PinInputProps {
@@ -40,6 +41,7 @@ export function PinInput({
   id: idProp,
   className,
 }: PinInputProps) {
+  const { t } = useLocale();
   const autoId = useId();
   const id = idProp ?? autoId;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -90,7 +92,7 @@ export function PinInput({
             inputMode="numeric"
             autoComplete={index === 0 ? 'one-time-code' : 'off'}
             className="tl-pin-input__cell"
-            aria-label={`${index + 1} 桁目`}
+            aria-label={t('{index} 桁目', { index: index + 1 })}
             aria-invalid={error ? true : undefined}
             value={value[index] ?? ''}
             disabled={disabled}

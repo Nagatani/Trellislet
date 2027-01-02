@@ -4,6 +4,7 @@ import { Button } from './Button';
 import { IconButton } from './IconButton';
 import { CloseIcon, DangerIcon, InfoIcon, SpinnerIcon, SuccessIcon, WarningIcon } from './lib/icons';
 import { exitTime } from './lib/motion';
+import { useLocale } from './lib/useLocale';
 import styles from './Toast.module.css';
 
 const ICONS = {
@@ -74,6 +75,9 @@ export function ToastProvider({
   regionLabel = '通知',
   closeLabel = '通知を閉じる',
 }: ToastProviderProps) {
+  const { t } = useLocale();
+  regionLabel = t(regionLabel);
+  closeLabel = t(closeLabel);
   const [items, setItems] = useState<ToastItem[]>([]);
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);

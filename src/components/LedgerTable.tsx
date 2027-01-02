@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { cx } from './lib/cx';
+import { useLocale } from './lib/useLocale';
 import styles from './LedgerTable.module.css';
 
 export interface LedgerColumn<Row> {
@@ -57,6 +58,8 @@ export function LedgerTable<Row>({
   empty = '明細はありません',
   className,
 }: LedgerTableProps<Row>) {
+  const { t } = useLocale();
+  empty = t(empty);
   const captionId = useId();
   const span = columns.length + (numbered ? 1 : 0);
   const blanks = Math.max(0, minRows - Math.max(rows.length, 1));

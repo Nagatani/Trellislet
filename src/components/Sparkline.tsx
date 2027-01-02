@@ -1,5 +1,6 @@
 import { describeSparkline, formatValue, layoutSparkline } from './lib/chart';
 import { cx } from './lib/cx';
+import { useLocale } from './lib/useLocale';
 import styles from './Sparkline.module.css';
 
 export interface SparklineProps {
@@ -21,11 +22,12 @@ export interface SparklineProps {
 
 /** 数値の横に添える、軸のない小さなグラフ。増減の形だけを見せる。 */
 export function Sparkline({ label, values, variant = 'line', color = 1, size = 'md', fullWidth = false, unit = '', format, className }: SparklineProps) {
+  const { lang, t } = useLocale();
   const { path, area, last, bars } = layoutSparkline(values, variant === 'bar');
   return (
     <span
       role="img"
-      aria-label={describeSparkline(label, values, (value) => formatValue(value, format, unit))}
+      aria-label={describeSparkline(label, values, (value) => formatValue(value, format, unit, lang), t)}
       className={cx(styles.root, className)}
       data-variant={variant}
       data-size={size}

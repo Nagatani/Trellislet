@@ -187,12 +187,12 @@
 .cell[data-sticky] {
   position: sticky;
   z-index: 1;
-  left: 0;
+  inset-inline-start: 0;
 }
 
 .head[data-check] + .head[data-sticky],
 .cell[data-check] + .cell[data-sticky] {
-  left: var(--_check);
+  inset-inline-start: var(--_check);
 }
 
 .head[data-sticky],

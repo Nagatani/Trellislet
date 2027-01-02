@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { cx } from './lib/cx';
 import { focusField } from './lib/focusField';
 import { DangerIcon } from './lib/icons';
+import { useLocale } from './lib/useLocale';
 import './ErrorSummary.css';
 
 export interface ErrorSummaryProps {
@@ -22,6 +23,7 @@ export interface ErrorSummaryProps {
 
 /** フォームの誤りを上部にまとめ、各欄へのリンクを並べる。誤りがなければ何も描かない。 */
 export function ErrorSummary({ errors, heading, headingLevel = 2, focusKey, autoFocus = true, size = 'md', className }: ErrorSummaryProps) {
+  const { t } = useLocale();
   const headingId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const items = Object.entries(errors).filter(([, message]) => message);
@@ -38,7 +40,7 @@ export function ErrorSummary({ errors, heading, headingLevel = 2, focusKey, auto
       </span>
       <div className="tl-error-summary__content">
         <Heading className="tl-error-summary__heading" id={headingId}>
-          {heading ?? `入力内容に ${items.length} か所の誤りがあります`}
+          {heading ?? t('入力内容に {count} か所の誤りがあります', { count: items.length })}
         </Heading>
         <ul className="tl-error-summary__list" role="list">
           {items.map(([id, message]) => (

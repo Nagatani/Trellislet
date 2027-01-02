@@ -214,11 +214,11 @@ export class TlChatMessage extends TlElement {
 
   protected update() {
     const { status, name, time } = this;
-    const text = this.statusText || STATUS[status] || '';
+    const text = this.statusText || this.t(STATUS[status] ?? '');
     const streaming = status === 'streaming';
     const base = this.$('article');
     Object.assign(base.dataset, { from: this.from, status, size: this.size });
-    base.setAttribute('aria-label', `${name}の発言`);
+    base.setAttribute('aria-label', this.t('{name}の発言', { name }));
     setAttribute(base, 'aria-busy', streaming && 'true');
     // 開始タグの後ろで改行した HTML は、字下げも入っている。見やすさのための改行なので、表示には出さない
     const first = [...this.childNodes].find((node) => node.nodeType === 3 || (node as Element).slot === '');

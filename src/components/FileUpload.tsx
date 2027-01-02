@@ -5,6 +5,7 @@ import { cx } from './lib/cx';
 import { CloseIcon, FileIcon, UploadIcon } from './lib/icons';
 import { useControllable } from './lib/useControllable';
 import { accepts, formatBytes } from './lib/values';
+import { useLocale } from './lib/useLocale';
 import styles from './FileUpload.module.css';
 
 export { formatBytes } from './lib/values';
@@ -50,6 +51,8 @@ export function FileUpload({
   id: idProp,
   className,
 }: FileUploadProps) {
+  const { t } = useLocale();
+  prompt = t(prompt);
   const autoId = useId();
   const id = idProp ?? autoId;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -106,7 +109,7 @@ export function FileUpload({
           <span>{prompt}</span>
         </label>
         {files.length > 0 && (
-          <ul className={styles.files} aria-label="選んだファイル">
+          <ul className={styles.files} aria-label={t('選んだファイル')}>
             {files.map((file, index) => (
               <li key={`${file.name}-${index}`} className={styles.file}>
                 <FileIcon />
@@ -114,7 +117,7 @@ export function FileUpload({
                 <span className={styles.bytes}>{formatBytes(file.size)}</span>
                 <IconButton
                   size="sm"
-                  label={`${file.name} を取り消す`}
+                  label={t('{name} を取り消す', { name: file.name })}
                   icon={<CloseIcon />}
                   disabled={disabled}
                   onClick={() => {

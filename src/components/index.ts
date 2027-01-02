@@ -35,6 +35,7 @@ export * from './Inline';
 export * from './Kbd';
 export * from './LedgerTable';
 export * from './Link';
+export * from './LocaleProvider';
 export * from './Menu';
 export * from './Modal';
 export * from './NumberInput';

@@ -422,12 +422,12 @@ export class TlFileUpload extends TlFormElement {
         }),
         icon('upload', { class: 'tl-file-upload__mark' }),
         h('span', null, this.prompt)),
-        files.length > 0 && h('ul', { class: 'tl-file-upload__files', 'aria-label': '選んだファイル' }, files.map((file, index) =>
+        files.length > 0 && h('ul', { class: 'tl-file-upload__files', 'aria-label': this.t('選んだファイル') }, files.map((file, index) =>
           h('li', { key: `${file.name}-${index}`, class: 'tl-file-upload__file' },
             icon('file'),
             h('span', { class: 'tl-file-upload__name' }, file.name),
             h('span', { class: 'tl-file-upload__bytes' }, formatBytes(file.size)),
-            iconButton(`${file.name} を取り消す`, 'close', {
+            iconButton(this.t('{name} を取り消す', { name: file.name }), 'close', {
               disabled,
               onclick: () => {
                 this.files = this.files.filter((other) => other !== file);

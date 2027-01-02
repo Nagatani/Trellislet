@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cx } from './lib/cx';
+import { useLocale } from './lib/useLocale';
 import styles from './ClauseList.module.css';
 
 export interface Clause {
@@ -24,14 +25,15 @@ export interface ClauseListProps {
 
 /** 規約や契約書の条文。条・項・号の番号を自動で付ける。 */
 export function ClauseList({ clauses, start = 1, numbering = 'article', size = 'md', headingLevel = 3, className }: ClauseListProps) {
+  const { t } = useLocale();
   const Heading = `h${headingLevel}` as const;
   return (
     <div className={cx(styles.root, className)} data-size={size}>
       {clauses.map((clause, index) => (
         <section key={clause.id} id={clause.id} aria-labelledby={`${clause.id}-title`} className={styles.clause}>
           <Heading id={`${clause.id}-title`} className={styles.title}>
-            <span className={styles.number}>{numbering === 'article' ? `第${start + index}条` : `${start + index}.`}</span>
-            {numbering === 'article' ? <>（{clause.title}）</> : clause.title}
+            <span className={styles.number}>{numbering === 'article' ? t('第{number}条', { number: start + index }) : `${start + index}.`}</span>
+            {numbering === 'article' ? <>{t('（')}{clause.title}{t('）')}</> : clause.title}
           </Heading>
           {clause.body && <div className={styles.body}>{clause.body}</div>}
           {clause.paragraphs && (

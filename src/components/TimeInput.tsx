@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent } from 'react';
 import { TextInput, type TextInputProps } from './TextInput';
 import { fitTime, parseTime, toMinutes } from './lib/time';
 import { useControllable } from './lib/useControllable';
+import { useLocale } from './lib/useLocale';
 
 export { parseTime } from './lib/time';
 
@@ -37,6 +38,7 @@ export function TimeInput({
   onKeyDown,
   ...rest
 }: TimeInputProps) {
+  const { lang, t } = useLocale();
   const [value, setValue] = useControllable(valueProp, defaultValue, onValueChange);
   /** 入力中の文字。確定すると消え、整形した時刻を表示する。 */
   const [draft, setDraft] = useState<string>();
@@ -73,7 +75,7 @@ export function TimeInput({
         disabled={disabled}
         readOnly={readOnly}
         aria-valuenow={value ? toMinutes(value) : undefined}
-        aria-valuetext={value ? `${Number(value.slice(0, 2))}時${Number(value.slice(3))}分` : '未入力'}
+        aria-valuetext={value ? t('{hour}時{minute}分', { hour: Number(value.slice(0, 2)), minute: lang.startsWith('ja') ? Number(value.slice(3)) : value.slice(3) }) : t('未入力')}
         aria-valuemin={min ? toMinutes(min) : undefined}
         aria-valuemax={max ? toMinutes(max) : undefined}
         onValueChange={setDraft}

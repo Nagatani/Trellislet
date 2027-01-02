@@ -3,6 +3,7 @@ import { useId, useRef, type ComponentPropsWithRef, type ReactNode } from 'react
 import { Field, fieldAria } from './Field';
 import { cx } from './lib/cx';
 import { CloseIcon, SpinnerIcon } from './lib/icons';
+import { useLocale } from './lib/useLocale';
 import './TextInput.css';
 
 export interface TextInputProps extends Omit<ComponentPropsWithRef<'input'>, 'size'> {
@@ -37,6 +38,8 @@ export function TextInput({
   placeholder,
   ...rest
 }: TextInputProps) {
+  const { t } = useLocale();
+  clearLabel = t(clearLabel);
   const autoId = useId();
   const id = idProp ?? autoId;
   const controlRef = useRef<HTMLDivElement>(null);

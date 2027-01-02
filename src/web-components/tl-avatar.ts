@@ -69,7 +69,7 @@ const styles = /* css */ `
 
 .tl-avatar__status {
   position: absolute;
-  right: calc(-1 * var(--tl-border-width));
+  inset-inline-end: calc(-1 * var(--tl-border-width));
   bottom: calc(-1 * var(--tl-border-width));
   box-sizing: border-box;
   width: 32%;
@@ -146,12 +146,12 @@ export class TlAvatar extends TlElement {
 
   protected update() {
     const base = this.$('.tl-avatar');
-    const status = STATUS_LABEL[this.status];
+    const status = this.t(STATUS_LABEL[this.status]);
     const seed = [...this.name].reduce((sum, char) => sum + (char.codePointAt(0) ?? 0), 0);
     base.dataset.variant = this.variant;
     base.dataset.size = this.size;
     base.dataset.tone = TONES[seed % TONES.length];
-    base.setAttribute('aria-label', status ? `${this.name}（${status}）` : this.name);
+    base.setAttribute('aria-label', status ? this.t('{name}（{status}）', { name: this.name, status }) : this.name);
 
     const showImage = this.src !== '' && this.src !== this.failedSrc;
     const image = this.$<HTMLImageElement>('img');

@@ -139,7 +139,7 @@ export class TlTag extends TlElement {
     const button = this.$<HTMLButtonElement>('button');
     button.hidden = !this.removable;
     button.disabled = this.disabled;
-    button.setAttribute('aria-label', this.removeLabel || `${this.textContent?.trim() ?? ''}を削除`);
+    button.setAttribute('aria-label', this.removeLabel || this.t('{name}を削除', { name: this.textContent?.trim() ?? '' }));
   }
 }
 

@@ -72,4 +72,6 @@ export * from './tl-timeline';
 export * from './tl-toast';
 export * from './tl-tooltip';
 export * from './tl-tree-view';
-export { setIcons, type ElementIconName, type ElementIconSet } from './tl-base';
+export { setIcons, setLocale, type ElementIconName, type ElementIconSet } from './tl-base';
+export { en } from './lib/en';
+export { ja, type Locale } from './lib/locale';

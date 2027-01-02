@@ -150,8 +150,8 @@ button.tl-stepper__body:focus-visible {
 .tl-stepper[data-variant='circle'][data-orientation='horizontal'] .tl-stepper__step:not(:first-child)::before {
   position: absolute;
   top: calc(var(--_marker) / 2 - 1px);
-  right: calc(50% + var(--_marker) / 2 + 4px);
-  left: calc(-50% + var(--_marker) / 2 + 4px);
+  inset-inline-end: calc(50% + var(--_marker) / 2 + 4px);
+  inset-inline-start: calc(-50% + var(--_marker) / 2 + 4px);
   height: 2px;
   background: var(--_color);
   content: '';
@@ -165,7 +165,7 @@ button.tl-stepper__body:focus-visible {
   position: absolute;
   top: calc(var(--_marker) + 4px);
   bottom: 4px;
-  left: calc(var(--_marker) / 2 - 1px);
+  inset-inline-start: calc(var(--_marker) / 2 - 1px);
   width: 2px;
   background: var(--tl-border);
   content: '';
@@ -355,7 +355,7 @@ export class TlStepper extends TlElement {
         state === 'done' ? icon('check') : state === 'error' ? icon('close') : index + 1),
       h('span', { class: 'tl-stepper__text' },
         h('span', { class: 'tl-stepper__label' }, label),
-        h('span', { class: 'tl-stepper__state' }, `（${STATE_LABEL[state]}）`),
+        h('span', { class: 'tl-stepper__state' }, this.t('（{state}）', { state: this.t(STATE_LABEL[state]) })),
         description !== undefined && h('span', { class: 'tl-stepper__description' }, description))));
     }));
   }

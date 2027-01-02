@@ -275,7 +275,7 @@ export class TlNumberInput extends TlFormElement {
     const { valueAsNumber: value, error, required, readonly } = this;
     const disabled = this.isDisabled;
     const [min, max] = [limit(this.min, -Infinity), limit(this.max, Infinity)];
-    const shown = value === null ? '' : value.toLocaleString('ja-JP', { useGrouping: !this.noGrouping, maximumFractionDigits: 20 });
+    const shown = value === null ? '' : value.toLocaleString(this.locale, { useGrouping: !this.noGrouping, maximumFractionDigits: 20 });
     const stepper = (key: string, label: string, name: 'minus' | 'plus', steps: number, end: boolean) =>
       !this.noStepper && h('button', {
         key, type: 'button', tabindex: -1, class: 'tl-number-input__step', 'aria-label': label,
@@ -286,14 +286,14 @@ export class TlNumberInput extends TlFormElement {
         class: 'tl-number-input', part: 'control', 'data-variant': this.variant, 'data-size': this.size,
         'data-invalid': error !== '', 'data-disabled': disabled,
       },
-      stepper('down', '減らす', 'minus', -1, value !== null && value <= min),
+      stepper('down', this.t('減らす'), 'minus', -1, value !== null && value <= min),
       this.prefix && h('span', { class: 'tl-number-input__affix' }, this.prefix),
       h('input', {
         ...fieldAria(this, this),
         id: 'input', key: 'input', type: 'text', role: 'spinbutton', part: 'input', class: 'tl-number-input__input',
         inputmode: this.step % 1 === 0 && min >= 0 ? 'numeric' : 'decimal', autocomplete: 'off',
         placeholder: this.placeholder, value: this.draft ?? shown, required, disabled, readonly,
-        'aria-valuenow': value, 'aria-valuetext': value === null ? '未入力' : undefined,
+        'aria-valuenow': value, 'aria-valuetext': value === null ? this.t('未入力') : undefined,
         'aria-valuemin': Number.isFinite(min) ? min : undefined, 'aria-valuemax': Number.isFinite(max) ? max : undefined,
         oninput: (event: Event) => {
           this.draft = (event.target as HTMLInputElement).value;
@@ -302,7 +302,7 @@ export class TlNumberInput extends TlFormElement {
         onblur: () => this.settle(),
       }),
       this.unit && h('span', { class: 'tl-number-input__affix' }, this.unit),
-      stepper('up', '増やす', 'plus', 1, value !== null && value >= max)),
+      stepper('up', this.t('増やす'), 'plus', 1, value !== null && value >= max)),
     ));
     this.syncValue(this.value || null, required && value === null, this.$('#input'));
   }

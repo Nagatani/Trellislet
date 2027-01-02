@@ -6,6 +6,7 @@ import { cx } from './lib/cx';
 import { CloseIcon } from './lib/icons';
 import { useModalLayer } from './lib/useModalLayer';
 import { usePresence } from './lib/usePresence';
+import { useLocale } from './lib/useLocale';
 import './Modal.css';
 
 export interface ModalProps {
@@ -42,6 +43,8 @@ export function Modal({
   initialFocusRef,
   className,
 }: ModalProps) {
+  const { t } = useLocale();
+  closeLabel = t(closeLabel);
   const id = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const { mounted, state } = usePresence(open, panelRef);

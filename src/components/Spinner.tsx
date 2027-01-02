@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef } from 'react';
 import { cx } from './lib/cx';
 import { SpinnerIcon } from './lib/icons';
+import { useLocale } from './lib/useLocale';
 import styles from './Spinner.module.css';
 
 export interface SpinnerProps extends ComponentPropsWithRef<'span'> {
@@ -21,6 +22,8 @@ export function Spinner({
   className,
   ...rest
 }: SpinnerProps) {
+  const { t } = useLocale();
+  label = t(label);
   return (
     <span role="status" {...rest} className={cx(styles.root, className)} data-variant={variant} data-size={size}>
       {variant === 'ring' ? (

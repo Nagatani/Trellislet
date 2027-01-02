@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { cx } from './lib/cx';
-import { addDays, addMonths, formatDate, monthGrid, orderRange, parseIso, today, weekday, type DateRange } from './lib/date';
+import { addDays, addMonths, formatDate, monthGrid, orderRange, parseIso, today, weekday, type DateRange, weekdayName } from './lib/date';
 import { ChevronLeftIcon, ChevronRightIcon } from './lib/icons';
 import { useControllable } from './lib/useControllable';
+import { useLocale } from './lib/useLocale';
 import styles from './Calendar.module.css';
 
 export interface CalendarProps {
@@ -27,7 +28,6 @@ export interface CalendarProps {
   className?: string;
 }
 
-const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
 
 /** 月ごとの日付の選択。土日は色を分け、矢印キーで移動できる。 */
 export function Calendar({
@@ -45,6 +45,8 @@ export function Calendar({
   label = 'カレンダー',
   className,
 }: CalendarProps) {
+  const { lang, t } = useLocale();
+  label = t(label);
   const [value, setValue] = useControllable(valueProp, defaultValue, onValueChange);
   const [cursor, setCursor] = useState(() => {
     const start = [value, range?.start, range?.end].find((date) => parseIso(date)) ?? today();
@@ -89,7 +91,7 @@ export function Calendar({
 
   const now = today();
   const month = cursor.slice(0, 7);
-  const heading = formatDate(`${month}-01`, { year: 'numeric', month: 'long' }, era);
+  const heading = formatDate(`${month}-01`, { year: 'numeric', month: 'long' }, era, lang);
   const previous = addMonths(`${month}-01`, -1);
   const next = addMonths(`${month}-01`, 1);
   return (
@@ -98,7 +100,7 @@ export function Calendar({
         <button
           type="button"
           className={styles.nav}
-          aria-label="前の月"
+          aria-label={t('前の月')}
           disabled={Boolean(min && addDays(`${month}-01`, -1) < min)}
           onClick={() => show(previous)}
         >
@@ -110,7 +112,7 @@ export function Calendar({
         <button
           type="button"
           className={styles.nav}
-          aria-label="次の月"
+          aria-label={t('次の月')}
           disabled={Boolean(max && next > max)}
           onClick={() => show(next)}
         >
@@ -120,11 +122,11 @@ export function Calendar({
       <table ref={gridRef} role="grid" aria-label={heading} className={styles.grid} onKeyDown={onKeyDown}>
         <thead>
           <tr>
-            {WEEKDAYS.map((_, index) => {
+            {Array.from({ length: 7 }, (_, index) => {
               const day = (index + weekStart) % 7;
               return (
-                <th key={day} scope="col" className={styles.weekday} data-day={day} abbr={`${WEEKDAYS[day]}曜日`}>
-                  {WEEKDAYS[day]}
+                <th key={day} scope="col" className={styles.weekday} data-day={day} abbr={weekdayName(day, 'long', lang)}>
+                  {weekdayName(day, 'short', lang)}
                 </th>
               );
             })}
@@ -144,7 +146,7 @@ export function Calendar({
                     data-selected={edge(date) || undefined}
                     data-inside={inside(date) || undefined}
                     aria-current={date === now ? 'date' : undefined}
-                    aria-label={formatDate(date, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }, era)}
+                    aria-label={formatDate(date, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }, era, lang)}
                     aria-disabled={blocked(date) || undefined}
                     onPointerEnter={() => setPointed(date)}
                     onPointerLeave={() => setPointed(undefined)}

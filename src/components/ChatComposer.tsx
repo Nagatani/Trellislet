@@ -5,6 +5,7 @@ import { cx } from './lib/cx';
 import { ArrowUpIcon, CloseIcon, FileIcon, PlusIcon } from './lib/icons';
 import { useControllable } from './lib/useControllable';
 import { accepts, formatBytes } from './lib/values';
+import { useLocale } from './lib/useLocale';
 import styles from './ChatComposer.module.css';
 
 export interface ChatComposerProps {
@@ -46,6 +47,11 @@ export function ChatComposer({
   submitKey = 'enter', label = 'メッセージ', placeholder, note, tools, maxRows = 8, size = 'md', disabled = false,
   sendLabel = '送信する', stopLabel = '止める', attachLabel = 'ファイルを添付する', className,
 }: ChatComposerProps) {
+  const { t } = useLocale();
+  label = t(label);
+  sendLabel = t(sendLabel);
+  stopLabel = t(stopLabel);
+  attachLabel = t(attachLabel);
   const id = useId();
   const input = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -93,7 +99,7 @@ export function ChatComposer({
         onDrop={(event) => receive(event, event.dataTransfer)}
       >
         {files.length > 0 && (
-          <ul className={styles.files} role="list" aria-label="添付するファイル">
+          <ul className={styles.files} role="list" aria-label={t('添付するファイル')}>
             {files.map((file, index) => (
               <li key={`${file.name}-${index}`} className={styles.file}>
                 <FileIcon />
@@ -101,7 +107,7 @@ export function ChatComposer({
                 <span className={styles.bytes}>{formatBytes(file.size)}</span>
                 <IconButton
                   size="sm"
-                  label={`${file.name} を取り消す`}
+                  label={t('{name} を取り消す', { name: file.name })}
                   icon={<CloseIcon />}
                   onClick={() => {
                     setFiles(files.filter((other) => other !== file));

@@ -8,6 +8,7 @@ import { CalendarIcon } from './lib/icons';
 import { useControllable } from './lib/useControllable';
 import { useDismiss } from './lib/useDismiss';
 import { useFloating } from './lib/useFloating';
+import { useLocale } from './lib/useLocale';
 import './DatePicker.css';
 
 export { parseDate } from './lib/date';
@@ -54,6 +55,7 @@ export function DatePicker({
   era = false,
   ...calendar
 }: DatePickerProps) {
+  const { lang, t } = useLocale();
   const autoId = useId();
   const id = idProp ?? autoId;
   const [value, setValue] = useControllable(valueProp, defaultValue, onValueChange);
@@ -108,12 +110,12 @@ export function DatePicker({
             }
           }}
         />
-        {era && known && <span className="tl-date-picker__era">{formatDate(value, { era: 'long', year: 'numeric' }, true)}</span>}
+        {era && known && <span className="tl-date-picker__era">{formatDate(value, { era: 'long', year: 'numeric' }, true, lang)}</span>}
         <button
           ref={toggleRef}
           type="button"
           className="tl-date-picker__toggle"
-          aria-label="カレンダーを開く"
+          aria-label={t('カレンダーを開く')}
           aria-haspopup="dialog"
           aria-expanded={open}
           disabled={disabled}
@@ -124,7 +126,7 @@ export function DatePicker({
       </span>
       {name && <input type="hidden" name={name} value={value} disabled={disabled} />}
       {open && (
-        <div ref={panelRef} role="dialog" popover="manual" aria-label="日付を選ぶ" className="tl-date-picker__panel">
+        <div ref={panelRef} role="dialog" popover="manual" aria-label={t('日付を選ぶ')} className="tl-date-picker__panel">
           <Calendar
             {...calendar}
             era={era}

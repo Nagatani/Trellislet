@@ -322,13 +322,13 @@ export class TlDatePicker extends TlFormElement {
           }
         },
       }),
-      era && parseIso(value) && h('span', { class: 'tl-date-picker__era' }, formatDate(value, { era: 'long', year: 'numeric' }, true)),
+      era && parseIso(value) && h('span', { class: 'tl-date-picker__era' }, formatDate(value, { era: 'long', year: 'numeric' }, true, this.locale)),
       h('button', {
-        id: 'toggle', type: 'button', class: 'tl-date-picker__toggle', 'aria-label': 'カレンダーを開く',
+        id: 'toggle', type: 'button', class: 'tl-date-picker__toggle', 'aria-label': this.t('カレンダーを開く'),
         'aria-haspopup': 'dialog', 'aria-expanded': open, disabled,
         onclick: () => (this.open ? this.close(false) : this.show()),
       }, icon('calendar'))),
-      open && h('div', { id: 'panel', role: 'dialog', popover: 'manual', 'aria-label': '日付を選ぶ', class: 'tl-date-picker__panel', part: 'panel' },
+      open && h('div', { id: 'panel', role: 'dialog', popover: 'manual', 'aria-label': this.t('日付を選ぶ'), class: 'tl-date-picker__panel', part: 'panel' },
         h('tl-calendar', {
           value, min: this.min || undefined, max: this.max || undefined, 'week-start': this.weekStart, era, size: size === 'lg' ? 'lg' : 'sm',
           '.blockedDates': this.blockedDates, '.isBlocked': this.isBlocked,

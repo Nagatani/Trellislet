@@ -176,7 +176,7 @@ describe('除外', () => {
 
 describe('使い分けと指示書', () => {
   it('すべての部品に使い分けがあり、代わりに挙げた部品も存在する', () => {
-    const internal = ['Field', 'ChartFrame', 'IconSetProvider'];
+    const internal = ['Field', 'ChartFrame', 'IconSetProvider', 'LocaleProvider'];
     const names = readdirSync('src/components').filter((name) => name.endsWith('.tsx')).map((name) => name.replace('.tsx', ''));
     expect(Object.keys(USAGE).sort()).toEqual(names.filter((name) => !internal.includes(name)).sort());
     for (const [name, { avoid = '' }] of Object.entries(USAGE)) {

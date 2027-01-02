@@ -4,6 +4,7 @@ import { cx } from './lib/cx';
 import { CheckIcon, ChevronDownIcon, SpinnerIcon } from './lib/icons';
 import { useControllable } from './lib/useControllable';
 import { useFloating } from './lib/useFloating';
+import { useLocale } from './lib/useLocale';
 import styles from './Select.module.css';
 
 export interface SelectOption {
@@ -55,6 +56,8 @@ export function Select({
   id: idProp,
   className,
 }: SelectProps) {
+  const { t } = useLocale();
+  placeholder = t(placeholder);
   const autoId = useId();
   const id = idProp ?? autoId;
   const [value, setValue] = useControllable(valueProp, defaultValue, onValueChange);

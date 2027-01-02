@@ -2,6 +2,7 @@ import { act } from 'react';
 import { describe, expect, it } from 'vitest';
 import { BarChart, LineChart, Sparkline } from '../src/components';
 import { describeSparkline, formatTick, layoutChart, layoutSparkline, niceTicks, type ChartInput } from '../src/components/lib/chart';
+import { ja, translator } from '../src/components/lib/locale';
 import '../src/web-components';
 import { $, $$, mount, press, render } from './helpers';
 
@@ -54,8 +55,8 @@ describe('グラフの計算', () => {
 
   it('小さなグラフは、塗りを区間ごとに閉じ、内容を 1 文で伝える', () => {
     expect(layoutSparkline([0, 10, null, 5], false).area).toBe('M0 100L33.3333333333 0L33.3333333333 100L0 100ZM100 50L100 100L100 100Z');
-    expect(describeSparkline('売上', [3, null, 1, 2], (value) => `${value}件`)).toBe('売上：最初 3件、最新 2件、最小 1件、最大 3件');
-    expect(describeSparkline('売上', [], String)).toBe('売上：値なし');
+    expect(describeSparkline('売上', [3, null, 1, 2], (value) => `${value}件`, translator(ja))).toBe('売上：最初 3件、最新 2件、最小 1件、最大 3件');
+    expect(describeSparkline('売上', [], String, translator(ja))).toBe('売上：値なし');
   });
 });
 

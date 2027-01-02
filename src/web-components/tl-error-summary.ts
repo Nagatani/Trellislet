@@ -139,7 +139,7 @@ export class TlErrorSummary extends TlElement {
     patch(base, [
       h('span', { class: 'tl-error-summary__icon' }, icon('danger')),
       h('div', { class: 'tl-error-summary__content' },
-        h('div', { class: 'tl-error-summary__heading', id: 'heading', role: 'heading', 'aria-level': this.headingLevel }, this.heading || `入力内容に ${items.length} か所の誤りがあります`),
+        h('div', { class: 'tl-error-summary__heading', id: 'heading', role: 'heading', 'aria-level': this.headingLevel }, this.heading || this.t('入力内容に {count} か所の誤りがあります', { count: items.length })),
         h('ul', { class: 'tl-error-summary__list', role: 'list' }, items.map(([id, message]) =>
           h('li', { key: id },
             h('a', {

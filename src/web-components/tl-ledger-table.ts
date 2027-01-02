@@ -147,8 +147,8 @@ export interface LedgerTotal {
   strong?: boolean;
 }
 
-const show = (value: unknown): Content =>
-  typeof value === 'number' ? value.toLocaleString('ja-JP') : value instanceof Node ? value : String(value ?? '');
+const show = (value: unknown, lang: string): Content =>
+  typeof value === 'number' ? value.toLocaleString(lang) : value instanceof Node ? value : String(value ?? '');
 
 /**
  * ```html
@@ -208,7 +208,7 @@ export class TlLedgerTable extends TlElement {
             rows.map((row, index) => h('tr', { class: 'tl-ledger-table__row' },
               numbered && h('td', { class: 'tl-ledger-table__cell', 'data-align': 'center' }, index + 1),
               columns.map((column) => h('td', { class: 'tl-ledger-table__cell', 'data-align': column.align },
-                column.cell ? column.cell(row, index) : show(row[column.id]))))),
+                column.cell ? column.cell(row, index) : show(row[column.id], this.locale))))),
             rows.length === 0 && h('tr', { class: 'tl-ledger-table__row' },
               h('td', { class: 'tl-ledger-table__cell', 'data-align': 'center', colspan: span }, this.empty)),
             Array.from({ length: blanks }, () => h('tr', { class: 'tl-ledger-table__row', 'aria-hidden': 'true' },
@@ -216,7 +216,7 @@ export class TlLedgerTable extends TlElement {
           totals.length > 0 && h('tfoot', null, totals.map((total) =>
             h('tr', { class: 'tl-ledger-table__total', 'data-strong': total.strong },
               h('th', { scope: 'row', class: 'tl-ledger-table__cell', 'data-align': 'number', colspan: Math.max(1, span - 1) }, total.label),
-              h('td', { class: 'tl-ledger-table__cell', 'data-align': 'number' }, show(total.value))))))),
+              h('td', { class: 'tl-ledger-table__cell', 'data-align': 'number' }, show(total.value, this.locale))))))),
     ]);
   }
 }

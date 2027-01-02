@@ -4,6 +4,7 @@ import {
   describePoint, formatTick, formatValue, isValue, layoutChart, movePoint, pointAt, type ChartReference, type ChartSeries,
 } from './lib/chart';
 import { cx } from './lib/cx';
+import { useLocale } from './lib/useLocale';
 import './ChartFrame.css';
 
 export interface ChartProps {
@@ -45,6 +46,9 @@ export function ChartFrame({
   kind, caption, hideCaption = false, categories, categoryLabel = '項目', series, unit = '', format, reference, size = 'md', hideTable = false,
   empty = 'データがありません', direction = 'vertical', stacked = false, showValues = false, patterns = false, zero = false, className,
 }: ChartFrameProps) {
+  const { lang, t } = useLocale();
+  categoryLabel = t(categoryLabel);
+  empty = t(empty);
   const id = useId();
   const plot = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<number | null>(null);
@@ -53,7 +57,7 @@ export function ChartFrame({
   const horizontal = direction === 'horizontal';
   const current = active === null ? null : Math.min(active, count - 1);
   const slot = (index: number) => series[index]!.color ?? index + 1;
-  const write = (value: number) => formatValue(value, format, unit);
+  const write = (value: number) => formatValue(value, format, unit, lang);
   const largest = Math.max(...chart.ticks.map(({ value }) => Math.abs(value)));
   const start = (at: number) => (horizontal ? { insetInlineStart: `${at}%` } : { bottom: `${at}%` });
   const values = showValues && (stacked ? count : count * series.length) <= 12;
@@ -81,7 +85,7 @@ export function ChartFrame({
         <span id={`${id}-caption`} className="tl-chart-frame__caption" data-hidden={hideCaption || undefined}>
           {caption}
         </span>
-        {unit && <span className="tl-chart-frame__unit">単位：{unit}</span>}
+        {unit && <span className="tl-chart-frame__unit">{t('単位：{unit}', { unit })}</span>}
       </figcaption>
       {(series.length > 1 || reference) && !chart.empty && (
         <ul className="tl-chart-frame__legend" role="list">
@@ -105,7 +109,7 @@ export function ChartFrame({
         <div className="tl-chart-frame__body" style={horizontal ? { gridTemplateRows: `repeat(${count}, minmax(${stacked ? 2.25 : Math.max(2.25, series.length * 1.125 + 0.75)}rem, auto)) auto` } : undefined}>
           <div className="tl-chart-frame__ticks" aria-hidden="true">
             {chart.ticks.map(({ value }) => (
-              <span key={value} className="tl-chart-frame__tick">{formatTick(value, largest, format)}</span>
+              <span key={value} className="tl-chart-frame__tick">{formatTick(value, largest, format, lang)}</span>
             ))}
           </div>
           <div
@@ -113,12 +117,12 @@ export function ChartFrame({
             className="tl-chart-frame__plot"
             role="slider"
             tabIndex={0}
-            aria-label={`${caption}の値`}
+            aria-label={t('{caption}の値', { caption })}
             aria-orientation={horizontal ? 'vertical' : 'horizontal'}
             aria-valuemin={1}
             aria-valuemax={count}
             aria-valuenow={(current ?? 0) + 1}
-            aria-valuetext={describePoint(categories[current ?? 0]!, series, current ?? 0, write)}
+            aria-valuetext={describePoint(categories[current ?? 0]!, series, current ?? 0, write, t)}
             onKeyDown={onKeyDown}
             onPointerDown={point}
             onPointerMove={point}
@@ -149,7 +153,7 @@ export function ChartFrame({
                         ))}
                         {values && isValue(total) && (
                           <span className="tl-chart-frame__value" style={start(Math.max(0, ...bars.map(({ from, size }) => from + size), chart.place(0)))}>
-                            {formatValue(total, format)}
+                            {formatValue(total, format, '', lang)}
                           </span>
                         )}
                       </div>
@@ -210,8 +214,8 @@ export function ChartFrame({
       )}
       {!hideTable && !chart.empty && (
         <details className="tl-chart-frame__details">
-          <summary className="tl-chart-frame__summary">表で見る</summary>
-          <div className="tl-chart-frame__scroll" role="region" aria-label={`${caption}の表`} tabIndex={0}>
+          <summary className="tl-chart-frame__summary">{t('表で見る')}</summary>
+          <div className="tl-chart-frame__scroll" role="region" aria-label={t('{caption}の表', { caption })} tabIndex={0}>
             <table className="tl-chart-frame__table">
               <thead>
                 <tr>
@@ -225,7 +229,7 @@ export function ChartFrame({
                     <th scope="row" className="tl-chart-frame__cell">{category}</th>
                     {series.map(({ values: all }, index) => {
                       const value = all[row];
-                      return <td key={index} className="tl-chart-frame__cell" data-number>{isValue(value) ? formatValue(value, format) : '—'}</td>;
+                      return <td key={index} className="tl-chart-frame__cell" data-number>{isValue(value) ? formatValue(value, format, '', lang) : '—'}</td>;
                     })}
                   </tr>
                 ))}

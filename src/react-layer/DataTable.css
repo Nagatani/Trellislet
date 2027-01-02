@@ -189,12 +189,12 @@
   .tl-data-table__cell[data-sticky] {
     position: sticky;
     z-index: 1;
-    left: 0;
+    inset-inline-start: 0;
   }
 
   .tl-data-table__head[data-check] + .tl-data-table__head[data-sticky],
   .tl-data-table__cell[data-check] + .tl-data-table__cell[data-sticky] {
-    left: var(--_check);
+    inset-inline-start: var(--_check);
   }
 
   .tl-data-table__head[data-sticky],

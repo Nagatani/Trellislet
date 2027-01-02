@@ -5,6 +5,7 @@ import { cx } from './lib/cx';
 import { CloseIcon } from './lib/icons';
 import { useModalLayer } from './lib/useModalLayer';
 import { usePresence } from './lib/usePresence';
+import { useLocale } from './lib/useLocale';
 import styles from './Drawer.module.css';
 
 export interface DrawerProps {
@@ -38,6 +39,8 @@ export function Drawer({
   initialFocusRef,
   className,
 }: DrawerProps) {
+  const { t } = useLocale();
+  closeLabel = t(closeLabel);
   const id = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const { mounted, state } = usePresence(open, panelRef);

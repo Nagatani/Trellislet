@@ -152,7 +152,7 @@ export class TlPinInput extends TlFormElement {
         h('input', {
           type: this.masked ? 'password' : 'text', inputmode: 'numeric', class: 'tl-pin-input__cell',
           autocomplete: index === 0 ? 'one-time-code' : 'off',
-          'aria-label': `${index + 1} 桁目`, 'aria-invalid': error ? 'true' : undefined,
+          'aria-label': this.t('{index} 桁目', { index: index + 1 }), 'aria-invalid': error ? 'true' : undefined,
           value: value[index] ?? '', disabled: this.isDisabled,
           onfocus: (event: Event) => (event.target as HTMLInputElement).select(),
           oninput: (event: Event) => {

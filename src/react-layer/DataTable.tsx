@@ -9,6 +9,7 @@ import { Popover } from './Popover';
 import { Skeleton } from './Skeleton';
 import { TextInput } from './TextInput';
 import { compareValues, isBlank, type Comparable } from './lib/values';
+import { useLocale } from './lib/useLocale';
 import './DataTable.css';
 
 export { compareValues } from './lib/values';
@@ -134,6 +135,9 @@ export function DataTable<Row>({
   stickyFirstColumn = false,
   className,
 }: DataTableProps<Row>) {
+  const { lang, t } = useLocale();
+  searchPlaceholder = t(searchPlaceholder);
+  empty = t(empty);
   const [local, setLocal] = useState<DataTableState>({ page: 1, sort: defaultSort ?? null, query: '' });
   const { page, sort, query } = server?.state ?? local;
   const change = (next: Partial<DataTableState>) => {
@@ -164,7 +168,7 @@ export function DataTable<Row>({
       const b = read(rowB, column);
       // 空の値は、昇順でも降順でも末尾に集める
       if (isBlank(a) || isBlank(b)) return Number(isBlank(a)) - Number(isBlank(b));
-      return sign * compareValues(a, b);
+      return sign * compareValues(a, b, lang);
     });
   }, [remote, rows, allColumns, query, sort]);
 
@@ -223,7 +227,7 @@ export function DataTable<Row>({
             <TextInput
               type="search"
               size={size}
-              aria-label={`${caption}を検索`}
+              aria-label={t('{caption}を検索', { caption })}
               placeholder={searchPlaceholder}
               leadingIcon={icons?.search ?? <SearchIcon />}
               clearable
@@ -233,8 +237,8 @@ export function DataTable<Row>({
           )}
           {columnVisibility && (
             <span className="tl-data-table__columns">
-              <Popover label="表示する列" size={size}>
-                <div className="tl-data-table__picker" role="group" aria-label="表示する列">
+              <Popover label={t('表示する列')} size={size}>
+                <div className="tl-data-table__picker" role="group" aria-label={t('表示する列')}>
                   {allColumns.map(({ key, header, required }, index) => (
                     <Checkbox
                       key={key}
@@ -252,19 +256,19 @@ export function DataTable<Row>({
         </div>
       )}
       {selection && (
-        <div ref={barRef} className="tl-data-table__selection" role="group" aria-label={`${caption}の選択`} tabIndex={-1}>
+        <div ref={barRef} className="tl-data-table__selection" role="group" aria-label={t('{caption}の選択', { caption })} tabIndex={-1}>
           <span className="tl-data-table__count" role="status">
-            {count === 0 ? '選択していません' : all ? `条件に合う ${total} 件すべてを選択中` : `${count} 件を選択中`}
+            {count === 0 ? t('選択していません') : all ? t('条件に合う {total} 件すべてを選択中', { total }) : t('{count} 件を選択中', { count })}
           </span>
           {hasMore && (
             <Button size="sm" variant="ghost" onClick={() => choose(remote ? 'all' : everything.map(rowKey))}>
-              {`${total} 件すべてを選ぶ`}
+              {t('{total} 件すべてを選ぶ', { total })}
             </Button>
           )}
           {count > 0 && (
             <>
               <Button size="sm" variant="ghost" onClick={() => choose([])}>
-                選択を外す
+                {t('選択を外す')}
               </Button>
               <span className="tl-data-table__actions">{selection.actions}</span>
             </>
@@ -289,7 +293,7 @@ export function DataTable<Row>({
                 <th scope="col" className="tl-data-table__head" data-check="" data-sticky={stickyFirstColumn || undefined}>
                   <Checkbox
                     size="sm"
-                    aria-label={`このページの ${selectable.length} 件を選ぶ`}
+                    aria-label={t('このページの {count} 件を選ぶ', { count: selectable.length })}
                     checked={selectable.length > 0 && onPage === selectable.length}
                     indeterminate={onPage > 0 && onPage < selectable.length}
                     disabled={all || pending || selectable.length === 0}
@@ -353,7 +357,7 @@ export function DataTable<Row>({
                       <td className="tl-data-table__cell" data-check="" data-sticky={stickyFirstColumn || undefined}>
                         <Checkbox
                           size="sm"
-                          aria-label={`${labelOf(row)}を選ぶ`}
+                          aria-label={t('{name}を選ぶ', { name: labelOf(row) })}
                           checked={isChosen(row)}
                           disabled={all || selection.isDisabled?.(row)}
                           onCheckedChange={(on) => toggleRows([row], on)}
@@ -384,7 +388,7 @@ export function DataTable<Row>({
       {pageSize > 0 && !pending && (
         <div className="tl-data-table__footer">
           <span className="tl-data-table__count" role="status">
-            {total === 0 ? '0 件' : `${total} 件中 ${start + 1}–${Math.min(start + pageSize, total)} 件`}
+            {total === 0 ? t('0 件') : t('{total} 件中 {start}–{end} 件', { total, start: start + 1, end: Math.min(start + pageSize, total) })}
           </span>
           {pageCount > 1 && (
             <Pagination
@@ -395,7 +399,7 @@ export function DataTable<Row>({
                 change({ page: next });
                 onPageChange?.(next);
               }}
-              label={`${caption}のページ送り`}
+              label={t('{caption}のページ送り', { caption })}
             />
           )}
         </div>

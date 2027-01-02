@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { cx } from './lib/cx';
 import { DangerIcon, InfoIcon } from './lib/icons';
+import { useLocale } from './lib/useLocale';
 import styles from './ChatMessage.module.css';
 
 export interface ChatMessageProps extends Omit<ComponentPropsWithRef<'article'>, 'role'> {
@@ -28,12 +29,14 @@ const STATUS = { done: undefined, streaming: undefined, stopped: '途中で止�
 
 /** 1 つの発言。整えた文章を見せるときは、中に Prose を置く。 */
 export function ChatMessage({
-  from, name, hideName = false, avatar, time, label, status = 'done', statusText = STATUS[status], actions, size = 'md', className, children, ...rest
+  from, name, hideName = false, avatar, time, label, status = 'done', statusText, actions, size = 'md', className, children, ...rest
 }: ChatMessageProps) {
+  const { t } = useLocale();
+  const note = statusText ?? t(STATUS[status]);
   const StatusIcon = status === 'failed' ? DangerIcon : InfoIcon;
   return (
     <article
-      aria-label={`${name}の発言`}
+      aria-label={t('{name}の発言', { name })}
       aria-busy={status === 'streaming' || undefined}
       {...rest}
       className={cx(styles.root, className)}
@@ -52,10 +55,10 @@ export function ChatMessage({
           {children}
           {status === 'streaming' && <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>}
         </div>
-        {statusText && (
+        {note && (
           <p className={styles.status}>
             <StatusIcon />
-            {statusText}
+            {note}
           </p>
         )}
         {actions && status !== 'streaming' && <div className={styles.actions}>{actions}</div>}

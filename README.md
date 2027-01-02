@@ -448,6 +448,33 @@ import { retroIcons } from './trellislet/web-components/icon-sets/retro';
 setIcons(retroIcons);
 ```
 
+## 言葉と書式
+
+部品の既定の言葉（「閉じる」「選択してください」など）と、日付・数の書式は日本語です。英語にも、まとめて切り替えられます。
+
+```tsx
+import { en, LocaleProvider } from './trellislet/components/LocaleProvider';
+
+<LocaleProvider locale={en}>
+  <App />
+</LocaleProvider>
+```
+
+Web Components では一度呼びます。表示中の要素も切り替わり、`setLocale(ja)` で日本語に戻ります（`ja` は `lib/locale` にあります）。
+
+```ts
+import { en } from './trellislet/web-components/lib/en';
+import { setLocale } from './trellislet/web-components/tl-base';
+
+setLocale(en);
+```
+
+- ほかの言語は、`{ lang: 'de-DE', phrases: { 閉じる: 'Schließen' } }` のように渡します。`phrases` のキーは日本語の既定の言葉で、一覧は `lib/en.ts` にあります。訳のない言葉は日本語のまま出ます。
+- `label` などの props で渡した文字は、そのまま使います。ただし、日本語の既定とまったく同じ文字を渡したときは、訳に置き換わります。
+- 日付の欄に表示する `2026/04/01` の並びは、どの言語でも変わりません。読み取れる書き方も同じです。
+- 画面のひな形と、ガイドラインの検査の文は日本語です。
+- 右から左へ書く言語には、正式には対応していません。枠や位置の指定は論理プロパティにしてありますが、Switch や Tabs の動きは左から右のままです。
+
 ## ガイドラインの検査
 
 `src/guidelines/` に、部品を使って画面を作るときの規則 22 種と、73 種の部品の使い分けをまとめています。`check()` は、利用側のコードが規則に沿っているかを調べます。部品を使うだけなら不要です。
@@ -557,7 +584,7 @@ if (import.meta.env.DEV) {
 
 | 分類 | 部品 |
 | --- | --- |
-| 基本・アクション | Button、IconButton（`<tl-button icon-only>`）、Badge、Tag、Avatar、ButtonGroup、Menu、Link、Kbd、Divider、IconSetProvider（`setIcons()`） |
+| 基本・アクション | Button、IconButton（`<tl-button icon-only>`）、Badge、Tag、Avatar、ButtonGroup、Menu、Link、Kbd、Divider、IconSetProvider（`setIcons()`）、LocaleProvider（`setLocale()`） |
 | 並びと余白 | Stack（縦）、Inline（横）、Grid（格子）、Container（画面の外枠） |
 | 文字 | Heading（見出し）、Text（本文・強調）、Prose（文章） |
 | フォーム | TextInput（`<tl-input>`）、Textarea、Select、Checkbox、Switch、RadioGroup、Slider、NumberInput、Combobox、TagInput、Calendar、DatePicker、DateRangePicker、TimeInput、FileUpload、PinInput、SegmentedControl、FormSection、ErrorSummary |

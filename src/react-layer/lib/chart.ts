@@ -9,6 +9,8 @@ export interface ChartSeries {
   color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 }
 
+import type { Translate } from './locale';
+
 /** 目標や平均など、比べる基準の線。 */
 export interface ChartReference {
   label: string;
@@ -135,17 +137,23 @@ export function layoutChart({ kind, categories, series, stacked, zero, reference
   };
 }
 
-const FULL = new Intl.NumberFormat('ja-JP', { maximumFractionDigits: 20 });
-const COMPACT = new Intl.NumberFormat('ja-JP', { notation: 'compact', maximumFractionDigits: 2 });
+const writers = new Map<string, { full: Intl.NumberFormat; compact: Intl.NumberFormat }>();
+/** 作るのに時間がかかるので、言語ごとに使い回す。 */
+const writerOf = (lang: string) => {
+  if (!writers.has(lang)) {
+    writers.set(lang, { full: new Intl.NumberFormat(lang, { maximumFractionDigits: 20 }), compact: new Intl.NumberFormat(lang, { notation: 'compact', maximumFractionDigits: 2 }) });
+  }
+  return writers.get(lang)!;
+};
 
-export const formatValue = (value: number, format?: ((value: number) => string) | null, unit = '') => `${format ? format(value) : FULL.format(value)}${unit}`;
+export const formatValue = (value: number, format?: ((value: number) => string) | null, unit = '', lang = 'ja-JP') => `${format ? format(value) : writerOf(lang).full.format(value)}${unit}`;
 /** 目盛りの文字。1 万以上は「120万」のように短くする。 */
-export const formatTick = (value: number, largest: number, format?: ((value: number) => string) | null) =>
-  format ? format(value) : (largest >= 10000 ? COMPACT : FULL).format(value);
+export const formatTick = (value: number, largest: number, format?: ((value: number) => string) | null, lang = 'ja-JP') =>
+  format ? format(value) : writerOf(lang)[largest >= 10000 ? 'compact' : 'full'].format(value);
 
 /** その位置のすべての値を、読み上げ用の 1 文にする。 */
-export const describePoint = (category: string, series: readonly ChartSeries[], index: number, write: (value: number) => string) =>
-  `${category}、${series.map(({ name, values }) => `${name} ${isValue(values[index]) ? write(values[index]) : '値なし'}`).join('、')}`;
+export const describePoint = (category: string, series: readonly ChartSeries[], index: number, write: (value: number) => string, t: Translate) =>
+  [category, ...series.map(({ name, values }) => `${name} ${isValue(values[index]) ? write(values[index]) : t('値なし')}`)].join(t('、'));
 
 /** 矢印キーなどで動いた先の位置。関係のないキーは `null`。 */
 export function movePoint(key: string, index: number, count: number): number | null {
@@ -192,8 +200,10 @@ export function layoutSparkline(values: ReadonlyArray<number | null>, zero: bool
 }
 
 /** 小さなグラフの内容を、読み上げ用の 1 文にする。 */
-export function describeSparkline(label: string, values: ReadonlyArray<number | null>, write: (value: number) => string): string {
+export function describeSparkline(label: string, values: ReadonlyArray<number | null>, write: (value: number) => string, t: Translate): string {
   const known = values.filter(isValue);
-  if (known.length === 0) return `${label}：値なし`;
-  return `${label}：最初 ${write(known[0]!)}、最新 ${write(known.at(-1)!)}、最小 ${write(Math.min(...known))}、最大 ${write(Math.max(...known))}`;
+  if (known.length === 0) return t('{label}：値なし', { label });
+  return t('{label}：最初 {first}、最新 {last}、最小 {min}、最大 {max}', {
+    label, first: write(known[0]!), last: write(known.at(-1)!), min: write(Math.min(...known)), max: write(Math.max(...known)),
+  });
 }
