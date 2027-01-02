@@ -200,7 +200,8 @@ export class TlButton extends TlFormElement {
 :host { display: inline-flex; vertical-align: middle; }
 :host([full-width]) { display: flex; }
 :host([disabled]) { pointer-events: none; }
-::slotted(svg) { flex: none; width: 1.15em; height: 1.15em; }`;
+::slotted(svg) { flex: none; width: 1.15em; height: 1.15em; }
+:host([icon-only]) ::slotted(svg) { width: 1em; height: 1em; }`;
 
   declare variant: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
   declare size: 'sm' | 'md' | 'lg';

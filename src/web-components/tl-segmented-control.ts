@@ -148,7 +148,7 @@ export class TlSegmentedControl extends TlFormElement {
   static override styles = `${styles}
 :host { display: inline-flex; max-width: 100%; }
 :host([full-width]) { display: flex; }
-::slotted(svg) { width: 1.15em; height: 1.15em; }`;
+::slotted(svg) { width: 1em; height: 1em; }`;
 
   declare value: string;
   declare label: string;

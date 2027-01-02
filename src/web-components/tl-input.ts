@@ -215,7 +215,7 @@ export class TlInput extends TlFormElement {
   };
   static override styles = `${styles}
 :host { display: block; }
-::slotted(svg) { width: 1.15em; height: 1.15em; }`;
+::slotted(svg) { width: 1em; height: 1em; }`;
 
   declare label: string;
   declare description: string;

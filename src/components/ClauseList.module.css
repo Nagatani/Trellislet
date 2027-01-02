@@ -25,6 +25,7 @@
   letter-spacing: var(--tl-heading-tracking);
   font-size: 1.0625em;
   font-weight: var(--tl-weight-bold);
+  line-height: var(--tl-leading-snug);
 }
 
 .number {

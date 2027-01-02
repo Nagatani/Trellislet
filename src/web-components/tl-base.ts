@@ -243,8 +243,9 @@ export function setAttribute(target: Element, name: string, value: string | numb
   else target.setAttribute(name, value === true ? '' : String(value));
 }
 
+// HTML では同じ属性が 2 つあると先のほうが効くので、渡された属性を前に置く
 const svg = (name: string, body: string, attributes = '') =>
-  `<svg data-icon="${name}" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${attributes}>${body}</svg>`;
+  `<svg data-icon="${name}" ${attributes} width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 
 export const icons = {
   check: (attributes = '') => svg('check', '<path d="m5 12.5 4.5 4.5L19 7.5"/>', attributes),

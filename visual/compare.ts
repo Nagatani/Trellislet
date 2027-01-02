@@ -59,7 +59,9 @@ export async function compareShots([before, after]: [Shot, Shot]): Promise<CellD
       }
     }
     // 半透明を重ねたときの丸めで、ごく少ない点の色が 1 段階だけ揺れることがある。広い面なら 1 段階でも違いとする
-    if (pixels === 0 || (peak <= 2 && pixels <= 16)) continue;
+    // 前のセルが増減して位置が動くと、角丸のにじみ方も少し変わる
+    const moved = old && now && (old.x !== now.x || old.y !== now.y);
+    if (pixels === 0 || (pixels <= 16 && peak <= (moved ? 16 : 2))) continue;
     const { element, context } = canvas(width * 3 + 16, height);
     context.fillStyle = '#888';
     context.fillRect(0, 0, element.width, height);

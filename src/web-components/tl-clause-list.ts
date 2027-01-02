@@ -31,6 +31,7 @@ const styles = /* css */ `
   letter-spacing: var(--tl-heading-tracking);
   font-size: 1.0625em;
   font-weight: var(--tl-weight-bold);
+  line-height: var(--tl-leading-snug);
 }
 
 .tl-clause-list__number {
@@ -116,7 +117,7 @@ export class TlClauseList extends TlElement {
             h('div', { class: 'tl-clause-list__text' }, text,
               items && h('ol', { class: 'tl-clause-list__items' }, items.map((item, count) =>
                 h('li', { class: 'tl-clause-list__paragraph' },
-                  h('span', { class: 'tl-clause-list__mark' }, `(${count + 1})`),
+                  h('span', { class: 'tl-clause-list__mark' }, ['(', count + 1, ')']),
                   h('div', { class: 'tl-clause-list__text' }, item)))))))));
     }));
   }

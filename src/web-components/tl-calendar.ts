@@ -149,7 +149,8 @@ export class TlCalendar extends TlElement {
   static override props = { value: '', min: '', max: '', weekStart: 0, era: false, size: 'md', label: 'カレンダー' };
   static override data = { blockedDates: [], isBlocked: undefined };
   static override styles = `${styles}
-:host { display: inline-block; }`;
+/* inline-block だと、置いた場所の行の高さが加わる */
+:host { display: inline-flex; }`;
 
   declare value: string;
   declare min: string;

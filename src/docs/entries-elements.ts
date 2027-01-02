@@ -22,9 +22,10 @@ const tree = [
   { id: 'old', label: '旧規程（閲覧不可）', disabled: true },
 ];
 const members = [
-  ['佐藤 花子', '管理者', 42], ['鈴木 一郎', '編集者', 17], ['Ada Lovelace', '編集者', 98], ['高橋 健', '閲覧者', 3],
-  ['田中 美咲', '編集者', 56], ['Alan Turing', '管理者', 71], ['伊藤 翼', '閲覧者', 0],
-].map(([name, role, tasks]) => ({ name, role, tasks }));
+  ['佐藤 花子', '管理者', 42, '2023-04-01'], ['鈴木 一郎', '編集者', 17, '2024-01-15'], ['Ada Lovelace', '編集者', 98, '2022-11-30'],
+  ['高橋 健', '閲覧者', 3, '2025-06-10'], ['田中 美咲', '編集者', 56, '2023-09-22'], ['Alan Turing', '管理者', 71, '2022-08-08'],
+  ['伊藤 翼', '閲覧者', 0, '2025-12-01'], ['渡辺 直美', '編集者', 28, '2024-07-19'],
+].map(([name, role, tasks, joined]) => ({ name, role, tasks, joined }));
 
 const svg = (slot: string, path: string) =>
   `<svg slot="${slot}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${path}" /></svg>`;
@@ -98,6 +99,7 @@ ${html('tl-toast', { position, size })}`,
           { key: 'name', header: '名前', sortable: true },
           { key: 'role', header: '権限', sortable: true },
           { key: 'tasks', header: 'タスク', sortable: true, align: 'end' },
+          { key: 'joined', header: '参加日', sortable: true, nowrap: true },
         ]),
         rows: json(members),
       }),

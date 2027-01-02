@@ -181,7 +181,8 @@ export class TlApprovalStamps extends TlElement {
   static override props = { variant: 'date', size: 'md', heading: '', label: '承認欄' };
   static override data = { slots: [] };
   static override styles = `${styles}
-:host { display: inline-block; }`;
+/* inline-block だと、置いた場所の行の高さが加わる */
+:host { display: inline-flex; }`;
 
   declare variant: 'date' | 'seal' | 'text';
   declare size: 'sm' | 'md' | 'lg';
