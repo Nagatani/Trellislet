@@ -111,8 +111,9 @@ const styles = /* css */ `
   color: var(--tl-info-text);
 }
 
+/* 前後の月の日も押せるので、薄くしすぎず、曜日の色を外して区別する */
 .tl-calendar__day[data-outside] {
-  opacity: 0.55;
+  color: var(--tl-text-muted);
 }
 
 .tl-calendar__day[aria-current='date'] {

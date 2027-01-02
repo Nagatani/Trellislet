@@ -10,15 +10,14 @@
  */
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { chromium, type Browser, type Page } from 'playwright-core';
-import { build, preview, type PreviewServer } from 'vite';
+import type { Page } from 'playwright-core';
 import { compareShots, type CellDiff, type Shot } from '../visual/compare.ts';
 import { DIFFERENT, PARITY_STATES } from '../visual/parity.ts';
-import { OPENERS, planScenes, sceneName } from '../visual/plan.ts';
+import { planScenes, sceneName } from '../visual/plan.ts';
 import type { Scene } from '../visual/scene.ts';
+import { buildSheet, launchBrowsers, openSheet, root, serve, showScene, work } from './lib/sheet.ts';
 import { renderReport, renderSummary, type Finding } from '../visual/report.ts';
 
 const { values: options } = parseArgs({
@@ -29,11 +28,7 @@ const { values: options } = parseArgs({
   },
 });
 
-const root = join(import.meta.dirname, '..');
-const work = join(root, '.visual');
 const report = join(work, 'report');
-/** GPU で描くと、角丸や線のにじみ方が描くたびに数点ずつ変わる。 */
-const FLAGS = ['--disable-gpu'];
 const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 const startedAt = Date.now();
 const log = (text: string) => console.log(`[${((Date.now() - startedAt) / 1000).toFixed(1)}s] ${text}`);
@@ -50,51 +45,15 @@ function checkoutBase(commit: string): string {
   return dir;
 }
 
-async function buildSheet(dir: string, name: string): Promise<string> {
-  const outDir = join(work, name);
-  await build({
-    root: join(dir, 'visual'),
-    configFile: join(dir, 'vite.config.ts'),
-    logLevel: 'error',
-    build: { outDir, emptyOutDir: true, chunkSizeWarningLimit: 10_000 },
-  });
-  return outDir;
-}
-
 const sameFiles = (a: string, b: string): boolean => {
   const list = (dir: string) => globSync('**/*.*', { cwd: dir }).toSorted();
   const files = list(a);
   return files.join() === list(b).join() && files.every((file) => readFileSync(join(a, file)).equals(readFileSync(join(b, file))));
 };
 
-const serve = (outDir: string): Promise<PreviewServer> =>
-  preview({ root: outDir, configFile: false, logLevel: 'error', build: { outDir }, preview: { port: 0, host: '127.0.0.1' } });
-
-async function openSheet(browser: Browser, server: PreviewServer): Promise<Page> {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', reducedMotion: 'reduce' });
-  const page = await context.newPage();
-  page.on('pageerror', (error) => {
-    console.error(error);
-    process.exitCode = 1;
-  });
-  // カレンダーの「今日」を動かさない
-  await page.clock.setFixedTime(new Date('2026-04-15T10:00:00+09:00'));
-  await page.goto(server.resolvedUrls!.local[0]!);
-  await page.waitForFunction(() => 'visual' in window);
-  return page;
-}
-
 async function capture(page: Page, scene: Scene): Promise<Shot> {
-  const size = scene.narrow ? { width: 360, height: 800 } : scene.open ? { width: 800, height: 600 } : { width: 1280, height: 800 };
-  if (page.viewportSize()!.width !== size.width) await page.setViewportSize(size);
-  await page.mouse.move(0, 0);
-  await page.evaluate((target) => window.visual.show(target), scene);
+  const size = await showScene(page, scene);
   if (scene.open) {
-    const { target, action, opened } = OPENERS[scene.id]!;
-    await page.locator('.vx-cell').locator(target).first()[action]();
-    // 開く前に撮ると、崩れを見逃す。開かなければ、ここで失敗する
-    await page.locator(opened).filter({ visible: true }).first().waitFor({ timeout: 5000 });
-    await page.evaluate(() => window.visual.settle());
     const png = await page.screenshot();
     return { png: png.toString('base64'), cells: [{ label: '画面', x: 0, y: 0, ...size }] };
   }
@@ -122,10 +81,7 @@ const unchanged = sameFiles(baseDir, headDir);
 log(`${baseCommit.slice(0, 7)} と比べる${unchanged ? '（描くコードは同じなので、形式どうしだけを比べる）' : ''}`);
 
 const servers = await Promise.all([serve(baseDir), serve(headDir)]);
-// 1 つのブラウザに集めると、画像を作る所で順番待ちになる
-const browsers = await Promise.all(
-  Array.from({ length: Math.min(4, availableParallelism()) }, () => chromium.launch({ channel: process.env.TRELLISLET_BROWSER ?? 'chrome', args: FLAGS })),
-);
+const browsers = await launchBrowsers();
 const findings: Finding[] = [];
 /** 違いの一覧に載っているのに、もう違わない部品。 */
 const settled: string[] = [];
