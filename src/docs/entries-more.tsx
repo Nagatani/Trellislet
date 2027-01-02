@@ -327,8 +327,8 @@ ${jsx('Menu', { label, items: raw('items'), onSelect: raw('run'), ...omit(change
       select('align', ['stretch', 'start', 'center', 'end'], 'stretch', '縦の位置'),
     ],
     props: [asProp],
-    render: (props, lib) => <div className="dx-wide"><lib.Grid {...props}><lib.Stat label="売上" value="1,284,000" unit="円" /><lib.Stat label="注文" value="312" unit="件" /><lib.Stat label="返品" value="4" unit="件" /></lib.Grid></div>,
-    code: (changed) => jsx('Grid', { column: 'sm', ...changed }, '<Stat label="売上" value="1,284,000" unit="円" />\n<Stat label="注文" value="312" unit="件" />'),
+    render: (props, lib) => <div className="dx-wide"><lib.Grid {...props}><lib.Stat label="売上" value="128" unit="万円" /><lib.Stat label="注文" value="312" unit="件" /><lib.Stat label="返品" value="4" unit="件" /></lib.Grid></div>,
+    code: (changed) => jsx('Grid', { column: 'sm', ...changed }, '<Stat label="売上" value="128" unit="万円" />\n<Stat label="注文" value="312" unit="件" />'),
   },
   {
     id: 'container', name: 'Container', jp: '画面の外枠', category: LAYOUT,

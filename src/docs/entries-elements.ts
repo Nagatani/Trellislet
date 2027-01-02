@@ -184,7 +184,7 @@ ${html('tl-command-palette', {
   },
   grid: {
     file: 'tl-grid',
-    html: (changed) => html('tl-grid', { column: 'sm', ...changed }, '<tl-stat label="売上" value="1,284,000" unit="円"></tl-stat>\n<tl-stat label="注文" value="312" unit="件"></tl-stat>\n<tl-stat label="返品" value="4" unit="件"></tl-stat>'),
+    html: (changed) => html('tl-grid', { column: 'sm', ...changed }, '<tl-stat label="売上" value="128" unit="万円"></tl-stat>\n<tl-stat label="注文" value="312" unit="件"></tl-stat>\n<tl-stat label="返品" value="4" unit="件"></tl-stat>'),
   },
   container: {
     file: 'tl-container',

@@ -727,8 +727,8 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
   },
   "Grid": {
     "summary": "同じ幅の列に並べます。列の数は、置いた場所の幅に合わせて変わります。",
-    "react": "<Grid column=\"sm\">\n  <Stat label=\"売上\" value=\"1,284,000\" unit=\"円\" />\n  <Stat label=\"注文\" value=\"312\" unit=\"件\" />\n</Grid>",
-    "element": "<tl-grid column=\"sm\">\n  <tl-stat label=\"売上\" value=\"1,284,000\" unit=\"円\"></tl-stat>\n  <tl-stat label=\"注文\" value=\"312\" unit=\"件\"></tl-stat>\n  <tl-stat label=\"返品\" value=\"4\" unit=\"件\"></tl-stat>\n</tl-grid>",
+    "react": "<Grid column=\"sm\">\n  <Stat label=\"売上\" value=\"128\" unit=\"万円\" />\n  <Stat label=\"注文\" value=\"312\" unit=\"件\" />\n</Grid>",
+    "element": "<tl-grid column=\"sm\">\n  <tl-stat label=\"売上\" value=\"128\" unit=\"万円\"></tl-stat>\n  <tl-stat label=\"注文\" value=\"312\" unit=\"件\"></tl-stat>\n  <tl-stat label=\"返品\" value=\"4\" unit=\"件\"></tl-stat>\n</tl-grid>",
     "props": {
       "column": "1 列の最小の幅。aside は、主な内容と添える内容の 2 列",
       "gap": "間隔。--tl-space-1〜6 の番号",
