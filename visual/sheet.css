@@ -1,0 +1,22 @@
+/* 検査用の一覧。セルの大きさを決めて、1 つの変化がほかのセルへ広がりにくくする */
+.vx-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 36rem), 1fr));
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--tl-bg);
+  color: var(--tl-text);
+}
+
+.vx-cell {
+  min-width: 0;
+  margin: 0;
+  padding: 0 0.75rem 0.75rem;
+  border: 1px dashed gray;
+}
+
+.vx-cell > figcaption {
+  margin-bottom: 0.75rem;
+  color: gray;
+  font: 11px/1.8 monospace;
+}
