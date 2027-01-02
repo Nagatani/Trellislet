@@ -7,6 +7,7 @@
   font-size: var(--tl-text-body);
   line-height: var(--tl-leading-loose);
   overflow-wrap: anywhere;
+  text-autospace: var(--tl-autospace);
 }
 
 .root[data-size='sm'] {
@@ -36,6 +37,12 @@
   letter-spacing: var(--tl-heading-tracking);
   line-height: var(--tl-leading-snug);
   text-wrap: balance;
+  word-break: var(--tl-phrase-break);
+}
+
+/* 桁や記号をそろえて読むところは、空きを入れない */
+:where(.root) :is(code, kbd, samp, pre, table, input, textarea, select) {
+  text-autospace: no-autospace;
 }
 
 :where(.root) :is(h1) {

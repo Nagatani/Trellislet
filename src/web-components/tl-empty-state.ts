@@ -47,6 +47,9 @@ const styles = /* css */ `
 .tl-empty-state__title,
 .tl-empty-state__description {
   margin: 0;
+  overflow-wrap: anywhere;
+  text-autospace: var(--tl-autospace);
+  word-break: var(--tl-phrase-break);
 }
 
 .tl-empty-state__title {

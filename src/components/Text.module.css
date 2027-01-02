@@ -6,6 +6,11 @@
   font-weight: var(--tl-weight-regular);
   line-height: var(--tl-leading-loose);
   overflow-wrap: anywhere;
+  text-autospace: var(--tl-autospace);
+}
+
+.root:is(code, kbd, samp, pre) {
+  text-autospace: no-autospace;
 }
 
 .root[data-inline] {
@@ -152,6 +157,7 @@
 
 .root[data-tabular] {
   font-variant-numeric: tabular-nums;
+  text-autospace: no-autospace;
 }
 
 .root[data-clamp] {
