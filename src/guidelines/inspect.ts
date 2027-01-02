@@ -20,28 +20,28 @@ export const SCREEN_RULES = {
     title: '押せる範囲が狭い',
     why: '指や震えのある手では、狙った場所を押せません。',
     todo: '押せる範囲を広げる。',
-    ref: wcag('2.5.8 ターゲットのサイズ（最低限）', 'target-size-minimum'),
+    ref: wcag('2.5.8'),
   },
   'text-contrast': {
     level: 'error',
     title: '文字と背景のコントラストが足りない',
     why: '視力の弱い人や、明るい場所で見る人が読めません。',
     todo: '文字を 4.5:1（大きな文字は 3:1）以上にする。',
-    ref: wcag('1.4.3 コントラスト（最低限）', 'contrast-minimum'),
+    ref: wcag('1.4.3'),
   },
   'control-name': {
     level: 'error',
     title: '操作する部品に名前がない',
     why: '画面を見ない人には、何をする部品か伝わりません。',
     todo: 'ラベルか aria-label を付ける。',
-    ref: wcag('4.1.2 名前・役割・値', 'name-role-value'),
+    ref: wcag('4.1.2'),
   },
   'heading-order': {
     level: 'warn',
     title: '見出しの階層が飛んでいる',
     why: '見出しを頼りに読み進める人が、抜けた段があると思ってしまいます。',
     todo: '見出しは 1 段ずつ下げる。大きさは size で変える。',
-    ref: wcag('1.3.1 情報及び関係性', 'info-and-relationships'),
+    ref: wcag('1.3.1'),
   },
   'primary-count': {
     level: 'warn',
@@ -55,7 +55,7 @@ export const SCREEN_RULES = {
     title: '横にはみ出している',
     why: '行を読むたびに、横へ動かすことになります。',
     todo: '狭い幅では折り返す。表などは、その部分だけを横に動かせるようにする。',
-    ref: wcag('1.4.10 リフロー', 'reflow'),
+    ref: wcag('1.4.10'),
   },
 } as const satisfies Record<string, Rule>;
 export type ScreenRuleId = keyof typeof SCREEN_RULES;

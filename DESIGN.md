@@ -151,6 +151,7 @@ WAI-ARIA Authoring Practices の型に従う。
 | --- | --- |
 | `rules.ts` | 規則の名前・必須か推奨か・理由・守り方・根拠。検査と指示書の両方の元 |
 | `usage.ts` | 部品ごとの、使う場面と使わない場面。迷いやすい部品の組（`CHOICES`） |
+| `criteria.ts` `checklist.ts` | WCAG 2.2 の達成基準と、部品・検査・人の受け持ち。[対応表](docs/wcag.md)とチェックリストの元 |
 | `contrast.ts` | 重ねて使う色の組と、コントラストの計算。`tests/contrast.test.ts` も使う |
 | `check.ts` `css.ts` `markup.ts` | 検査。ファイルを読まず、文字列だけを受け取る |
 | `fix.ts` | 指摘に付けた直し方を、文字列に当てはめる |

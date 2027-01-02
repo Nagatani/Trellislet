@@ -1,3 +1,5 @@
+import { CRITERIA, criterionUrl } from './criteria.ts';
+
 /**
  * 画面を作る人に守ってほしい規則。`check.ts` の検査と、`guide.ts` の指示書の両方の元になる。
  *
@@ -10,13 +12,16 @@ export interface Rule {
   why: string;
   /** 指示書に載せる、守り方。 */
   todo: string;
-  ref: { label: string; url: string };
+  ref: { label: string; url: string; criterion?: string };
+  /** `ref` のほかに関わる、WCAG の達成基準。 */
+  also?: readonly string[];
 }
 
-export const wcag = (criterion: string, page: string) => ({
-  label: `WCAG 2.2 ${criterion}`,
-  url: `https://www.w3.org/WAI/WCAG22/Understanding/${page}.html`,
-});
+export const wcag = (id: string) => {
+  const criterion = CRITERIA.find((item) => item.id === id);
+  if (!criterion) throw new Error(`達成基準がありません: ${id}`);
+  return { label: `WCAG 2.2 ${id} ${criterion.title}`, url: criterionUrl(criterion), criterion: id };
+};
 const trellislet = (section: string) => ({
   label: `Trellislet「${section}」`,
   url: `https://github.com/Nagatani/Trellislet#${section}`,
@@ -28,49 +33,52 @@ export const RULES = {
     title: 'アイコンだけのボタンに名前がない',
     why: '画面を見ない人には、何のボタンか伝わりません。',
     todo: 'アイコンだけのボタンには、`label`（Web Components では `aria-label`）で「削除」のような操作の名前を付ける。',
-    ref: wcag('4.1.2 名前・役割・値', 'name-role-value'),
+    ref: wcag('4.1.2'),
   },
   'field-label': {
     level: 'error',
     title: '入力欄にラベルがない',
     why: '入力例（placeholder）は打ち始めると消えるため、何の欄か分からなくなります。',
     todo: '入力欄には必ず `label` を付ける。`placeholder` をラベルの代わりにしない。',
-    ref: wcag('3.3.2 ラベル又は説明', 'labels-or-instructions'),
+    ref: wcag('3.3.2'),
+    also: ['1.3.1', '4.1.2'],
   },
   'img-alt': {
     level: 'error',
     title: '画像に alt がない',
     why: '画像の内容が、画面を見ない人に伝わりません。',
     todo: '`<img>` には `alt` を付ける。飾りの画像は `alt=""` にする。',
-    ref: wcag('1.1.1 非テキストコンテンツ', 'non-text-content'),
+    ref: wcag('1.1.1'),
   },
   'click-target': {
     level: 'error',
     title: '押せる要素がボタンやリンクではない',
     why: 'キーボードで操作できず、押せることも伝わりません。',
     todo: '`div` や `span` に押したときの処理を付けない。操作には Button、移動には Link を使う。',
-    ref: wcag('2.1.1 キーボード', 'keyboard'),
+    ref: wcag('2.1.1'),
+    also: ['4.1.2'],
   },
   'focus-removed': {
     level: 'error',
     title: 'フォーカスの枠を消している',
     why: 'キーボードで操作する人が、今どこにいるか分からなくなります。',
     todo: '`outline: none` で枠を消さない。見た目を変えるなら `:focus-visible` で `--tl-focus-width` と `--tl-focus` の枠を付ける。',
-    ref: wcag('2.4.7 フォーカスの可視化', 'focus-visible'),
+    ref: wcag('2.4.7'),
   },
   'tab-order': {
     level: 'error',
     title: 'tabindex に 1 以上を指定している',
     why: 'Tab キーで移る順番が、見た目の順番とずれます。',
     todo: '`tabindex` は `0` か `-1` だけを使い、順番は要素の並びで決める。',
-    ref: wcag('2.4.3 フォーカス順序', 'focus-order'),
+    ref: wcag('2.4.3'),
   },
   'token-contrast': {
     level: 'error',
     title: '上書きした色のコントラストが足りない',
     why: '視力の弱い人や、明るい場所で見る人が読めなくなります。',
     todo: '色のトークンを上書きするときは、明るい表示と暗い表示の両方で、文字は 4.5:1、枠や塗りは 3:1 以上にする。',
-    ref: wcag('1.4.3 コントラスト（最低限）', 'contrast-minimum'),
+    ref: wcag('1.4.3'),
+    also: ['1.4.11'],
   },
   'token-unknown': {
     level: 'error',
@@ -84,21 +92,21 @@ export const RULES = {
     title: 'ページの言語が指定されていない',
     why: '読み上げの発音や、漢字の字形が正しく選ばれません。',
     todo: '`<html lang="ja">` のように、ページの言語を書く。',
-    ref: wcag('3.1.1 ページの言語', 'language-of-page'),
+    ref: wcag('3.1.1'),
   },
   'page-zoom': {
     level: 'error',
     title: '画面の拡大を禁止している',
     why: '文字を大きくして読みたい人が、拡大できません。',
     todo: 'viewport に `user-scalable=no` や小さい `maximum-scale` を書かない。',
-    ref: wcag('1.4.4 テキストのサイズ変更', 'resize-text'),
+    ref: wcag('1.4.4'),
   },
   'link-text': {
     level: 'warn',
     title: 'リンクの文字から行き先が分からない',
     why: 'リンクだけを拾い読みしたとき、「こちら」が並んで区別できません。',
     todo: 'リンクの文字は「料金表を見る」のように、行き先が分かる言葉にする。「こちら」だけにしない。',
-    ref: wcag('2.4.4 リンクの目的', 'link-purpose-in-context'),
+    ref: wcag('2.4.4'),
   },
   'button-text': {
     level: 'warn',
@@ -112,7 +120,8 @@ export const RULES = {
     title: 'エラーの文から、直し方が分からない',
     why: '「エラーが発生しました」だけでは、入力を直すのか、待てばよいのかが分かりません。',
     todo: 'エラーの文には、何が悪いかと、どう直すかを書く。「不正な値です」「エラーが発生しました」だけにしない。',
-    ref: wcag('3.3.3 エラー修正の提案', 'error-suggestion'),
+    ref: wcag('3.3.3'),
+    also: ['3.3.1'],
   },
   term: {
     level: 'warn',
@@ -161,7 +170,7 @@ export const RULES = {
     title: '動きの長さを直接書いている',
     why: 'OS の「視差効果を減らす」設定でも動き続け、酔いやすい人の負担になります。',
     todo: '動きの長さは `--tl-duration` か `--tl-duration-fast`（への倍率）で書く。動きを減らす設定で 0 になる。',
-    ref: wcag('2.3.3 インタラクションによるアニメーション', 'animation-from-interactions'),
+    ref: wcag('2.3.3'),
   },
   deprecated: {
     level: 'warn',
