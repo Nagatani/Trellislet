@@ -87,6 +87,18 @@ const styles = /* css */ `
   opacity: var(--tl-disabled-opacity);
   cursor: not-allowed;
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .tl-pagination .tl-pagination__page[aria-current='page'] {
+    --tl-focus: CanvasText;
+
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
 `;
 // #endregion
 

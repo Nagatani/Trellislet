@@ -152,6 +152,13 @@ const styles = /* css */ `
   font-variant-numeric: tabular-nums;
 }
 
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .tl-file-upload__zone[data-dragging] {
+    outline: 2px solid Highlight;
+  }
+}
+
 .tl-button {
   position: relative;
   display: inline-flex;

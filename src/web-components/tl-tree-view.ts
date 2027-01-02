@@ -111,6 +111,25 @@ const styles = /* css */ `
     transition: none;
   }
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .tl-tree-view__item[aria-selected='true'] {
+    --tl-focus: HighlightText;
+
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .tl-tree-view__item[aria-selected='true'] .tl-tree-view__guide {
+    background: none;
+  }
+
+  .tl-tree-view__item[aria-selected='true'] * {
+    color: inherit;
+  }
+}
 `;
 // #endregion
 

@@ -74,7 +74,7 @@ function Nav({ route, onNavigate }: { route: string; onNavigate?: () => void }) 
 
 export function App() {
   const route = useRoute();
-  const { theme, mode, format, iconSet, textSize, density, set } = useSettings();
+  const { theme, mode, format, iconSet, textSize, density, contrast, set } = useSettings();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
@@ -121,6 +121,13 @@ export function App() {
         onSelect: () => set({ density: density === 'touch' ? 'normal' : 'touch' }),
       },
       {
+        id: 'contrast',
+        label: contrast === 'more' ? 'コントラストを通常に戻す' : 'コントラストを高くする',
+        group: '表示',
+        keywords: 'contrast high コントラスト 見やすく',
+        onSelect: () => set({ contrast: contrast === 'more' ? 'auto' : 'more' }),
+      },
+      {
         id: 'inspector',
         label: 'この画面を校正する',
         group: '表示',
@@ -160,7 +167,7 @@ export function App() {
         onSelect: () => set({ mode: mode === 'dark' ? 'light' : 'dark' }),
       },
     ],
-    [mode, set, density],
+    [mode, set, density, contrast],
   );
 
   // 飾りのない画面だけの表示。狭い画面での見え方を確かめるときに使う

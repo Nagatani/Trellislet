@@ -1,7 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { colorDifference } from '../src/guidelines/color-vision';
 import { failingPairs, PAIRS, resolveTokens, tokenColor } from '../src/guidelines/contrast';
 import { blankComments } from '../src/guidelines/css';
+import { MORE_PAIRS } from '../src/guidelines/high-contrast';
 
 const path = 'src/theme/tokens.css';
 const css = blankComments(readFileSync(path, 'utf8'), { line: false });
@@ -13,5 +15,54 @@ describe.each(['minimal', 'soft', 'brutal', 'formal', 'classic', 'cyber', 'wa', 
     const names = new Set(PAIRS.flatMap(({ fg, bg }) => [fg, bg]));
     expect([...names].filter((name) => !tokenColor(tokens, name))).toEqual([]);
     expect(failingPairs(tokens).map(({ fg, bg, ratio, min }) => `${fg} / ${bg}: ${ratio.toFixed(2)}（基準 ${min}）`)).toEqual([]);
+  });
+
+  it.each(['light', 'dark'])('%s の高コントラストで、文字は 7:1、枠と塗りは 4.5:1 以上になる', (mode) => {
+    const attributes = { 'data-theme': theme, 'data-mode': mode };
+    const more = resolveTokens([{ path, css }], { ...attributes, 'data-contrast': 'more' });
+    expect(failingPairs(more, MORE_PAIRS).map(({ fg, bg, ratio, min }) => `${fg} / ${bg}: ${ratio.toFixed(2)}（基準 ${min}）`)).toEqual([]);
+    // OS の設定で切り替わる色も同じ
+    const auto = css.slice(css.indexOf('@media (prefers-contrast: more) {')).replace(/^.*\n/, '').replace(/\}\s*$/, '');
+    const switched = resolveTokens([{ path, css: css.slice(0, css.indexOf('@media (prefers-contrast: more) {')) }, { path, css: auto }], { ...attributes, 'data-contrast': 'auto' });
+    expect([...switched].map(([name, { value }]) => [name, value])).toEqual([...more].map(([name, { value }]) => [name, value]));
+  });
+
+  it('data-contrast を付けなければ、色は変わらない', () => {
+    const attributes = { 'data-theme': theme, 'data-mode': 'light' };
+    const without = resolveTokens([{ path, css: css.slice(0, css.indexOf("[data-contrast='more']")) }], attributes);
+    for (const setting of [{}, { 'data-contrast': 'normal' }] as Array<Record<string, string>>) expect(resolveTokens([{ path, css }], { ...attributes, ...setting }).get('--tl-border')?.value).toBe(without.get('--tl-border')?.value);
+  });
+});
+
+describe('色の見え方の違い', () => {
+  it('赤と緑は、1 型と 2 型では近づき、3 型では離れたまま', () => {
+    const [red, green] = [[200, 60, 50], [95, 130, 40]] as const;
+    const difference = (vision: 'normal' | 'protan' | 'deutan' | 'tritan') => colorDifference([...red], [...green], vision);
+    expect(difference('deutan')).toBeLessThan(difference('normal') / 2);
+    expect(difference('protan')).toBeLessThan(difference('normal') / 1.5);
+    expect(difference('tritan')).toBeGreaterThan(difference('normal') / 1.5);
+    expect(colorDifference([1, 2, 3], [1, 2, 3], 'deutan')).toBe(0);
+  });
+
+  it('意味色は、色の見え方によっては区別できない組がある（だから、形か文字を必ず添える）', () => {
+    const tokens = resolveTokens([{ path, css }], { 'data-theme': 'minimal', 'data-mode': 'light' });
+    expect(colorDifference(tokenColor(tokens, '--tl-warning')!, tokenColor(tokens, '--tl-danger')!, 'deutan')).toBeLessThan(0.05);
+  });
+});
+
+describe('強制カラー', () => {
+  /** 背景がなくても分かることを、画像で確かめたもの。 */
+  const REVIEWED: Record<string, string> = {
+    Checkbox: 'チェックの印と枠が残る',
+    RadioGroup: '選んだものは枠が太くなる',
+    DataTable: '行の先頭のチェックボックスで分かる',
+  };
+  const STATE = /:checked|aria-(?:selected|current|pressed)|data-(?:active|selected|state)/;
+
+  it.each(readdirSync('src/components').filter((name) => name.endsWith('.module.css')))('%s は、背景の色だけで状態を示さない', (file) => {
+    const name = file.replace('.module.css', '');
+    const source = blankComments(readFileSync(`src/components/${file}`, 'utf8'), { line: false });
+    const byColor = [...source.matchAll(/([^{}]+)\{([^{}]*)\}/g)].some(([, selector, body]) => STATE.test(selector!) && /(?:^|;)\s*background\s*:/.test(body!));
+    if (byColor && !REVIEWED[name]) expect(source).toContain('forced-colors: active');
   });
 });

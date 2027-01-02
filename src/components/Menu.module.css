@@ -112,3 +112,23 @@
     filter: var(--tl-enter-filter);
   }
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .item:focus {
+    --tl-focus: HighlightText;
+
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  /* 区切りは影で描いているので、線に置き換える */
+  .item[data-separated] {
+    border-top: 1px solid CanvasText;
+  }
+
+  .item:focus * {
+    color: inherit;
+  }
+}

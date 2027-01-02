@@ -163,4 +163,26 @@
     grid-column: 1;
     padding-inline-start: 0;
   }
+
+  /* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+  @media (forced-colors: active) {
+    .tl-switch__input:checked {
+      --tl-focus: CanvasText;
+
+      border-color: Highlight;
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .tl-switch__thumb {
+      background: CanvasText;
+      color: Canvas;
+      forced-color-adjust: none;
+    }
+
+    .tl-switch__input:checked ~ .tl-switch__thumb {
+      background: HighlightText;
+      color: Highlight;
+    }
+  }
 }

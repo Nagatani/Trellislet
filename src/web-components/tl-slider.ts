@@ -143,6 +143,18 @@ const styles = /* css */ `
   border-radius: var(--tl-radius-full);
   background: var(--tl-surface);
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .tl-slider .tl-slider__input {
+    --_fill: Highlight;
+    --_rest: CanvasText;
+    --tl-focus: CanvasText;
+    --tl-surface: Canvas;
+
+    forced-color-adjust: none;
+  }
+}
 `;
 // #endregion
 

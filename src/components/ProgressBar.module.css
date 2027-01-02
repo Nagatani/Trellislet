@@ -97,3 +97,15 @@
     opacity: 0.4;
   }
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .track {
+    outline: 1px solid CanvasText;
+  }
+
+  .bar {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

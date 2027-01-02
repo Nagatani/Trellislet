@@ -134,6 +134,18 @@ const styles = /* css */ `
   text-decoration: line-through;
   cursor: not-allowed;
 }
+
+/* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+@media (forced-colors: active) {
+  .tl-calendar__day[data-selected] {
+    --tl-focus: CanvasText;
+
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
 `;
 // #endregion
 

@@ -136,4 +136,18 @@
   .tl-timeline[data-variant='ledger'] .tl-timeline__content {
     grid-column: 3;
   }
+
+  /* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
+  @media (forced-colors: active) {
+    .tl-timeline__marker {
+      background: CanvasText;
+      color: Canvas;
+      forced-color-adjust: none;
+    }
+
+    .tl-timeline__item:not(:last-child)::before {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
 }
