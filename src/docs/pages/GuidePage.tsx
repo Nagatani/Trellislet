@@ -3,6 +3,7 @@ import { Badge, Card, DataTable, Tabs, type DataTableColumn } from '../../compon
 import { SCREEN_RULES } from '../../guidelines/inspect';
 import { PRINCIPLES, RULES } from '../../guidelines/rules';
 import { CHOICES, USAGE } from '../../guidelines/usage';
+import { TERMS, WRITING, type Term, type WritingGuide } from '../../guidelines/writing';
 import { CodeBlock } from '../CodeBlock';
 import { ENTRIES } from '../registry';
 import { useSettings } from '../state';
@@ -36,6 +37,18 @@ const COLUMNS: DataTableColumn<Row>[] = [
   { key: 'name', header: '部品', sortable: true, value: ({ name, jp }) => `${name} ${jp}`, render: ({ name, jp }) => <><ComponentLink name={name} /><br />{jp}</> },
   { key: 'use', header: '使う場面' },
   { key: 'avoid', header: '使わない場面 → 代わり', render: ({ avoid }) => <Rich>{avoid}</Rich> },
+];
+
+const WRITING_COLUMNS: DataTableColumn<WritingGuide>[] = [
+  { key: 'title', header: '場面', nowrap: true },
+  { key: 'rule', header: '書き方' },
+  { key: 'good', header: 'よい例' },
+  { key: 'avoid', header: '避ける例' },
+];
+const TERM_COLUMNS: DataTableColumn<Term>[] = [
+  { key: 'use', header: '言葉', nowrap: true },
+  { key: 'when', header: '使うとき' },
+  { key: 'avoid', header: '同じ意味では使わない', value: ({ avoid = [] }) => avoid.join('、') },
 ];
 
 const RULE_GROUPS = [
@@ -89,6 +102,18 @@ export function GuidePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="writing">
+        <h2 id="writing">画面の言葉</h2>
+        <div className="dx-stack">
+          <p className="dx-muted">
+            部品がそろっていても、言葉がばらばらだと迷います。どの画面でも、同じ操作は同じ言葉で呼びます。「OK」だけのボタンや「エラーが発生しました」だけの文は、コマンドで見つけられます。
+          </p>
+          <DataTable caption="場面ごとの書き方" columns={WRITING_COLUMNS} rows={[...WRITING]} rowKey={({ id }) => id} pageSize={0} />
+          <h3>似た言葉の使い分け</h3>
+          <DataTable caption="似た言葉の使い分け" columns={TERM_COLUMNS} rows={[...TERMS]} rowKey={({ use }) => use} pageSize={0} />
+        </div>
       </section>
 
       <section aria-labelledby="rules">

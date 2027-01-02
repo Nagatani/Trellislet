@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { applyEdits, check, DEPRECATIONS, EXPERIMENTAL, maturityOf, renderGuide, RULE_IDS, tagName, USAGE, type CheckOptions, type RuleId } from '../src/guidelines/index';
+import { applyEdits, check, DEPRECATIONS, EXPERIMENTAL, maturityOf, renderGuide, RULE_IDS, tagName, USAGE, type CheckOptions, type RuleId, WRITING } from '../src/guidelines/index';
 
 const tokens = { path: 'theme/tokens.css', text: readFileSync('src/theme/tokens.css', 'utf8') };
 const run = (path: string, text: string, options: Partial<CheckOptions> = {}) => check({ files: [{ path, text }], tokens, ...options });
 const ids = (path: string, text: string, options?: Partial<CheckOptions>) => run(path, text, options).map(({ rule }) => rule);
-const tsx = (body: string) => `import { Button, IconButton, TextInput, Link } from './letforge';\nexport const A = () => (<>${body}</>);`;
+const tsx = (body: string) => `import { Alert, Button, ConfirmDialog, IconButton, TextInput, Link } from './letforge';\nexport const A = () => (<>${body}</>);`;
 
 describe('規則ごとの検査', () => {
   const cases: Array<[rule: RuleId, path: string, bad: string, good: string]> = [
@@ -29,6 +29,15 @@ describe('規則ごとの検査', () => {
     ['page-lang', 'a.html', '<html><head></head></html>', '<html lang="ja"><head></head></html>'],
     ['page-zoom', 'a.html', '<meta name="viewport" content="width=device-width, user-scalable=no">', '<meta name="viewport" content="width=device-width, maximum-scale=10">'],
     ['link-text', 'a.tsx', tsx('<Link href="/a">こちら</Link>'), tsx('<Link href="/a">料金表を見る</Link>')],
+    ['button-text', 'a.tsx', tsx('<Button>OK</Button>'), tsx('<Button>削除する</Button>')],
+    ['button-text', 'a.tsx', tsx('<ConfirmDialog confirmLabel="はい" />'), tsx('<ConfirmDialog confirmLabel={label} cancelLabel="キャンセル" />')],
+    ['button-text', 'a.html', '<tl-button>はい</tl-button>', '<tl-button>はい、削除する</tl-button>'],
+    ['error-text', 'a.tsx', tsx('<TextInput label="金額" error="不正な値です" />'), tsx('<TextInput label="金額" error="金額を 1 円以上で入力してください" />')],
+    ['error-text', 'a.tsx', tsx('<Alert title="エラーが発生しました" />'), tsx('<Alert title="エラーが発生しました">通信の状態を確かめてください。</Alert>')],
+    ['error-text', 'a.html', '<tl-alert>エラーが発生しました。</tl-alert>', '<tl-alert heading="エラーが発生しました"><p>もう一度お試しください。</p></tl-alert>'],
+    ['error-text', 'a.ts', "toast({ variant: 'danger', title: 'エラーが発生しました' });", "toast({ title: 'エラーが発生しました', description: 'もう一度お試しください。' });"],
+    ['term', 'a.tsx', tsx('<p>ログインする。ログインできないとき</p><Button>サインインする</Button>'), tsx('<Button>サインインする</Button>')],
+    ['term', 'a.html', '<p>ユーザーとユーザーの一覧</p><p>ユーザ名</p>', '<p>ユーザーの一覧</p><p>ユーザー名</p>'],
     ['native-control', 'a.tsx', tsx('<button type="button">a</button>'), tsx('<input type="hidden" />')],
     ['raw-color', 'a.css', '.a { background: #fff; }', '.a { background: color-mix(in srgb, var(--tl-accent) 20%, transparent); }'],
     ['raw-color', 'a.css', '.a { border: 1px solid white; }', '@media print { .a { color: black; } }'],
@@ -61,6 +70,31 @@ describe('規則ごとの検査', () => {
   });
 });
 
+describe('画面の言葉', () => {
+  it('利用者が決めた言葉と違うものを、場所と言い換えを添えて知らせる', () => {
+    const terms = { 会員: ['ユーザー', 'メンバー'], お問い合わせ: ['問い合わせ'] };
+    expect(run('a.html', '<p>お問い合わせ</p>\n<p>メンバーの一覧</p>\n<p>問い合わせる</p>', { terms })).toEqual([
+      expect.objectContaining({ rule: 'term', line: 2, column: 4, hint: '「会員」にそろえてください。' }),
+      expect.objectContaining({ rule: 'term', line: 3, column: 4 }),
+    ]);
+    expect(renderGuide({ installed: [], elements: false, dir: 'src/letforge', theme: 'minimal', checkCommand: 'x check', addCommand: 'x add', terms })).toContain('「会員」を使う。「ユーザー」「メンバー」とは書かない。');
+  });
+
+  it('同じ意味の言葉は、ファイルをまたいで数え、少ないほうを知らせる。除外も効く', () => {
+    const files = [
+      { path: 'a.html', text: '<p>サインイン</p><p>サインインの履歴</p><p>サインインを求める</p>' },
+      { path: 'b.html', text: '<p>ログイン</p>\n<!-- letforge-ignore term: 規約の引用 -->\n<p>ログイン</p>' },
+    ];
+    expect(check({ files, tokens }).map(({ rule, path, line }) => [rule, path, line])).toEqual([['term', 'b.html', 1]]);
+  });
+
+  it('指針のよい例は指摘せず、避ける例のうち確実に分かるものだけを指摘する', () => {
+    const found = (text: string) => ids('a.tsx', tsx(`<Button>${text}</Button><Alert title="${text}" /><TextInput label="a" error="${text}" />`));
+    for (const { good } of WRITING) expect(found(good), good).toEqual([]);
+    expect(WRITING.filter(({ avoid }) => found(avoid).length > 0).map(({ id }) => id)).toEqual(['button', 'field-error', 'failure']);
+  });
+});
+
 describe('誤って指摘しない', () => {
   it.each([
     ['ほかのライブラリの部品', 'a.tsx', "import { TextInput } from 'other-ui';\nconst a = <TextInput />;"],
@@ -70,6 +104,10 @@ describe('誤って指摘しない', () => {
     ['文章の中のアポストロフィ', 'a.tsx', "const a = <p>Don't</p>;\nconst b = <p>it's https://example.com</p>;"],
     ['url() の中', 'a.css', ".a { background: url(data:image/svg+xml;fill=#fff); }"],
     ['独自の変数の宣言', 'a.css', '.a { --brand: #123456; }'],
+    ['画面に出ない文字列の言葉', 'a.tsx', `${tsx('<Button>ログインする</Button>')}\nconst old = 'サインイン';\nif (text === 'サインイン') go();`],
+    ['他社のサービスの呼び方', 'a.tsx', tsx('<p>ログインする</p><Button>Apple でサインイン</Button>')],
+    ['エラーの一覧などの題名', 'a.tsx', tsx('<h2>エラー</h2><Alert title="エラー">{message}</Alert>')],
+    ['途中に式が入るボタン', 'a.tsx', tsx('<Button>{ok} OK</Button>')],
     ['入れ子の tl-field', 'a.html', '<tl-field label="名前"><input name="a"></tl-field>'],
   ])('%s', (_, path, text) => {
     expect(ids(path, text)).toEqual([]);
