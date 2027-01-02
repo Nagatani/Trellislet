@@ -92,6 +92,22 @@ describe('ひな形の動き', () => {
     expect([remove.mock.calls.length, restore.mock.calls.length]).toEqual([1, 1]);
   });
 
+  it('一覧：選んだ人をまとめて外せる。外せなかった人は選んだまま残し、元に戻すと並びも戻る', async () => {
+    const remove = vi.fn(async ({ name }: Member) => {
+      if (name === '二') throw new Error('見本');
+    });
+    await show(<ListScreen load={async () => PEOPLE} remove={remove} />);
+    const names = () => [...document.querySelectorAll('tbody a')].map((el) => el.textContent);
+    await act(async () => document.querySelector<HTMLInputElement>('thead input')!.click());
+    await press('選んだ人を外す');
+    expect(names()).toEqual(['二']);
+    expect(text()).toContain('2 人を一覧から外しました');
+    expect(text()).toContain('二 さんを外せませんでした');
+    expect(text()).toContain('1 件を選択中');
+    await press('元に戻す');
+    expect(names()).toEqual(['一', '二', '三']);
+  });
+
   it('一覧：外せなかったら行を残す。読み込みに失敗したら、やり直せる', async () => {
     const load = vi.fn<() => Promise<Member[]>>().mockRejectedValueOnce(new Error('見本')).mockResolvedValue(PEOPLE);
     await show(<ListScreen load={load} remove={fail} />);

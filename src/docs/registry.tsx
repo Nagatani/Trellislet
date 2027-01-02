@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import type { CommandItem, DataTableColumn, SelectOption } from '../components';
+import type { CommandItem, DataTableColumn, RowKey, SelectOption } from '../components';
 import { BellIcon, PlusIcon, SearchIcon, SettingsIcon, TrashIcon, UserIcon } from '../components/lib/icons';
 import { escapeHtml, html, jsx, raw, type Attributes } from './lib/markup';
 import {
@@ -84,6 +84,23 @@ function Toggle({ lib, label, children }: {
       </lib.Button>
       {children(open, setOpen)}
     </>
+  );
+}
+
+function DataTableDemo({ lib, props: { selection, columnVisibility, maxHeight, ...props } }: { lib: Lib; props: Values }) {
+  const [selected, setSelected] = useState<RowKey[] | 'all'>([2, 3]);
+  const [hidden, setHidden] = useState<string[]>([]);
+  return (
+    <lib.DataTable
+      {...props}
+      caption="メンバー"
+      columns={memberColumns}
+      rows={members}
+      rowKey={(row) => row.id}
+      maxHeight={maxHeight || undefined}
+      columnVisibility={columnVisibility ? { hidden, onChange: setHidden } : undefined}
+      selection={selection ? { selected, onChange: setSelected, actions: <lib.Button size="sm" variant="outline">書き出す</lib.Button> } : undefined}
+    />
   );
 }
 
@@ -934,21 +951,28 @@ ${jsx('Accordion', { items: raw('items'), defaultValue: raw("['shipping']"), ...
       select('variant', ['line', 'striped'], 'line', '行の見た目'),
       size,
       bool('searchable', '検索欄を付ける', true),
-      num('pageSize', 5, 0, 10, '1 ページの行数。0 で分けない'),
+      num('pageSize', 5, 0, 10, '1 ページの行数。0 で分けない（1,000 行までを目安にする）'),
       loading,
+      bool('selection', '行を選び、まとめて操作できるようにする'),
+      bool('columnVisibility', '表示する列を選べるようにする'),
+      select('maxHeight', ['', '12rem'], '', '高さの上限。超えると表の中で動き、見出しが残る'),
+      bool('stickyFirstColumn', '横に動かしても先頭の列を残す'),
     ],
     props: [
-      { name: 'columns', type: 'DataTableColumn<Row>[]', description: 'key / header / value / render / sortable / align / width / nowrap' },
+      { name: 'columns', type: 'DataTableColumn<Row>[]', description: 'key / header / value / render / sortable / align / width / nowrap / required' },
       { name: 'rows / rowKey', type: 'Row[] / (row) => key', description: '行のデータと、行を見分けるキー（必須）' },
       { name: 'caption', type: 'string', description: '表の読み上げ名（必須）' },
       { name: 'defaultSort', type: '{ key, direction }', description: '最初の並び順' },
       { name: 'onSortChange / onPageChange', type: '(sort) => void / (page) => void', description: '並べ替えとページ移動の通知' },
+      { name: 'selection', type: '{ selected, onChange, labelOf?, isDisabled?, actions? }', description: '選んだ行のキーと、選んだ行への操作。見出しのチェックボックスはこのページだけを選び、続けて全件を選べる' },
+      { name: 'server', type: '{ total, state, onChange }', description: '検索・並べ替え・ページ分けを外で行う。rows には今のページの行だけを渡す' },
+      { name: 'columnVisibility', type: '{ hidden, onChange }', description: '隠している列の key。先頭の列と required の列は隠せない' },
       { name: 'icons', type: '{ search, sort, asc, desc }', description: '検索と並べ替えのアイコンの差し替え' },
     ],
     keys: [['Tab', '検索欄 → 表 → 見出しのボタン → ページ送りと進む'], ['Enter / Space', '昇順 → 降順 → 元の並びを切り替える'], ['← / →', '表にフォーカスがあるとき横にスクロールする']],
     render: (props, lib) => (
       <div className="dx-wide">
-        <lib.DataTable key={props.pageSize} {...props} caption="メンバー" columns={memberColumns} rows={members} rowKey={(row) => row.id} />
+        <DataTableDemo key={props.pageSize} lib={lib} props={props} />
       </div>
     ),
     code: (_, all) =>
@@ -964,6 +988,9 @@ ${jsx('DataTable', {
   rowKey: raw('(row) => row.id'),
   ...given(all, 'variant', 'size'),
   pageSize: all.pageSize,
+  ...given({ maxHeight: all.maxHeight, stickyFirstColumn: all.stickyFirstColumn }),
+  ...(all.columnVisibility && { columnVisibility: raw('{ hidden, onChange: setHidden }') }),
+  ...(all.selection && { selection: raw('{ selected, onChange: setSelected, actions: <Button size="sm">書き出す</Button> }') }),
 })}`,
     imports: ["import { DataTable, type DataTableColumn } from './trellislet/components/DataTable';"],
   },

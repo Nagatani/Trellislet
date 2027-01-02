@@ -72,6 +72,13 @@ const styles = /* css */ `
   transition: background-color var(--tl-duration-fast);
 }
 
+/* 文字を付けないとき（表の行など）も、指で押せる大きさにする */
+.tl-checkbox__input::after {
+  content: '';
+  position: absolute;
+  inset: calc((100% - max(1.5rem, var(--tl-target))) / 2);
+}
+
 .tl-checkbox__input:checked,
 .tl-checkbox__input:indeterminate {
   border-color: var(--tl-border-filled);
@@ -170,7 +177,9 @@ export class TlCheckbox extends TlFormElement {
   };
   static override styles = `${styles}
 /* inline-block だと、置いた場所の行の高さが加わる */
-:host { display: inline-flex; }`;
+:host { display: inline-flex; }
+/* 文字を渡さないとき（表の行など）は、文字との間隔も取らない */
+:host(:empty) .tl-checkbox__label { display: none; }`;
 
   declare checked: boolean;
   declare indeterminate: boolean;
@@ -201,8 +210,10 @@ export class TlCheckbox extends TlFormElement {
     this.initial = this.checked;
     const input = this.$<HTMLInputElement>('input');
     input.addEventListener('change', () => {
+      // 属性を変えるたびに input も描き直されるので、先に読む
+      const { checked } = input;
       this.indeterminate = false;
-      this.checked = input.checked;
+      this.checked = checked;
       this.emit('tl-change', { checked: this.checked });
     });
   }

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DataTable, getPageRange, type DataTableColumn } from '../src/components';
-import { $, $$, byText, click, render, type } from './helpers';
+import { useState } from 'react';
+import { DataTable, getPageRange, type DataTableColumn, type DataTableState, type RowKey } from '../src/components';
+import type { TlDataTable } from '../src/web-components';
+import '../src/web-components/tl-data-table';
+import { $, $$, byText, click, mount, render, type } from './helpers';
 
 interface Row {
   id: number;
@@ -101,5 +104,137 @@ describe('getPageRange', () => {
       expect(range).toHaveLength(7);
       expect(range).toContain(page);
     }
+  });
+});
+
+describe('DataTable の行の選択', () => {
+  const box = (label: string) => $<HTMLInputElement>(`input[aria-label="${label}"]`);
+  const status = () => $('[role="status"]').textContent;
+  function Selectable(props: { disabled?: number }) {
+    const [selected, setSelected] = useState<RowKey[] | 'all'>([]);
+    return table({
+      pageSize: 2,
+      selection: { selected, onChange: setSelected, isDisabled: (row: Row) => row.id === props.disabled, actions: <button type="button">まとめて外す</button> },
+    });
+  }
+
+  it('見出しはこのページだけを選び、続けて全件を選べる', () => {
+    render(<Selectable />);
+    expect(status()).toBe('選択していません');
+    expect($$('button').some((button) => button.textContent === 'まとめて外す')).toBe(false);
+    click(box('項目10を選ぶ'));
+    expect(status()).toBe('1 件を選択中');
+    expect(box('このページの 2 件を選ぶ').indeterminate).toBe(true);
+    click(box('このページの 2 件を選ぶ'));
+    expect(status()).toBe('2 件を選択中');
+    byText('button', 'まとめて外す');
+    click(byText('button', '4 件すべてを選ぶ'));
+    expect(status()).toBe('4 件を選択中');
+    expect(document.activeElement).toBe($('[aria-label="取引の選択"]'));
+    // 別のページへ移っても、選んだまま
+    click($('[aria-label="次のページ"]'));
+    expect(box('項目1を選ぶ').checked).toBe(true);
+    click(byText('button', '選択を外す'));
+    expect(status()).toBe('選択していません');
+  });
+
+  it('選べない行は、まとめて選ぶときも除く', () => {
+    render(<Selectable disabled={2} />);
+    expect(box('項目2を選ぶ').disabled).toBe(true);
+    click(box('このページの 1 件を選ぶ'));
+    click(byText('button', '4 件すべてを選ぶ'));
+    expect(status()).toBe('3 件を選択中');
+  });
+});
+
+describe('DataTable のサーバー側の処理', () => {
+  function Remote({ onChange, loading = false }: { onChange: (state: DataTableState) => void; loading?: boolean }) {
+    const [state, setState] = useState<DataTableState>({ page: 1, sort: null, query: '' });
+    const [selected, setSelected] = useState<RowKey[] | 'all'>([]);
+    return table({
+      rows: rows.slice(0, 2), pageSize: 2, searchable: true, loading, selection: { selected, onChange: setSelected },
+      server: { total: 57, state, onChange: (next: DataTableState) => { setState(next); onChange(next); } },
+    });
+  }
+
+  it('渡した行をそのまま出し、条件の変化だけを知らせる', () => {
+    const states: DataTableState[] = [];
+    const { rerender } = render(<Remote onChange={(state) => states.push(state)} />);
+    expect(names()).toHaveLength(2);
+    expect($$('[role="status"]').at(-1)!.textContent).toBe('57 件中 1–2 件');
+    click($('[aria-label="次のページ"]'));
+    click(byText('button', '金額'));
+    expect(states).toEqual([{ page: 2, sort: null, query: '' }, { page: 1, sort: { key: 'amount', direction: 'asc' }, query: '' }]);
+    type($('input[type="search"]'), 'x');
+    expect(states.at(-1)).toEqual({ page: 1, sort: { key: 'amount', direction: 'asc' }, query: 'x' });
+    expect($$('tbody tr')).toHaveLength(2);
+    // 次の行を待つ間も、前の行とページ送りを残す
+    rerender(<Remote onChange={() => {}} loading />);
+    expect($$('tbody tr')).toHaveLength(2);
+    expect($('table').getAttribute('aria-busy')).toBe('true');
+    $('[aria-label="次のページ"]');
+  });
+
+  it('手元にない行も含めて、条件に合うものすべてを選べる', () => {
+    render(<Remote onChange={() => {}} />);
+    click($('input[aria-label="このページの 2 件を選ぶ"]'));
+    click(byText('button', '57 件すべてを選ぶ'));
+    expect($('[role="status"]').textContent).toBe('条件に合う 57 件すべてを選択中');
+    expect($$<HTMLInputElement>('tbody input').every(({ checked, disabled }) => checked && disabled)).toBe(true);
+  });
+});
+
+describe('DataTable の列の表示', () => {
+  it('列を隠しても、検索の対象には残る。先頭の列は隠せない', () => {
+    function Columns() {
+      const [hidden, setHidden] = useState<string[]>([]);
+      return table({ searchable: true, columnVisibility: { hidden, onChange: setHidden } });
+    }
+    render(<Columns />);
+    click(byText('button', '表示する列'));
+    const boxes = $$<HTMLInputElement>('[role="dialog"] input');
+    expect(boxes.map(({ disabled }) => disabled)).toEqual([true, false]);
+    click(boxes[1]!);
+    expect($$('thead th')).toHaveLength(1);
+    type($('input[type="search"]'), '1000');
+    expect(names()).toEqual(['項目1']);
+  });
+});
+
+describe('tl-data-table の選択とサーバー側の処理', () => {
+  const make = (attributes: string) =>
+    mount<TlDataTable>(`<tl-data-table caption="取引" page-size="2" selectable ${attributes} columns='[{"key":"name","header":"名前","sortable":true},{"key":"amount","header":"金額"}]' rows='${JSON.stringify(rows)}'></tl-data-table>`);
+  const status = (table: TlDataTable) => $('.tl-data-table__selection [role="status"]', table.shadowRoot!).textContent;
+  const check = (table: TlDataTable, label: string) => $(`tl-checkbox[aria-label="${label}"]`, table.shadowRoot!).click();
+
+  it('行・ページ・全件の順に選べる', () => {
+    const table = make('');
+    const seen: unknown[] = [];
+    table.addEventListener('tl-selection', (event) => seen.push((event as CustomEvent).detail.selected));
+    check(table, '項目10を選ぶ');
+    check(table, 'このページの 2 件を選ぶ');
+    expect(status(table)).toBe('2 件を選択中');
+    byText('button', '4 件すべてを選ぶ', table.shadowRoot!).click();
+    byText('button', '選択を外す', table.shadowRoot!).click();
+    expect(seen).toEqual([[1], [1, 2], [1, 2, 3, 4], []]);
+  });
+
+  it('remote では、渡した行をそのまま出し、条件の変化だけを知らせる', () => {
+    const table = make('remote total="57"');
+    const queries: unknown[] = [];
+    table.addEventListener('tl-query', (event) => queries.push((event as CustomEvent).detail));
+    expect($$('tbody tr', table.shadowRoot!)).toHaveLength(4);
+    byText('button', '名前', table.shadowRoot!).click();
+    expect(queries).toEqual([{ page: 1, sort: { key: 'name', direction: 'asc' }, query: '' }]);
+    check(table, 'このページの 4 件を選ぶ');
+    byText('button', '57 件すべてを選ぶ', table.shadowRoot!).click();
+    expect(table.selected).toBe('all');
+    expect(status(table)).toBe('条件に合う 57 件すべてを選択中');
+  });
+
+  it('列を隠せる', () => {
+    const table = make('column-picker');
+    table.hiddenColumns = ['amount'];
+    expect($$('thead th', table.shadowRoot!)).toHaveLength(2);
   });
 });

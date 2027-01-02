@@ -69,6 +69,13 @@
     transition: background-color var(--tl-duration-fast);
   }
 
+  /* 文字を付けないとき（表の行など）も、指で押せる大きさにする */
+  .tl-checkbox__input::after {
+    content: '';
+    position: absolute;
+    inset: calc((100% - max(1.5rem, var(--tl-target))) / 2);
+  }
+
   .tl-checkbox__input:checked,
   .tl-checkbox__input:indeterminate {
     border-color: var(--tl-border-filled);

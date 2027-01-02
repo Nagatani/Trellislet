@@ -98,6 +98,12 @@ describe('tl-button', () => {
 });
 
 describe('カスタムイベント', () => {
+  it('tl-checkbox は、一部だけ選んだ状態から押すとオンになる', () => {
+    const el = mount<TlCheckbox>('<tl-checkbox indeterminate></tl-checkbox>');
+    el.click();
+    expect([el.checked, el.indeterminate]).toEqual([true, false]);
+  });
+
   it.each(['tl-switch', 'tl-checkbox'])('%s は checked を反映し、外側まで届く tl-change を送る', (tag) => {
     const el = mount<TlSwitch | TlCheckbox>(`<${tag}>通知</${tag}>`);
     const onChange = vi.fn();

@@ -2,6 +2,7 @@
 @layer trellislet {
   .tl-data-table {
     --_y: 0.625rem;
+    --_check: calc(var(--tl-space-4) + 1rem * var(--tl-text-scale));
 
     display: flex;
     flex-direction: column;
@@ -28,7 +29,45 @@
   }
 
   .tl-data-table__toolbar {
-    max-width: 20rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tl-space-3);
+  }
+
+  .tl-data-table__toolbar > :first-child:not(.tl-data-table__columns) {
+    flex: 0 1 20rem;
+    min-width: 0;
+  }
+
+  .tl-data-table__columns {
+    margin-inline-start: auto;
+  }
+
+  .tl-data-table__picker {
+    display: grid;
+    gap: var(--tl-space-2);
+  }
+
+  /* 選んでいなくても場所を取り、選んだときに表が動かないようにする */
+  .tl-data-table__selection {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tl-space-2);
+    min-height: var(--tl-control-sm);
+  }
+
+  .tl-data-table__selection:focus-visible {
+    outline: var(--tl-focus-width) solid var(--tl-focus);
+    outline-offset: 2px;
+  }
+
+  .tl-data-table__actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--tl-space-2);
+    margin-inline-start: auto;
   }
 
   .tl-data-table__scroller {
@@ -118,12 +157,62 @@
     border-top: var(--tl-border-width) solid var(--tl-border);
   }
 
+  .tl-data-table__cell[data-sticky] {
+    background: var(--tl-surface);
+  }
+
+  .tl-data-table__head[data-check],
+  .tl-data-table__cell[data-check] {
+    width: var(--_check);
+    padding-inline-end: 0;
+  }
+
+  /* 行内の要素のままだと、文字の基準線に合わせて上へずれる */
+  .tl-data-table__head[data-check] > *,
+  .tl-data-table__cell[data-check] > * {
+    display: flex;
+  }
+
+  .tl-data-table__scroller[data-waiting] .tl-data-table__row {
+    opacity: 0.6;
+  }
+
+  /* 罫線は重ねて動かすと消えるので、影で描く */
+  .tl-data-table__scroller[data-sticky-head] .tl-data-table__head {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    box-shadow: inset 0 calc(-1 * var(--tl-border-width)) var(--tl-border);
+  }
+
+  .tl-data-table__head[data-sticky],
+  .tl-data-table__cell[data-sticky] {
+    position: sticky;
+    z-index: 1;
+    left: 0;
+  }
+
+  .tl-data-table__head[data-check] + .tl-data-table__head[data-sticky],
+  .tl-data-table__cell[data-check] + .tl-data-table__cell[data-sticky] {
+    left: var(--_check);
+  }
+
+  .tl-data-table__head[data-sticky],
+  .tl-data-table__scroller[data-sticky-head] .tl-data-table__head[data-sticky] {
+    z-index: 3;
+  }
+
   .tl-data-table__row:hover .tl-data-table__cell {
     background: color-mix(in srgb, var(--tl-accent) 6%, var(--tl-surface-sunken));
   }
 
   .tl-data-table[data-variant='striped'] .tl-data-table__row:nth-child(even) .tl-data-table__cell {
     background: var(--tl-surface-sunken);
+  }
+
+  /* チェックボックスも付くので、色だけでは示していない */
+  .tl-data-table[data-variant] .tl-data-table__row[data-selected] .tl-data-table__cell {
+    background: var(--tl-accent-soft);
   }
 
   .tl-data-table__empty {
