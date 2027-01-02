@@ -1,0 +1,109 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-sparkline {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    gap: 1px;
+    box-sizing: border-box;
+    width: 6rem;
+    height: 1.75rem;
+    color: var(--tl-chart-1);
+    vertical-align: middle;
+  }
+
+  .tl-sparkline[data-color='2'] {
+    color: var(--tl-chart-2);
+  }
+
+  .tl-sparkline[data-color='3'] {
+    color: var(--tl-chart-3);
+  }
+
+  .tl-sparkline[data-color='4'] {
+    color: var(--tl-chart-4);
+  }
+
+  .tl-sparkline[data-color='5'] {
+    color: var(--tl-chart-5);
+  }
+
+  .tl-sparkline[data-color='6'] {
+    color: var(--tl-chart-6);
+  }
+
+  .tl-sparkline[data-color='7'] {
+    color: var(--tl-chart-7);
+  }
+
+  .tl-sparkline[data-color='8'] {
+    color: var(--tl-chart-8);
+  }
+
+  .tl-sparkline[data-size='sm'] {
+    width: 4rem;
+    height: 1.125rem;
+  }
+
+  .tl-sparkline[data-size='lg'] {
+    width: 10rem;
+    height: 3rem;
+  }
+
+  .tl-sparkline[data-full-width] {
+    display: flex;
+    width: 100%;
+  }
+
+  .tl-sparkline__line {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .tl-sparkline__stroke {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .tl-sparkline__area {
+    fill: currentcolor;
+    fill-opacity: 0.12;
+  }
+
+  .tl-sparkline__dot {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentcolor;
+    translate: -50% 50%;
+  }
+
+  .tl-sparkline__slot {
+    position: relative;
+    flex: 1;
+  }
+
+  .tl-sparkline__bar {
+    position: absolute;
+    inset-inline: 0;
+    min-height: 1px;
+    background: currentcolor;
+    print-color-adjust: exact;
+  }
+
+  @media (forced-colors: active) {
+    .tl-sparkline__dot,
+    .tl-sparkline__bar {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}

@@ -69,8 +69,8 @@ describe('テーマごとの動き', () => {
 });
 
 it('React の部品には、すべて Web Components 版がある', () => {
-  // 名前の違うものと、要素ではなく setIcons() で受け持つもの
-  const renamed: Record<string, string> = { IconButton: 'button', TextInput: 'input', ProgressBar: 'progress', IconSetProvider: 'base' };
+  // 名前の違うもの、要素ではなく setIcons() で受け持つもの、中だけで使うもの
+  const renamed: Record<string, string> = { ChartFrame: 'bar-chart', IconButton: 'button', TextInput: 'input', ProgressBar: 'progress', IconSetProvider: 'base' };
   const elements = filesIn('src/web-components');
   const missing = filesIn('src/components')
     .filter((name) => /^\w+\.tsx$/.test(name))

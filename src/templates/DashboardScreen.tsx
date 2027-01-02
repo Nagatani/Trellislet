@@ -1,5 +1,5 @@
 import {
-  Alert, Badge, Button, Card, Container, DataTable, EmptyState, Grid, PageHeader, ProgressBar, Stat,
+  Alert, Badge, Button, Card, Container, DataTable, EmptyState, Grid, LineChart, PageHeader, ProgressBar, Stat,
   type DataTableColumn,
 } from '../components';
 import { useLoad, wait } from './useLoad';
@@ -17,6 +17,8 @@ export interface Summary {
   goal: { label: string; value: number; max: number };
   /** 対応が要ること。なければ空にする。 */
   notices: Array<{ id: string; title: string; description: string }>;
+  /** 日ごとの累計（万円）。まだ来ていない日は `null`。 */
+  trend: { days: string[]; current: Array<number | null>; previous: Array<number | null> };
   sales: Sale[];
 }
 
@@ -28,6 +30,11 @@ const SAMPLE: Summary = {
   ],
   goal: { label: '今月の売上目標', value: 1284000, max: 1500000 },
   notices: [{ id: 'stock', title: '在庫が残りわずかです', description: 'ウールの毛布は、あと 3 点です。' }],
+  trend: {
+    days: ['5日', '10日', '15日', '20日', '25日', '末日'],
+    current: [21, 46, 79, 128.4, null, null],
+    previous: [18, 44, 70, 114.2, 131, 142],
+  },
   sales: [
     { id: 'P-01', item: 'ウールの毛布', quantity: 41, amount: 360800, stock: 3 },
     { id: 'P-02', item: '木のスツール', quantity: 28, amount: 504000, stock: 24 },
@@ -89,6 +96,19 @@ export function DashboardScreen({ load = loadSample }: DashboardScreenProps) {
           {description}
         </Alert>
       ))}
+      <Card title="売上の累計" headingLevel={2} loading={loading}>
+        {data && (
+          <LineChart
+            caption="売上の累計"
+            hideCaption
+            unit="万円"
+            categoryLabel="日"
+            zero
+            categories={data.trend.days}
+            series={[{ name: '今月', values: data.trend.current }, { name: '前の月', values: data.trend.previous }]}
+          />
+        )}
+      </Card>
       <Grid column="aside" gap={5} align="start">
         <Card title="商品ごとの売上" headingLevel={2}>
           <DataTable

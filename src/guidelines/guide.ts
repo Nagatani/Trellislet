@@ -25,6 +25,7 @@ const TOKENS = [
   ['文字', '`--tl-text` `--tl-text-muted`（補足）'],
   ['線', '`--tl-border`（飾りの区切り） `--tl-border-strong`（入力欄など、見えないと困る輪郭）'],
   ['意味のある色', '`accent` `success` `warning` `danger` `info` ごとに、塗り `--tl-accent`、塗りの上の文字 `--tl-on-accent`、薄い背景 `--tl-accent-soft`、背景の上の文字 `--tl-accent-text`'],
+  ['グラフの色', '系列は `--tl-chart-1`〜`8` を番号の順に（9 つ目からは「その他」にまとめる）、量の段階は `--tl-chart-seq-1`〜`5`、正負は `--tl-chart-div-1`〜`5`（3 が中間）。良し悪しを表すときだけ、意味のある色を使う'],
   ['余白', '`--tl-space-1`〜`6`（4・8・12・16・24・32px）'],
   ['部品の高さ', '`--tl-control-sm` / `md` / `lg`（30・36・44px。タッチ向けでは 48px 以上）'],
   ['押せる範囲', '`--tl-target`（通常 24px、`data-density="touch"` で 48px）'],

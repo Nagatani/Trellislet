@@ -57,6 +57,9 @@ export const USAGE: Readonly<Record<string, Usage>> = {
   Stat: u('大事な数値を 1 つずつ大きく示す', '多くの数値の比較 → DataTable'),
   DataTable: u('多くの行を、並べ替えや検索をしながら比べる', '金額の明細 → LedgerTable'),
   LedgerTable: u('見積や請求の、合計のある明細', '並べ替えや検索が要る → DataTable'),
+  Sparkline: u('数値の横で、増減の形だけを見せる', '値や時期を読み取ってほしいとき → LineChart'),
+  BarChart: u('項目どうしの量を比べる。積み上げて内訳を見せる', '時間に沿った変化で、点が多いとき → LineChart、1 つの値 → Stat'),
+  LineChart: u('時間に沿った変化や、傾向の違いを見せる', '順番のない項目の比較 → BarChart、正確な値を引く → DataTable'),
   DescriptionList: u('1 件の内容を、項目名と値の組で示す', '複数件の比較 → DataTable'),
   Timeline: u('履歴など、出来事を時間の順に示す', 'これから進む手順 → Stepper'),
   TreeView: u('フォルダーなど、階層のある一覧'),
@@ -94,6 +97,7 @@ export const CHOICES: ReadonlyArray<{ id: string; question: string; hint: string
   { id: 'wait', question: '待ってもらう', hint: '進み具合と、出てくる内容の形が分かるかで決めます。', components: ['Spinner', 'Skeleton', 'ProgressBar'] },
   { id: 'switch', question: '内容を切り替える、順に進める', hint: '順番があるか、別の画面かで決めます。', components: ['Tabs', 'Stepper', 'SideNav', 'Accordion'] },
   { id: 'data', question: '情報を並べて見せる', hint: '1 件か複数件か、何のために見るかで決めます。', components: ['DataTable', 'LedgerTable', 'DescriptionList', 'Stat', 'Timeline'] },
+  { id: 'chart', question: '数値の大きさや変化を見せる', hint: '何を読み取ってほしいかで決めます。1 つの値なら数値のまま見せます。グラフは、比べるか、変化を見るときに使います。', components: ['Stat', 'Sparkline', 'BarChart', 'LineChart', 'DataTable'] },
   { id: 'layout', question: '並べて、間隔をそろえる', hint: '縦か横か、列をそろえるかで決めます。間隔は、関連の強いものほど小さくします。', components: ['Stack', 'Inline', 'Grid', 'Container'] },
   { id: 'label', question: '状態や分類を添える', hint: '利用者が外せるかで決めます。', components: ['Badge', 'Tag'] },
 ];

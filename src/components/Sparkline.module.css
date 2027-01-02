@@ -1,0 +1,106 @@
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 1px;
+  box-sizing: border-box;
+  width: 6rem;
+  height: 1.75rem;
+  color: var(--tl-chart-1);
+  vertical-align: middle;
+}
+
+.root[data-color='2'] {
+  color: var(--tl-chart-2);
+}
+
+.root[data-color='3'] {
+  color: var(--tl-chart-3);
+}
+
+.root[data-color='4'] {
+  color: var(--tl-chart-4);
+}
+
+.root[data-color='5'] {
+  color: var(--tl-chart-5);
+}
+
+.root[data-color='6'] {
+  color: var(--tl-chart-6);
+}
+
+.root[data-color='7'] {
+  color: var(--tl-chart-7);
+}
+
+.root[data-color='8'] {
+  color: var(--tl-chart-8);
+}
+
+.root[data-size='sm'] {
+  width: 4rem;
+  height: 1.125rem;
+}
+
+.root[data-size='lg'] {
+  width: 10rem;
+  height: 3rem;
+}
+
+.root[data-full-width] {
+  display: flex;
+  width: 100%;
+}
+
+.line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.stroke {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.area {
+  fill: currentcolor;
+  fill-opacity: 0.12;
+}
+
+.dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentcolor;
+  translate: -50% 50%;
+}
+
+.slot {
+  position: relative;
+  flex: 1;
+}
+
+.bar {
+  position: absolute;
+  inset-inline: 0;
+  min-height: 1px;
+  background: currentcolor;
+  print-color-adjust: exact;
+}
+
+@media (forced-colors: active) {
+  .dot,
+  .bar {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

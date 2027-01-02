@@ -1272,6 +1272,83 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       "icon / loading": "アイコンと読み込み中の表示"
     }
   },
+  "Sparkline": {
+    "summary": "数値の横に添える、軸のない小さなグラフです。増減の形だけを見せます。値を読んでほしいときは LineChart を使います。",
+    "react": "<Sparkline label=\"売上の推移\" values={[98,104,101,112,109,120,128]} unit=\"万円\" />",
+    "element": "<tl-sparkline label=\"売上の推移\" values=\"[98,104,101,112,109,120,128]\" unit=\"万円\"></tl-sparkline>",
+    "props": {
+      "variant": "線、塗り、棒",
+      "size": "大きさ",
+      "color": "グラフの色の番号",
+      "fullWidth": "置いた場所の幅いっぱいに広げる",
+      "unit": "値の単位。読み上げに使う",
+      "label / values": "何の値かと、古い順の値（必須）",
+      "format": "値の書き方"
+    }
+  },
+  "BarChart": {
+    "summary": "項目どうしの量を、棒の長さで比べます。縦軸は必ず 0 から始まります。名前が長いときは横向きにし、大きい順に並べます。",
+    "react": "<BarChart\n  caption=\"売上\"\n  unit=\"万円\"\n  categoryLabel=\"月\"\n  categories={[\"4月\",\"5月\",\"6月\",\"7月\",\"8月\",\"9月\"]}\n  series={[{\"name\":\"店舗\",\"values\":[120,98,134,142,118,156]},{\"name\":\"通販\",\"values\":[64,72,70,88,97,103]}]}\n/>",
+    "element": "<tl-bar-chart\n  caption=\"売上\"\n  unit=\"万円\"\n  category-label=\"月\"\n  categories=\"[&quot;4月&quot;,&quot;5月&quot;,&quot;6月&quot;,&quot;7月&quot;,&quot;8月&quot;,&quot;9月&quot;]\"\n  series='[\n    {\"name\":\"店舗\",\"values\":[120,98,134,142,118,156]},\n    {\"name\":\"通販\",\"values\":[64,72,70,88,97,103]}\n  ]'\n></tl-bar-chart>",
+    "keys": [
+      [
+        "← → ↑ ↓",
+        "隣の値を読む"
+      ],
+      [
+        "Home / End",
+        "最初・最後の値を読む"
+      ],
+      [
+        "Esc",
+        "値の表示を消す"
+      ]
+    ],
+    "props": {
+      "direction": "棒を伸ばす向き",
+      "stacked": "積み上げて、合計と内訳を見せる",
+      "showValues": "棒の先に値を書く（12 本まで）",
+      "patterns": "色に模様を重ねる。白黒の印刷に使う",
+      "size": "大きさ",
+      "hideCaption": "題名を見た目から隠し、読み上げだけに残す",
+      "hideTable": "「表で見る」を付けない",
+      "caption / categories": "題名と、横軸の名前（必須）",
+      "series": "name / values（ない所は null）/ color（1〜8。省くと並び順）（必須）",
+      "unit / format": "値の単位と書き方",
+      "reference": "目標や平均など、比べる基準の線",
+      "categoryLabel": "表の 1 列目の見出し"
+    }
+  },
+  "LineChart": {
+    "summary": "時間に沿った変化を、線の傾きで見せます。系列は色だけでなく、線の種類と名前でも見分けられます。",
+    "react": "<LineChart\n  caption=\"売上の推移\"\n  unit=\"万円\"\n  categoryLabel=\"月\"\n  categories={[\"4月\",\"5月\",\"6月\",\"7月\",\"8月\",\"9月\"]}\n  series={[{\"name\":\"店舗\",\"values\":[120,98,134,142,118,156]},{\"name\":\"通販\",\"values\":[64,72,70,88,97,103]}]}\n  reference={{ label: '店舗の目標', value: 130 }}\n/>",
+    "element": "<tl-line-chart\n  caption=\"売上の推移\"\n  unit=\"万円\"\n  category-label=\"月\"\n  categories=\"[&quot;4月&quot;,&quot;5月&quot;,&quot;6月&quot;,&quot;7月&quot;,&quot;8月&quot;,&quot;9月&quot;]\"\n  series='[\n    {\"name\":\"店舗\",\"values\":[120,98,134,142,118,156]},\n    {\"name\":\"通販\",\"values\":[64,72,70,88,97,103]}\n  ]'\n  reference=\"{&quot;label&quot;:&quot;店舗の目標&quot;,&quot;value&quot;:130}\"\n></tl-line-chart>",
+    "keys": [
+      [
+        "← → ↑ ↓",
+        "隣の値を読む"
+      ],
+      [
+        "Home / End",
+        "最初・最後の値を読む"
+      ],
+      [
+        "Esc",
+        "値の表示を消す"
+      ]
+    ],
+    "props": {
+      "zero": "縦軸を 0 から始める",
+      "size": "大きさ",
+      "hideCaption": "題名を見た目から隠し、読み上げだけに残す",
+      "hideTable": "「表で見る」を付けない",
+      "caption / categories": "題名と、横軸の名前（必須）",
+      "series": "name / values（ない所は null）/ color（1〜8。省くと並び順）（必須）",
+      "unit / format": "値の単位と書き方",
+      "reference": "目標や平均など、比べる基準の線",
+      "categoryLabel": "表の 1 列目の見出し"
+    }
+  },
   "DescriptionList": {
     "summary": "項目名と内容の組です。申請内容の確認や会社概要に使います。",
     "react": "<DescriptionList\n  columns={2}\n  items={[\n      { term: '申請番号', description: 'GA-2026-0412' },\n      { term: '件名', description: 'パソコンの更新', wide: true },\n    ]}\n/>",

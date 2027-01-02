@@ -1,0 +1,687 @@
+/* 位置と長さは割合で決めるので、幅が変わっても計算し直さない */
+.root {
+  --_color: var(--tl-text-muted);
+  --_height: 14rem; /* lib/chart.ts の HEIGHTS と同じにする */
+  --_radius: min(4px, var(--tl-radius-sm));
+
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  color: var(--tl-text);
+  font-family: var(--tl-font);
+  font-size: var(--tl-text-sm);
+  line-height: var(--tl-leading-snug);
+  container-type: inline-size;
+}
+
+.root[data-size='sm'] {
+  --_height: 9rem;
+}
+
+.root[data-size='lg'] {
+  --_height: 20rem;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--tl-space-3);
+}
+
+.caption {
+  font-family: var(--tl-font-heading);
+  letter-spacing: var(--tl-heading-tracking);
+  font-size: var(--tl-text-md);
+  font-weight: var(--tl-weight-bold);
+}
+
+/* 見た目からは隠し、読み上げには残す */
+.caption[data-hidden] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.unit {
+  margin-inline-start: auto;
+  color: var(--tl-text-muted);
+  font-size: var(--tl-text-xs);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tl-space-1) var(--tl-space-4);
+  margin: var(--tl-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-2);
+}
+
+.swatch,
+.key {
+  flex: none;
+}
+
+.swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: min(2px, var(--tl-radius-sm));
+}
+
+.key {
+  width: 1.75rem;
+  height: 0.5rem;
+}
+
+.key,
+.lines {
+  overflow: visible;
+  fill: none;
+  stroke: var(--_color);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.lines path {
+  stroke: var(--_color);
+  stroke-dasharray: var(--_dash, none);
+  vector-effect: non-scaling-stroke;
+}
+
+.key {
+  stroke-dasharray: var(--_dash, none);
+}
+
+.key[data-reference] {
+  --_dash: 5 4;
+  stroke-width: 1.5;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  min-height: var(--_height);
+  margin: 0;
+  color: var(--tl-text-muted);
+}
+
+.body {
+  display: grid;
+  grid-template: var(--_height) auto / auto minmax(0, 1fr) auto;
+  column-gap: var(--tl-space-2);
+  padding-block-start: var(--tl-space-4);
+}
+
+.ticks {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+}
+
+.tick {
+  height: 0;
+  color: var(--tl-text-muted);
+  font-size: var(--tl-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 0;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.plot {
+  position: relative;
+  display: flex;
+  cursor: default;
+  touch-action: pan-y;
+}
+
+.plot:focus-visible {
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: 2px;
+}
+
+.line {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--tl-border);
+}
+
+.line[data-zero] {
+  background: var(--tl-border-strong);
+}
+
+.band {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.root[data-kind='bar'] .band[data-active] {
+  background: color-mix(in srgb, var(--tl-text) 6%, transparent);
+}
+
+.root[data-kind='line'] .band[data-active] {
+  background: linear-gradient(var(--tl-border-strong), var(--tl-border-strong)) center / 1px 100% no-repeat;
+}
+
+.marks {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+}
+
+.root[data-kind='bar'] .marks {
+  padding-inline: 10%;
+}
+
+.slot {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 1.5rem;
+}
+
+.swatch,
+.bar {
+  background-color: var(--_color);
+  print-color-adjust: exact;
+}
+
+.bar {
+  position: absolute;
+  inset-inline: 0;
+  box-sizing: border-box;
+  min-height: 1px;
+  /* 積み上げの隙間は、内側の余白で作る。長さの割合は変えない */
+  background-clip: content-box;
+}
+
+.bar[data-end='max'] {
+  border-radius: var(--_radius) var(--_radius) 0 0;
+}
+
+.bar[data-end='min'] {
+  border-radius: 0 0 var(--_radius) var(--_radius);
+}
+
+.bar[data-gap='max'] {
+  padding-block-start: 2px;
+}
+
+.bar[data-gap='min'] {
+  padding-block-end: 2px;
+}
+
+.value {
+  position: absolute;
+  inset-inline-start: 50%;
+  margin-block-end: 2px;
+  font-size: var(--tl-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--tl-leading-tight);
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+.dot {
+  position: absolute;
+  inset-inline-start: 50%;
+  z-index: 1;
+  box-sizing: content-box;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--tl-surface);
+  border-radius: 50%;
+  background: var(--_color);
+  pointer-events: none;
+  translate: -50% 50%;
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.reference {
+  position: absolute;
+  inset-inline: 0;
+  border-block-start: 1.5px dashed var(--tl-text-muted);
+  pointer-events: none;
+}
+
+.ends {
+  display: grid;
+  grid-column: 3;
+}
+
+.end {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: end;
+  height: 0;
+  line-height: 0;
+  white-space: nowrap;
+}
+
+.labels {
+  display: flex;
+  grid-column: 2;
+  padding-block-start: var(--tl-space-1);
+  color: var(--tl-text-muted);
+  font-size: var(--tl-text-xs);
+}
+
+.label {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.labels[data-skip] .label {
+  white-space: nowrap;
+}
+
+.label[data-hide] {
+  visibility: hidden;
+}
+
+.tooltip {
+  position: absolute;
+  inset-block-start: 0;
+  z-index: 2;
+  display: grid;
+  gap: 0.125rem;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 16rem;
+  padding: var(--tl-space-2) var(--tl-space-3);
+  border: var(--tl-border-width) solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-surface-raised);
+  box-shadow: var(--tl-shadow-md);
+  pointer-events: none;
+}
+
+.tooltip[data-side='after'] {
+  inset-inline-start: calc(100% + 0.25rem);
+}
+
+.tooltip[data-side='before'] {
+  inset-inline-end: calc(100% + 0.25rem);
+}
+
+.tooltipTitle {
+  color: var(--tl-text-muted);
+  font-size: var(--tl-text-xs);
+  font-weight: var(--tl-weight-regular);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-space-2);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--tl-weight-bold);
+  white-space: nowrap;
+}
+
+/* ---------- 横向きの棒。行の高さは、名前の長さに合わせる ---------- */
+.root[data-direction='horizontal'] .body {
+  grid-template-columns: fit-content(40%) minmax(0, 1fr) auto;
+}
+
+.root[data-direction='horizontal'] .labels {
+  display: contents;
+}
+
+.root[data-direction='horizontal'] .label {
+  grid-column: 1;
+  align-items: center;
+  justify-content: flex-start;
+  color: var(--tl-text);
+  font-size: var(--tl-text-sm);
+  text-align: start;
+}
+
+.root[data-direction='horizontal'] .plot {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-column: 2;
+}
+
+.root[data-direction='horizontal'] .ticks {
+  flex-direction: row;
+  grid-area: -2 / 2;
+  height: 1.5em;
+}
+
+.root[data-direction='horizontal'] .tick {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  width: 0;
+  height: auto;
+  line-height: var(--tl-leading-none);
+}
+
+.root[data-direction='horizontal'] .line {
+  inset-block: 0;
+  inset-inline: auto;
+  width: 1px;
+  height: auto;
+}
+
+.root[data-direction='horizontal'] .band {
+  display: grid;
+}
+
+.root[data-direction='horizontal'] .marks {
+  flex-direction: column;
+  padding: 0.25rem 0;
+}
+
+.root[data-direction='horizontal'] .slot {
+  max-width: none;
+  max-height: 1.25rem;
+}
+
+.root[data-direction='horizontal'] .bar {
+  inset-block: 0;
+  inset-inline: auto;
+  min-width: 1px;
+  min-height: 0;
+}
+
+.root[data-direction='horizontal'] .bar[data-end='max'] {
+  border-radius: 0 var(--_radius) var(--_radius) 0;
+}
+
+.root[data-direction='horizontal'] .bar[data-end='min'] {
+  border-radius: var(--_radius) 0 0 var(--_radius);
+}
+
+.root[data-direction='horizontal'] .bar[data-gap] {
+  padding: 0;
+}
+
+.root[data-direction='horizontal'] .bar[data-gap='max'] {
+  padding-inline-end: 2px;
+}
+
+.root[data-direction='horizontal'] .bar[data-gap='min'] {
+  padding-inline-start: 2px;
+}
+
+.root[data-direction='horizontal'] .value {
+  inset-block-start: 50%;
+  margin: 0 0 0 0.375rem;
+  translate: 0 -50%;
+}
+
+/* 棒の先の値が、枠の外へ出る分 */
+.root[data-direction='horizontal'][data-values] .body {
+  padding-inline-end: 3.5rem;
+}
+
+.root[data-direction='horizontal'] .reference {
+  inset-block: 0;
+  inset-inline: auto;
+  border-block-start: 0;
+  border-inline-start: 1.5px dashed var(--tl-text-muted);
+}
+
+.root[data-direction='horizontal'] .tooltip {
+  inset-inline: 0 auto;
+}
+
+.root[data-direction='horizontal'] .tooltip[data-side='after'] {
+  inset-block-start: calc(100% + 0.25rem);
+}
+
+.root[data-direction='horizontal'] .tooltip[data-side='before'] {
+  inset-block: auto calc(100% + 0.25rem);
+}
+
+/* ---------- 表 ---------- */
+.details {
+  margin-block-start: var(--tl-space-2);
+}
+
+.summary {
+  width: fit-content;
+  padding-block: 0.25rem;
+  color: var(--tl-text-muted);
+  cursor: pointer;
+}
+
+.summary:hover {
+  color: var(--tl-text);
+}
+
+.summary:focus-visible,
+.scroll:focus-visible {
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: 2px;
+}
+
+.scroll {
+  margin-block-start: var(--tl-space-1);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cell {
+  padding: 0.375em 0.75em;
+  border-block-end: var(--tl-border-width) solid var(--tl-border);
+  font-weight: var(--tl-weight-regular);
+  text-align: start;
+}
+
+.table thead .cell {
+  border-color: var(--tl-border-strong);
+  color: var(--tl-text-muted);
+  white-space: nowrap;
+}
+
+.cell[data-number] {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* ---------- 狭い所 ---------- */
+@container (width < 26rem) {
+  .ends {
+    display: none;
+  }
+
+  .labels[data-skip-narrow] .label {
+    white-space: nowrap;
+  }
+
+  .label[data-hide] {
+    visibility: visible;
+  }
+
+  .label[data-hide-narrow] {
+    visibility: hidden;
+  }
+
+  /* 左右に出すと枠からはみ出すので、描く範囲の上に出す */
+  .root:not([data-direction='horizontal']) .band {
+    position: static;
+  }
+
+  .tooltip[data-side] {
+    max-width: 100%;
+  }
+
+  .root:not([data-direction='horizontal']) .tooltip[data-side] {
+    inset: auto 0 100%;
+    width: auto;
+  }
+}
+
+/* ---------- 系列ごとの色・線の種類・模様 ---------- */
+.root [data-series='1'] {
+  --_color: var(--tl-chart-1);
+}
+
+.root [data-series='2'] {
+  --_color: var(--tl-chart-2);
+  --_dash: 8 4;
+}
+
+.root [data-series='3'] {
+  --_color: var(--tl-chart-3);
+  --_dash: 2 4;
+}
+
+.root [data-series='4'] {
+  --_color: var(--tl-chart-4);
+  --_dash: 8 3 2 3;
+}
+
+.root [data-series='5'] {
+  --_color: var(--tl-chart-5);
+  --_dash: 14 4;
+}
+
+.root [data-series='6'] {
+  --_color: var(--tl-chart-6);
+  --_dash: 4 4;
+}
+
+.root [data-series='7'] {
+  --_color: var(--tl-chart-7);
+  --_dash: 14 3 2 3;
+}
+
+.root [data-series='8'] {
+  --_color: var(--tl-chart-8);
+  --_dash: 8 3 2 3 2 3;
+}
+
+.root {
+  --_ink: var(--tl-surface);
+}
+
+.root[data-patterns] :is(.bar, .swatch)[data-series='2'] {
+  background-image: repeating-linear-gradient(45deg, var(--_ink) 0 1.5px, transparent 1.5px 6px);
+}
+
+.root[data-patterns] :is(.bar, .swatch)[data-series='3'] {
+  background-image: repeating-linear-gradient(-45deg, var(--_ink) 0 1.5px, transparent 1.5px 6px);
+}
+
+.root[data-patterns] :is(.bar, .swatch)[data-series='4'] {
+  background-image: repeating-linear-gradient(45deg, var(--_ink) 0 1.5px, transparent 1.5px 7px), repeating-linear-gradient(-45deg, var(--_ink) 0 1.5px, transparent 1.5px 7px);
+}
+
+.root[data-patterns] :is(.bar, .swatch)[data-series='5'] {
+  background-image: radial-gradient(circle, var(--_ink) 1.25px, transparent 1.75px);
+  background-size: 6px 6px;
+}
+
+.root[data-patterns] :is(.bar, .swatch)[data-series='6'] {
+  background-image: repeating-linear-gradient(0deg, var(--_ink) 0 1.5px, transparent 1.5px 6px);
+}
+
+.root[data-patterns] :is(.bar, .swatch)[data-series='7'] {
+  background-image: repeating-linear-gradient(90deg, var(--_ink) 0 1.5px, transparent 1.5px 6px);
+}
+
+.root[data-patterns] :is(.bar, .swatch)[data-series='8'] {
+  background-image: repeating-linear-gradient(0deg, var(--_ink) 0 1.5px, transparent 1.5px 7px), repeating-linear-gradient(90deg, var(--_ink) 0 1.5px, transparent 1.5px 7px);
+}
+
+/* 強制カラーモードでは背景の色が消えるので、模様で見分ける */
+@media (forced-colors: active) {
+  .root {
+    --_ink: Canvas;
+  }
+
+  .bar,
+  .swatch,
+  .dot {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .lines path,
+  .key {
+    stroke: CanvasText;
+  }
+
+  .line {
+    background: GrayText;
+    forced-color-adjust: none;
+  }
+
+  .band[data-active] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+
+  :is(.bar, .swatch)[data-series='2'] {
+    background-image: repeating-linear-gradient(45deg, var(--_ink) 0 1.5px, transparent 1.5px 6px);
+  }
+
+  :is(.bar, .swatch)[data-series='3'] {
+    background-image: repeating-linear-gradient(-45deg, var(--_ink) 0 1.5px, transparent 1.5px 6px);
+  }
+
+  :is(.bar, .swatch)[data-series='4'] {
+    background-image: repeating-linear-gradient(45deg, var(--_ink) 0 1.5px, transparent 1.5px 7px), repeating-linear-gradient(-45deg, var(--_ink) 0 1.5px, transparent 1.5px 7px);
+  }
+
+  :is(.bar, .swatch)[data-series='5'] {
+    background-image: radial-gradient(circle, var(--_ink) 1.25px, transparent 1.75px);
+    background-size: 6px 6px;
+  }
+
+  :is(.bar, .swatch)[data-series='6'] {
+    background-image: repeating-linear-gradient(0deg, var(--_ink) 0 1.5px, transparent 1.5px 6px);
+  }
+
+  :is(.bar, .swatch)[data-series='7'] {
+    background-image: repeating-linear-gradient(90deg, var(--_ink) 0 1.5px, transparent 1.5px 6px);
+  }
+
+  :is(.bar, .swatch)[data-series='8'] {
+    background-image: repeating-linear-gradient(0deg, var(--_ink) 0 1.5px, transparent 1.5px 7px), repeating-linear-gradient(90deg, var(--_ink) 0 1.5px, transparent 1.5px 7px);
+  }
+}

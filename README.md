@@ -2,7 +2,7 @@
 
 外部の UI ライブラリや CSS フレームワークに頼らない UI 部品集です。必要なファイルだけを自分のプロジェクトにコピーして使います。
 
-- **66 種の部品**を、React（2 形式）と Web Components の **3 つの形式すべて**で使える。見積書や稟議書を組める帳票の部品も含む
+- **69 種の部品**を、React（2 形式）と Web Components の **3 つの形式すべて**で使える。見積書や稟議書を組める帳票の部品も含む
 - どの形式でも同じ見た目
 - **8 テーマ × ライト / ダーク**を属性だけで切り替え
 - 部品が使うアイコンを、**6 種のセット**からまとめて切り替え
@@ -341,6 +341,46 @@ Windows の「コントラスト テーマ」では、背景の色が OS の色�
 
 成功・警告・危険・情報の色は、見え方によっては区別できない組があります（たとえば 2 型の色覚では、警告と危険が近い色になります）。そのため部品では、色のほかに必ず形か文字を添えています。自分で組む画面でも、色だけで意味を伝えないでください。
 
+## グラフ
+
+`Sparkline`・`BarChart`・`LineChart` は、外部のライブラリを使わずに描きます。拡大や複数の軸などが要る複雑なグラフは作りません。専用のライブラリに、次の色を渡してください。
+
+| 見せたいもの | 使うもの |
+| --- | --- |
+| 1 つの値 | `Stat`。増減の形を添えるなら `Sparkline` |
+| 項目どうしの量の差 | `BarChart`。名前が長いときは `direction="horizontal"` にし、大きい順に並べる |
+| 合計と内訳 | `BarChart` の `stacked`。内訳は 4 つくらいまで |
+| 時間に沿った変化 | `LineChart`。線は 4 本くらいまで。多いときはグラフを分ける |
+| 正確な値 | `DataTable` |
+
+```tsx
+<LineChart caption="売上の推移" unit="万円" categoryLabel="月" categories={['4月', '5月', '6月']}
+  series={[{ name: '店舗', values: [120, 98, 134] }, { name: '通販', values: [64, null, 70] }]}
+  reference={{ label: '店舗の目標', value: 130 }} />
+```
+
+- 系列は、色のほかに線の種類・名前・「表で見る」の表でも分かります。棒グラフを白黒で印刷するときは `patterns` を付けます。強制カラーモードでは自動で付きます。
+- 指すか、フォーカスして矢印キーを押すと、その位置の値が出ます。
+- 絞り込みで系列の数が変わるときは、`series` の `color`（1〜8）を決めておきます。残った系列の色が変わると、別のものに見えるからです。
+- 単位の違う 2 つの値は、1 つのグラフに重ねず、グラフを分けます。
+
+| トークン | 内容 |
+| --- | --- |
+| `--tl-chart-1`〜`8` | 系列の色。番号の順に使う |
+| `--tl-chart-seq-1`〜`5` | 量の段階。1 が少ない |
+| `--tl-chart-div-1`〜`5` | 正負。1・2 が負、3 が中間、4・5 が正 |
+
+どの色も、全テーマの明暗で背景と 3:1 以上の差があります。系列の色は、隣り合う番号と 1〜4 番どうしなら、赤・緑・青のどれかを感じにくい見え方でも区別できます。点の散らばる図のように、どの色も隣り合うグラフでは 4 番までにしてください。高コントラストの設定（`data-contrast`）では変わりません。
+
+Chart.js などには、計算後の値を渡します。
+
+```ts
+const style = getComputedStyle(document.documentElement);
+const colors = [1, 2, 3, 4].map((n) => style.getPropertyValue(`--tl-chart-${n}`).trim());
+```
+
+テーマや明暗を切り替えたときは、読み直して描き直してください。
+
 ## タイポグラフィ
 
 ```html
@@ -410,7 +450,7 @@ setIcons(retroIcons);
 
 ## ガイドラインの検査
 
-`src/guidelines/` に、部品を使って画面を作るときの規則 22 種と、66 種の部品の使い分けをまとめています。`check()` は、利用側のコードが規則に沿っているかを調べます。部品を使うだけなら不要です。
+`src/guidelines/` に、部品を使って画面を作るときの規則 22 種と、69 種の部品の使い分けをまとめています。`check()` は、利用側のコードが規則に沿っているかを調べます。部品を使うだけなら不要です。
 
 ```ts
 import { check, renderGuide } from 'trellislet/guidelines';
@@ -482,7 +522,7 @@ if (import.meta.env.DEV) {
 | `detail` | 詳細 | 1 件の内容と経過。取り消せない削除は確かめる |
 | `form` | 入力と確認 | 入力、確認、完了の順に進む |
 | `settings` | 設定 | 保存で確定する項目と、すぐに反映される項目を分ける |
-| `dashboard` | ダッシュボード | 数値、対応が要ること、内訳の順に置く |
+| `dashboard` | ダッシュボード | 数値、対応が要ること、推移、内訳の順に置く |
 
 どの画面も、読み込み中・空・失敗のうち起こりうる状態まで作ってあります。`src/templates/` のファイルをコピーするか、[Letforge の CLI](https://github.com/Nagatani/Letforge/blob/main/packages/cli/README.md#画面のひな形から始める) で置けます。見本のデータと処理は、props で差し替えられます。
 
@@ -498,6 +538,7 @@ if (import.meta.env.DEV) {
 | フォーム | TextInput（`<tl-input>`）、Textarea、Select、Checkbox、Switch、RadioGroup、Slider、NumberInput、Combobox、TagInput、Calendar、DatePicker、DateRangePicker、TimeInput、FileUpload、PinInput、SegmentedControl、FormSection、ErrorSummary |
 | フィードバック | Modal、Drawer、Toast、Tooltip、Alert、Skeleton、ProgressBar（`<tl-progress>`）、Banner、ConfirmDialog、Popover、EmptyState、Spinner |
 | ナビゲーション・データ | Tabs、Accordion、Card、DataTable、Pagination、CommandPalette、Breadcrumb、Stepper、Timeline、TreeView、SideNav、PageHeader、Stat |
+| グラフ | Sparkline（軸のない小さな線）、BarChart（棒）、LineChart（折れ線） |
 | 帳票・書類 | DescriptionList、LedgerTable（明細表）、ApprovalStamps（押印欄）、ClauseList（条文）、DocumentSheet（紙面） |
 
 対応ブラウザは、Popover API、`:has()`、`@layer` が使える現行の Chrome、Edge、Firefox、Safari です。

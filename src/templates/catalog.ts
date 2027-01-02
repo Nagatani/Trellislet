@@ -13,5 +13,5 @@ export const TEMPLATES: readonly Template[] = [
   { name: 'detail', file: 'DetailScreen', label: '詳細', summary: '1 件の内容と経過を示します。取り消せない削除は、実行の前に確かめます。' },
   { name: 'form', file: 'FormScreen', label: '入力と確認', summary: '入力、確認、完了の順に進みます。誤りがあれば、最初の欄へ移ります。' },
   { name: 'settings', file: 'SettingsScreen', label: '設定', summary: '保存ボタンで確定する項目と、すぐに反映される項目を分けています。' },
-  { name: 'dashboard', file: 'DashboardScreen', label: 'ダッシュボード', summary: '大事な数値を先に、対応が要るものを次に、内訳を最後に置きます。' },
+  { name: 'dashboard', file: 'DashboardScreen', label: 'ダッシュボード', summary: '大事な数値を先に、対応が要るものを次に、推移と内訳を最後に置きます。' },
 ];
