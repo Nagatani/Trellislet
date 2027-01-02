@@ -424,6 +424,19 @@ import './trellislet/theme/base.css';
 
 `Prose` の中身は要素名の強さで指定しているので、部品やクラスの指定が勝ちます。
 
+### 和文の組み方
+
+`Prose`・`Heading`・`Text`・`EmptyState`・`PageHeader` では、漢字・かなと英数字の間を少し空けます。見出しと空の状態の文は、文節で改行します。コード、入力欄、表、`tabular` の数値には空きを入れません。対応していないブラウザでは、どちらも効かず、これまでの表示になります。
+
+止めるときは、トークンを上書きします。
+
+```css
+:root {
+  --tl-autospace: no-autospace; /* 空きを入れない */
+  --tl-phrase-break: normal; /* 文節で改行しない */
+}
+```
+
 ## アイコン
 
 部品の中の ×、チェック、矢印、状態の印などは、まとめて差し替えられます。[Glyphlet](https://github.com/Nagatani/Glyphlet) の 6 セット（`modern`、`organic`、`retro`、`cyberpunk`、`wa`、`showa`）から、部品が使う分を同梱しています。

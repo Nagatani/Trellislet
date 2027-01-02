@@ -61,6 +61,9 @@
   font-size: var(--_title);
   font-weight: var(--tl-weight-bold);
   line-height: var(--tl-leading-snug);
+  overflow-wrap: anywhere;
+  text-autospace: var(--tl-autospace);
+  word-break: var(--tl-phrase-break);
 }
 
 .description {

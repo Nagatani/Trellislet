@@ -12,6 +12,7 @@ const styles = /* css */ `
   font-size: var(--tl-text-body);
   line-height: var(--tl-leading-loose);
   overflow-wrap: anywhere;
+  text-autospace: var(--tl-autospace);
 }
 
 .tl-prose[data-size='sm'] {
@@ -41,6 +42,12 @@ const styles = /* css */ `
   letter-spacing: var(--tl-heading-tracking);
   line-height: var(--tl-leading-snug);
   text-wrap: balance;
+  word-break: var(--tl-phrase-break);
+}
+
+/* 桁や記号をそろえて読むところは、空きを入れない */
+:where(.tl-prose) :is(code, kbd, samp, pre, table, input, textarea, select) {
+  text-autospace: no-autospace;
 }
 
 :where(.tl-prose) :is(h1) {

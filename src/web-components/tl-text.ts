@@ -11,6 +11,11 @@ const styles = /* css */ `
   font-weight: var(--tl-weight-regular);
   line-height: var(--tl-leading-loose);
   overflow-wrap: anywhere;
+  text-autospace: var(--tl-autospace);
+}
+
+.tl-text:is(code, kbd, samp, pre) {
+  text-autospace: no-autospace;
 }
 
 .tl-text[data-inline] {
@@ -157,6 +162,7 @@ const styles = /* css */ `
 
 .tl-text[data-tabular] {
   font-variant-numeric: tabular-nums;
+  text-autospace: no-autospace;
 }
 
 .tl-text[data-clamp] {

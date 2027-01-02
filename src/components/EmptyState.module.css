@@ -42,6 +42,9 @@
 .title,
 .description {
   margin: 0;
+  overflow-wrap: anywhere;
+  text-autospace: var(--tl-autospace);
+  word-break: var(--tl-phrase-break);
 }
 
 .title {

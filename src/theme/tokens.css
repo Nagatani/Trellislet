@@ -20,6 +20,10 @@
 
   --tl-weight-regular: 400;
 
+  /* 和文の組み方。漢字・かなと英数字の間の空き（止めるなら no-autospace）と、文節での改行（止めるなら normal） */
+  --tl-autospace: normal;
+  --tl-phrase-break: auto-phrase;
+
   --tl-leading-none: 1;
   --tl-leading-tight: 1.25;
   --tl-leading-snug: 1.4;

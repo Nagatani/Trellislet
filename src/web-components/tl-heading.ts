@@ -14,7 +14,9 @@ const styles = /* css */ `
   line-height: var(--tl-leading-snug);
   overflow-wrap: anywhere;
   text-align: start;
+  text-autospace: var(--tl-autospace);
   text-wrap: balance;
+  word-break: var(--tl-phrase-break);
 }
 
 .tl-heading[data-size='sm'] {
