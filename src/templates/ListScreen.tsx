@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  Alert, Badge, Button, Card, DataTable, EmptyState, Link, PageHeader, SegmentedControl, useToast, type DataTableColumn,
+  Alert, Badge, Button, Card, DataTable, EmptyState, Link, PageHeader, SegmentedControl, useToast, type DataTableColumn, type RowKey,
 } from '../components';
 import { useLoad, wait } from './useLoad';
 import './screens.css';
@@ -46,26 +46,43 @@ export function ListScreen({
   const { toast } = useToast();
   const { data = [], loading, failed, reload, setData } = useLoad(load);
   const [filter, setFilter] = useState('すべて');
+  const [selected, setSelected] = useState<RowKey[]>([]);
   const rows = data.filter(({ status }) => filter === 'すべて' || status === filter);
 
-  const undo = async (member: Member, index: number) => {
-    try {
-      await restore(member);
-      setData((prev) => (prev.some(({ id }) => id === member.id) ? prev : [...prev.slice(0, index), member, ...prev.slice(index)]));
-    } catch {
-      toast({ variant: 'danger', title: `${member.name} さんを戻せませんでした`, description: '時間をおいて、もう一度お試しください。' });
-    }
+  /** 一部だけ失敗することもあるので、できたものとできなかったものを分けて返す。 */
+  const applyEach = async (members: Member[], action: (member: Member) => Promise<void>) => {
+    const results = await Promise.allSettled(members.map((member) => action(member)));
+    const pick = (status: string) => members.filter((_, index) => results[index]!.status === status);
+    return { done: pick('fulfilled'), failed: pick('rejected') };
+  };
+  const nameOf = (members: Member[]) => (members.length === 1 ? `${members[0]!.name} さん` : `${members.length} 人`);
+  const warn = (title: string) => toast({ variant: 'danger', title, description: '時間をおいて、もう一度お試しください。' });
+
+  const undo = async (members: Member[], before: Member[]) => {
+    const { done, failed: rest } = await applyEach(members, restore);
+    // 元の並びの位置に戻す。外したあとに増えた行は、後ろに残す
+    setData((prev) => {
+      const present = new Set([...prev, ...done].map(({ id }) => id));
+      const known = new Set(before.map(({ id }) => id));
+      return [...before.filter(({ id }) => present.has(id)), ...prev.filter(({ id }) => !known.has(id))];
+    });
+    if (rest.length > 0) warn(`${nameOf(rest)}を戻せませんでした`);
   };
   // 元に戻せる操作なので、確認は挟まず、結果と戻し方を知らせる
-  const exclude = async (member: Member) => {
-    const index = data.indexOf(member);
-    try {
-      await remove(member);
-      setData((prev) => prev.filter(({ id }) => id !== member.id));
-      toast({ title: `${member.name} さんを一覧から外しました`, action: { label: '元に戻す', onClick: () => void undo(member, index) } });
-    } catch {
-      toast({ variant: 'danger', title: `${member.name} さんを外せませんでした`, description: '時間をおいて、もう一度お試しください。' });
+  const exclude = async (members: Member[]) => {
+    const { done, failed: rest } = await applyEach(members, remove);
+    const gone = new Set<RowKey>(done.map(({ id }) => id));
+    setData((prev) => prev.filter(({ id }) => !gone.has(id)));
+    // 外せなかった人は選んだままにして、続けてやり直せるようにする
+    setSelected((prev) => prev.filter((id) => !gone.has(id)));
+    if (done.length > 0) {
+      toast({ title: `${nameOf(done)}を一覧から外しました`, action: { label: '元に戻す', onClick: () => void undo(done, data) } });
     }
+    if (rest.length > 0) warn(`${nameOf(rest)}を外せませんでした`);
+  };
+  const changeFilter = (value: string) => {
+    setFilter(value);
+    setSelected([]); // 見えなくなった人を、気づかずに外さないようにする
   };
 
   const columns: DataTableColumn<Member>[] = [
@@ -80,7 +97,7 @@ export function ListScreen({
       align: 'end',
       nowrap: true,
       render: (member) => (
-        <Button size="sm" variant="ghost" aria-label={`${member.name} さんを外す`} onClick={() => void exclude(member)}>
+        <Button size="sm" variant="ghost" aria-label={`${member.name} さんを外す`} onClick={() => void exclude([member])}>
           外す
         </Button>
       ),
@@ -108,7 +125,7 @@ export function ListScreen({
         <Card>
           <div className="screen-stack">
             <div>
-              <SegmentedControl label="状態" options={FILTERS} value={filter} onValueChange={setFilter} />
+              <SegmentedControl label="状態" options={FILTERS} value={filter} onValueChange={changeFilter} />
             </div>
             <DataTable
               key={filter}
@@ -120,13 +137,23 @@ export function ListScreen({
               searchable
               searchPlaceholder="名前やメールアドレス"
               pageSize={10}
+              selection={{
+                selected,
+                // 全件が手元にあるので、'all' は来ない
+                onChange: (next) => next !== 'all' && setSelected(next),
+                actions: (
+                  <Button size="sm" variant="outline" onClick={() => void exclude(data.filter(({ id }) => selected.includes(id)))}>
+                    選んだ人を外す
+                  </Button>
+                ),
+              }}
               empty={
                 <EmptyState
                   title="条件に合うメンバーはいません"
                   description="検索の言葉や、状態の絞り込みを変えてください。"
                   action={
                     filter !== 'すべて' && (
-                      <Button size="sm" variant="outline" onClick={() => setFilter('すべて')}>
+                      <Button size="sm" variant="outline" onClick={() => changeFilter('すべて')}>
                         絞り込みを外す
                       </Button>
                     )

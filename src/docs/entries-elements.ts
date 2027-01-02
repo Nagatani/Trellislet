@@ -25,7 +25,7 @@ const members = [
   ['佐藤 花子', '管理者', 42, '2023-04-01'], ['鈴木 一郎', '編集者', 17, '2024-01-15'], ['Ada Lovelace', '編集者', 98, '2022-11-30'],
   ['高橋 健', '閲覧者', 3, '2025-06-10'], ['田中 美咲', '編集者', 56, '2023-09-22'], ['Alan Turing', '管理者', 71, '2022-08-08'],
   ['伊藤 翼', '閲覧者', 0, '2025-12-01'], ['渡辺 直美', '編集者', 28, '2024-07-19'],
-].map(([name, role, tasks, joined]) => ({ name, role, tasks, joined }));
+].map(([name, role, tasks, joined], index) => ({ id: index + 1, name, role, tasks, joined }));
 
 const svg = (slot: string, path: string) =>
   `<svg slot="${slot}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${path}" /></svg>`;
@@ -92,9 +92,10 @@ ${html('tl-toast', { position, size })}`,
   },
   'data-table': {
     file: 'tl-data-table',
-    html: (changed, { searchable, pageSize }) =>
+    html: (changed, { searchable, pageSize, selection, columnVisibility }) =>
       html('tl-data-table', {
-        caption: 'メンバー', searchable, pageSize, ...omit(changed, 'searchable', 'pageSize'),
+        caption: 'メンバー', searchable, pageSize, ...omit(changed, 'searchable', 'pageSize', 'selection', 'columnVisibility'),
+        columnPicker: columnVisibility, selectable: selection, ...(selection && { selected: raw('[2, 3]') }),
         columns: json([
           { key: 'name', header: '名前', sortable: true },
           { key: 'role', header: '権限', sortable: true },
@@ -102,7 +103,7 @@ ${html('tl-toast', { position, size })}`,
           { key: 'joined', header: '参加日', sortable: true, nowrap: true },
         ]),
         rows: json(members),
-      }),
+      }, selection ? '<tl-button slot="actions" size="sm" variant="outline">書き出す</tl-button>' : undefined),
   },
   pagination: {
     file: 'tl-pagination',
