@@ -63,7 +63,9 @@ const styles = /* css */ `
 export class TlStack extends TlElement {
   static override props = { gap: 4, align: 'stretch' };
   static override styles = `${styles}
-:host { display: block; min-width: 0; }`;
+:host { display: block; min-width: 0; }
+/* align 属性は、古い HTML の文字揃えとしても解釈される。中の文字に及ばないようにする */
+:host([align]) { text-align: inherit; }`;
 
   /** 間隔。`--tl-space-1`〜`6` の番号。 */
   declare gap: 1 | 2 | 3 | 4 | 5 | 6;

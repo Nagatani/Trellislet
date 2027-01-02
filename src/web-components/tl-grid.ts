@@ -4,7 +4,7 @@ import { TlElement } from './tl-base';
 // この区間は `npm run generate` が src/components/*.module.css から作る。直接編集しない。
 const styles = /* css */ `
 .tl-grid {
-  --_min: 16rem;
+  --_min: calc(16rem * var(--tl-text-scale));
 
   display: grid;
   /* 1 列の幅が画面より広いときは、画面に合わせる */
@@ -18,11 +18,11 @@ const styles = /* css */ `
 }
 
 .tl-grid[data-column='sm'] {
-  --_min: 12rem;
+  --_min: calc(12rem * var(--tl-text-scale));
 }
 
 .tl-grid[data-column='lg'] {
-  --_min: 22rem;
+  --_min: calc(22rem * var(--tl-text-scale));
 }
 
 /* 主な内容と、横に添える内容 */
@@ -88,7 +88,9 @@ const styles = /* css */ `
 export class TlGrid extends TlElement {
   static override props = { gap: 4, column: 'md', align: 'stretch' };
   static override styles = `${styles}
-:host { display: block; min-width: 0; }`;
+:host { display: block; min-width: 0; }
+/* align 属性は、古い HTML の文字揃えとしても解釈される。中の文字に及ばないようにする */
+:host([align]) { text-align: inherit; }`;
 
   /** 間隔。`--tl-space-1`〜`6` の番号。 */
   declare gap: 1 | 2 | 3 | 4 | 5 | 6;

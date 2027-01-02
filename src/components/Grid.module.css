@@ -1,5 +1,5 @@
 .root {
-  --_min: 16rem;
+  --_min: calc(16rem * var(--tl-text-scale));
 
   display: grid;
   /* 1 列の幅が画面より広いときは、画面に合わせる */
@@ -13,11 +13,11 @@
 }
 
 .root[data-column='sm'] {
-  --_min: 12rem;
+  --_min: calc(12rem * var(--tl-text-scale));
 }
 
 .root[data-column='lg'] {
-  --_min: 22rem;
+  --_min: calc(22rem * var(--tl-text-scale));
 }
 
 /* 主な内容と、横に添える内容 */
