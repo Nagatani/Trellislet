@@ -15,6 +15,7 @@ import type { Lib } from './state';
 
 const ACTIONS = '基本・アクション';
 const FORMS = 'フォーム';
+export const LAYOUT = '並びと余白';
 const FEEDBACK = 'フィードバック';
 const DATA = 'ナビゲーション・データ';
 export const DOCUMENTS = '帳票・書類';
@@ -53,6 +54,8 @@ const valueProps = (type: string) => [
   { name: 'value / defaultValue', type, description: '値（制御・非制御）' },
   { name: 'onValueChange', type: `(value: ${type}) => void`, description: '値が変わったときに呼ばれる' },
 ];
+
+const asProp = { name: 'as', type: 'string', description: '出力する要素。項目の並びなら ul にして、中に li を置く' };
 
 const SETS = { standard: undefined, modern: modernIcons, organic: organicIcons, retro: retroIcons, cyberpunk: cyberpunkIcons, wa: waIcons, showa: showaIcons };
 
@@ -298,6 +301,47 @@ ${jsx('Menu', { label, items: raw('items'), onSelect: raw('run'), ...omit(change
     element: { file: 'tl-text', html: (changed, { children }) => html('tl-text', filled(omit(changed, 'children')), escapeHtml(children)) },
   },
   {
+    id: 'stack', name: 'Stack', jp: '縦の並び', category: LAYOUT,
+    summary: '縦に並べて、間隔をそろえます。関連の強いものは小さい番号、まとまりの間は大きい番号にします。',
+    controls: [num('gap', 4, 1, 6, '間隔。--tl-space-1〜6 の番号'), select('align', ['stretch', 'start', 'center', 'end'], 'stretch', '横の位置')],
+    props: [asProp],
+    render: (props, lib) => <div className="dx-narrow"><lib.Stack {...props}>{['下書き', '確認中', '承認済み'].map((label) => <lib.Card key={label} size="sm">{label}</lib.Card>)}</lib.Stack></div>,
+    code: (changed) => jsx('Stack', changed, '<TextInput label="件名" />\n<Textarea label="理由" />'),
+  },
+  {
+    id: 'inline', name: 'Inline', jp: '横の並び', category: LAYOUT,
+    summary: '横に並べます。入りきらない分は、次の行へ折り返します。',
+    controls: [
+      num('gap', 3, 1, 6, '間隔。--tl-space-1〜6 の番号'), select('align', ['start', 'center', 'end', 'baseline'], 'center', '縦の位置'),
+      select('justify', ['start', 'center', 'end', 'between'], 'start', '横の位置'),
+    ],
+    props: [asProp],
+    render: (props, lib) => <div className="dx-wide"><lib.Inline {...props}><lib.Button>申請する</lib.Button><lib.Button variant="outline">入力に戻る</lib.Button><lib.Text>提出の締め切りは 4 月 30 日です。</lib.Text></lib.Inline></div>,
+    code: (changed) => jsx('Inline', changed, '<Button>申請する</Button>\n<Button variant="outline">入力に戻る</Button>'),
+  },
+  {
+    id: 'grid', name: 'Grid', jp: '格子の並び', category: LAYOUT,
+    summary: '同じ幅の列に並べます。列の数は、置いた場所の幅に合わせて変わります。',
+    controls: [
+      select('column', ['sm', 'md', 'lg', 'aside'], 'sm', '1 列の最小の幅。aside は、主な内容と添える内容の 2 列'), num('gap', 4, 1, 6, '間隔。--tl-space-1〜6 の番号'),
+      select('align', ['stretch', 'start', 'center', 'end'], 'stretch', '縦の位置'),
+    ],
+    props: [asProp],
+    render: (props, lib) => <div className="dx-wide"><lib.Grid {...props}><lib.Stat label="売上" value="128" unit="万円" /><lib.Stat label="注文" value="312" unit="件" /><lib.Stat label="返品" value="4" unit="件" /></lib.Grid></div>,
+    code: (changed) => jsx('Grid', { column: 'sm', ...changed }, '<Stat label="売上" value="128" unit="万円" />\n<Stat label="注文" value="312" unit="件" />'),
+  },
+  {
+    id: 'container', name: 'Container', jp: '画面の外枠', category: LAYOUT,
+    summary: '読みやすい最大幅と余白を決め、中のまとまりを縦に並べます。1 つの画面の一番外に 1 つ置きます。',
+    controls: [
+      select('size', ['sm', 'md', 'lg'], 'sm', '最大の幅（26rem・48rem・72rem）'), num('gap', 6, 1, 6, 'まとまりの間隔。--tl-space-1〜6 の番号'),
+      bool('flush', '上下の余白をなくす'),
+    ],
+    props: [{ name: 'as', type: "'div' | 'main' | 'section'", description: '出力する要素。画面の主な内容なら main' }],
+    render: (props, lib) => <lib.Container {...props}><lib.PageHeader title="設定" headingLevel={2} /><lib.Card>通知の設定</lib.Card><lib.Card>アカウント</lib.Card></lib.Container>,
+    code: (changed) => jsx('Container', { as: 'main', size: 'md', ...changed }, '<PageHeader title="設定" />\n<Card>…</Card>'),
+  },
+  {
     id: 'prose', name: 'Prose', jp: '文章', category: TYPOGRAPHY,
     summary: '記事や規約など、素の HTML をまとめて整えます。Markdown から作った HTML にもそのまま使えます。',
     controls: [
@@ -362,6 +406,30 @@ ${jsx('Combobox', { label, options: raw('options'), ...omit(changed, 'label') })
     keys: [['Alt + ↓', 'カレンダーを開く'], ['Enter', '打った日付を確定する'], ['Esc', 'カレンダーを閉じる']],
     render: (props, lib) => <div className="dx-narrow"><lib.DatePicker {...props} defaultValue="2026-04-01" /></div>,
     code: (changed, { label, era }) => jsx('DatePicker', { label, name: 'date', ...(era ? { era } : {}), ...omit(changed, 'label', 'era') }),
+  },
+  {
+    id: 'date-range-picker', name: 'DateRangePicker', jp: '期間入力', category: FORMS,
+    summary: '開始日と終了日を入れます。手で打っても、1 つのカレンダーで 2 回選んでもよく、「今月」「今年度」などの候補も出せます。',
+    controls: [...field('集計する期間'), bool('era', '和暦を添える'), num('fiscalStart', 4, 1, 12, '年度が始まる月')],
+    props: [
+      { name: 'value / defaultValue', type: 'DateRange', description: '開始日と終了日。{ start, end } で、両端の日を含む' },
+      { name: 'onValueChange', type: '(value: DateRange) => void', description: '値が変わったときに呼ばれる' },
+      { name: 'presets', type: 'Array<RangePresetName | RangePreset>', description: 'today / last-7-days / this-month / last-month / this-fiscal-year / last-fiscal-year か、{ label, start, end }' },
+      { name: 'startName / endName', type: 'string', description: 'フォームで送るときの名前' },
+      { name: 'min / max / isDisabled / weekStart', type: '—', description: 'Calendar と同じ。期間の途中には、選べない日を含められる' },
+    ],
+    keys: [['Alt + ↓', 'カレンダーを開く'], ['矢印 と Enter', '開始日、終了日の順に選ぶ'], ['Esc', '選びかけをやめて閉じる']],
+    render: (props, lib) => <div className="dx-narrow"><lib.DateRangePicker {...props} defaultValue={{ start: '2026-04-06', end: '2026-04-17' }} presets={['this-month', 'last-month', 'this-fiscal-year']} /></div>,
+    code: (changed, { label }) => useStateCode('period', "{ start: '2026-04-06', end: '2026-04-17' }", jsx('DateRangePicker', { label, value: raw('period'), onValueChange: raw('setPeriod'), presets: raw("['this-month', 'last-month', 'this-fiscal-year']"), ...omit(changed, 'label') })),
+  },
+  {
+    id: 'time-input', name: 'TimeInput', jp: '時刻入力', category: FORMS,
+    summary: '手で打つ時刻の欄です。「930」「9時半」「午後3時」も読み取り、刻みと範囲にそろえます。',
+    controls: [...field('始業時刻'), num('step', 15, 1, 60, '刻み（分）。打った時刻は、近い刻みにそろえる'), bool('over24', '翌日の時刻を 25:00 のように書ける')],
+    props: [...valueProps('string'), { name: 'min / max', type: 'string', description: '範囲（HH:MM）。確定時に収める' }],
+    keys: [['↑ / ↓', '刻みの分だけ動かす'], ['Page Up / Down', '1 時間動かす'], ['Enter', '打った時刻を確定する']],
+    render: (props, lib) => <div className="dx-narrow"><lib.TimeInput {...props} defaultValue="09:00" /></div>,
+    code: (changed, { label, step }) => jsx('TimeInput', { label, name: 'start', defaultValue: '09:00', step, ...omit(changed, 'label', 'step') }),
   },
   {
     id: 'file-upload', name: 'FileUpload', jp: 'ファイル選択', category: FORMS,

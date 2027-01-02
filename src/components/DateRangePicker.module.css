@@ -1,0 +1,205 @@
+.root {
+  --_pad: var(--tl-control-pad-md);
+
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--tl-control-md);
+  border: var(--tl-border-width) solid var(--tl-border-strong);
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-surface);
+  color: var(--tl-text);
+  font-family: var(--tl-font);
+  font-size: var(--tl-text-md);
+  line-height: var(--tl-leading-snug);
+}
+
+.root[data-size='sm'] {
+  --_pad: var(--tl-control-pad-sm);
+  min-height: var(--tl-control-sm);
+  font-size: var(--tl-text-sm);
+}
+
+.root[data-size='lg'] {
+  --_pad: var(--tl-control-pad-lg);
+  min-height: var(--tl-control-lg);
+  font-size: var(--tl-text-lg);
+}
+
+.root[data-variant='filled'] {
+  background: var(--tl-surface-sunken);
+}
+
+.root:has(.input:focus) {
+  border-color: var(--tl-focus);
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: -1px;
+}
+
+.root[data-invalid] {
+  border-color: var(--tl-danger);
+}
+
+.root[data-disabled] {
+  opacity: var(--tl-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.root[data-disabled] > * {
+  --tl-disabled-opacity: 1;
+}
+
+.input {
+  flex: 1;
+  align-self: stretch;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--_pad);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.input::placeholder {
+  color: var(--tl-text-muted);
+  opacity: 1;
+}
+
+.toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  box-sizing: border-box;
+  /* アイコンの大きさと位置を、Select の矢印とそろえる */
+  width: max(var(--_pad) * 2 + 1.15em, var(--tl-target));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tl-radius-sm);
+  background: transparent;
+  color: var(--tl-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.toggle > svg {
+  font-size: 1.15em;
+}
+
+.toggle:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tl-text) 8%, transparent);
+  color: var(--tl-text);
+}
+
+.toggle:focus-visible {
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: calc(-1 * var(--tl-focus-width));
+}
+
+.toggle:disabled {
+  opacity: var(--tl-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.separator {
+  flex: none;
+  color: var(--tl-text-muted);
+}
+
+.era {
+  color: var(--tl-text-muted);
+}
+
+.panel {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  max-width: calc(100vw - var(--tl-space-4));
+  margin: 0;
+  border: var(--tl-border-width) solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+  background: var(--tl-surface-raised);
+  box-shadow: var(--tl-shadow-md);
+  color: var(--tl-text);
+  padding: var(--tl-space-3);
+  animation: tl-date-range-picker-in calc(var(--tl-enter-duration) * 0.6) var(--tl-enter-ease) backwards;
+  transform-origin: top;
+}
+
+.panel[data-side='top'] {
+  --_toward: 1;
+  transform-origin: bottom;
+}
+
+@keyframes tl-date-range-picker-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--tl-enter-distance) * 0.35 * var(--_toward, -1));
+    scale: var(--tl-enter-scale);
+    filter: var(--tl-enter-filter);
+  }
+}
+
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tl-space-3);
+}
+
+.presets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+}
+
+.preset {
+  box-sizing: border-box;
+  min-height: max(var(--tl-control-sm), var(--tl-target));
+  margin: 0;
+  padding: 0 var(--tl-control-pad-sm);
+  border: 0;
+  border-radius: var(--tl-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--tl-text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.preset:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tl-text) 8%, transparent);
+}
+
+.preset:focus-visible {
+  outline: var(--tl-focus-width) solid var(--tl-focus);
+  outline-offset: calc(-1 * var(--tl-focus-width));
+}
+
+.preset:disabled {
+  opacity: var(--tl-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.hint {
+  margin: 0 0 var(--tl-space-2);
+  color: var(--tl-text-muted);
+  font-size: var(--tl-text-sm);
+}
+
+/* カレンダーの幅に足りないときは、候補を上に並べる */
+@media (max-width: 30rem) {
+  .body {
+    flex-direction: column;
+  }
+
+  .presets {
+    flex-flow: row wrap;
+  }
+}

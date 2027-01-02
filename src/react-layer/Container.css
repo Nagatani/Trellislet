@@ -1,0 +1,49 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: var(--tl-space-6) var(--tl-space-4);
+  }
+
+  .tl-container[data-size='sm'] {
+    max-width: 26rem;
+  }
+
+  .tl-container[data-size='md'] {
+    max-width: 48rem;
+  }
+
+  .tl-container[data-flush] {
+    padding-block: 0;
+  }
+
+  .tl-container[data-gap='1'] {
+    gap: var(--tl-space-1);
+  }
+
+  .tl-container[data-gap='2'] {
+    gap: var(--tl-space-2);
+  }
+
+  .tl-container[data-gap='3'] {
+    gap: var(--tl-space-3);
+  }
+
+  .tl-container[data-gap='4'] {
+    gap: var(--tl-space-4);
+  }
+
+  .tl-container[data-gap='5'] {
+    gap: var(--tl-space-5);
+  }
+
+  .tl-container[data-gap='6'] {
+    gap: var(--tl-space-6);
+  }
+}

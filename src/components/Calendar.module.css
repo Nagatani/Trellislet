@@ -114,6 +114,11 @@
   font-weight: var(--tl-weight-bold);
 }
 
+.day[data-inside]:not([data-selected]) {
+  background: var(--tl-accent-soft);
+  color: var(--tl-accent-text);
+}
+
 .day[data-selected] {
   border-color: var(--tl-border-filled);
   background: var(--tl-accent);
@@ -130,6 +135,10 @@
 
 /* 強制カラーでは背景の色が消えるので、状態を OS の色で示す */
 @media (forced-colors: active) {
+  .day[data-inside] {
+    border-color: Highlight;
+  }
+
   .day[data-selected] {
     --tl-focus: CanvasText;
 

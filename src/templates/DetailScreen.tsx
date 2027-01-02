@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import {
-  Alert, Badge, Breadcrumb, Button, Card, ConfirmDialog, DescriptionList, PageHeader, Skeleton, Timeline, useToast, type TimelineItem,
+  Alert, Badge, Breadcrumb, Button, Card, ConfirmDialog, Container, DescriptionList, Grid, PageHeader,
+  Skeleton, Timeline, useToast, type TimelineItem,
 } from '../components';
 import { useLoad, wait } from './useLoad';
-import './screens.css';
 
 export interface Order {
   id: string;
@@ -47,7 +47,7 @@ export function DetailScreen({ load = loadSample, ship = () => wait(), remove = 
 
   if (failed) {
     return (
-      <div className="screen">
+      <Container>
         <PageHeader title="注文の詳細" navigation={<Breadcrumb items={[{ label: '注文', href: listHref }, { label: '詳細' }]} />} />
         <Alert
           variant="danger"
@@ -60,17 +60,17 @@ export function DetailScreen({ load = loadSample, ship = () => wait(), remove = 
         >
           通信の状態を確かめてください。
         </Alert>
-      </div>
+      </Container>
     );
   }
   if (!order) {
     return (
-      <div className="screen" aria-busy="true">
+      <Container aria-busy="true">
         <PageHeader title="注文の詳細" description="読み込んでいます…" />
         <Card>
           <Skeleton lines={5} />
         </Card>
-      </div>
+      </Container>
     );
   }
 
@@ -93,7 +93,7 @@ export function DetailScreen({ load = loadSample, ship = () => wait(), remove = 
   };
 
   return (
-    <div className="screen">
+    <Container>
       <PageHeader
         title={`注文 ${order.id}`}
         navigation={<Breadcrumb items={[{ label: '注文', href: listHref }, { label: order.id }]} />}
@@ -106,7 +106,7 @@ export function DetailScreen({ load = loadSample, ship = () => wait(), remove = 
           )
         }
       />
-      <div className="screen-split">
+      <Grid column="aside" gap={5} align="start">
         <Card title="注文の内容" headingLevel={2}>
           <DescriptionList
             variant="ruled"
@@ -121,7 +121,7 @@ export function DetailScreen({ load = loadSample, ship = () => wait(), remove = 
         <Card title="経過" headingLevel={2}>
           <Timeline size="sm" label="経過" items={order.history} />
         </Card>
-      </div>
+      </Grid>
       {/* 取り消せない操作は、よく使う操作から離して置く */}
       <Card
         title="注文の削除"
@@ -143,6 +143,6 @@ export function DetailScreen({ load = loadSample, ship = () => wait(), remove = 
         confirmLabel="削除する"
         errorLabel="削除できませんでした。時間をおいて、もう一度お試しください。"
       />
-    </div>
+    </Container>
   );
 }

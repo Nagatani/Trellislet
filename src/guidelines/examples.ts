@@ -704,6 +704,49 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       "as": "描画する要素。文中では span など（Web Components では inline 属性）"
     }
   },
+  "Stack": {
+    "summary": "縦に並べて、間隔をそろえます。関連の強いものは小さい番号、まとまりの間は大きい番号にします。",
+    "react": "<Stack>\n  <TextInput label=\"件名\" />\n  <Textarea label=\"理由\" />\n</Stack>",
+    "element": "<tl-stack>\n  <tl-card size=\"sm\">下書き</tl-card>\n  <tl-card size=\"sm\">確認中</tl-card>\n  <tl-card size=\"sm\">承認済み</tl-card>\n</tl-stack>",
+    "props": {
+      "gap": "間隔。--tl-space-1〜6 の番号",
+      "align": "横の位置",
+      "as": "出力する要素。項目の並びなら ul にして、中に li を置く"
+    }
+  },
+  "Inline": {
+    "summary": "横に並べます。入りきらない分は、次の行へ折り返します。",
+    "react": "<Inline>\n  <Button>申請する</Button>\n  <Button variant=\"outline\">入力に戻る</Button>\n</Inline>",
+    "element": "<tl-inline>\n  <tl-button>申請する</tl-button>\n  <tl-button variant=\"outline\">入力に戻る</tl-button>\n  <tl-text>提出の締め切りは 4 月 30 日です。</tl-text>\n</tl-inline>",
+    "props": {
+      "gap": "間隔。--tl-space-1〜6 の番号",
+      "align": "縦の位置",
+      "justify": "横の位置",
+      "as": "出力する要素。項目の並びなら ul にして、中に li を置く"
+    }
+  },
+  "Grid": {
+    "summary": "同じ幅の列に並べます。列の数は、置いた場所の幅に合わせて変わります。",
+    "react": "<Grid column=\"sm\">\n  <Stat label=\"売上\" value=\"128\" unit=\"万円\" />\n  <Stat label=\"注文\" value=\"312\" unit=\"件\" />\n</Grid>",
+    "element": "<tl-grid column=\"sm\">\n  <tl-stat label=\"売上\" value=\"128\" unit=\"万円\"></tl-stat>\n  <tl-stat label=\"注文\" value=\"312\" unit=\"件\"></tl-stat>\n  <tl-stat label=\"返品\" value=\"4\" unit=\"件\"></tl-stat>\n</tl-grid>",
+    "props": {
+      "column": "1 列の最小の幅。aside は、主な内容と添える内容の 2 列",
+      "gap": "間隔。--tl-space-1〜6 の番号",
+      "align": "縦の位置",
+      "as": "出力する要素。項目の並びなら ul にして、中に li を置く"
+    }
+  },
+  "Container": {
+    "summary": "読みやすい最大幅と余白を決め、中のまとまりを縦に並べます。1 つの画面の一番外に 1 つ置きます。",
+    "react": "<Container as=\"main\" size=\"md\">\n  <PageHeader title=\"設定\" />\n  <Card>…</Card>\n</Container>",
+    "element": "<tl-container size=\"sm\">\n  <tl-page-header heading=\"設定\" heading-level=\"2\"></tl-page-header>\n  <tl-card>通知の設定</tl-card>\n  <tl-card>アカウント</tl-card>\n</tl-container>",
+    "props": {
+      "size": "最大の幅（26rem・48rem・72rem）",
+      "gap": "まとまりの間隔。--tl-space-1〜6 の番号",
+      "flush": "上下の余白をなくす",
+      "as": "出力する要素。画面の主な内容なら main"
+    }
+  },
   "Prose": {
     "summary": "記事や規約など、素の HTML をまとめて整えます。Markdown から作った HTML にもそのまま使えます。",
     "react": "<Prose>\n  <h2>活版印刷のはじまり</h2>\n  <p>金属の<mark>活字を組んで刷る</mark>方法は、15 世紀に広まりました。文字の大きさは<em>号数</em>で呼ばれ、<a href=\"#/components/prose\">今の組版</a>にも名残があります。</p>\n  <h3>用語</h3>\n  <ul>\n    <li><strong>字送り</strong>：隣の文字までの距離</li>\n    <li><ruby>行間<rt>ぎょうかん</rt></ruby>：行と行のあいだ</li>\n  </ul>\n  <blockquote><p>読みやすさは、余白で決まる。</p></blockquote>\n  <table>\n    <thead><tr><th>号数</th><th>ポイント</th></tr></thead>\n    <tbody><tr><td>五号</td><td>10.5</td></tr><tr><td>四号</td><td>13.75</td></tr></tbody>\n  </table>\n  <p>CSS では <code>line-height</code> で指定します。</p>\n</Prose>",
@@ -868,6 +911,74 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       "value / defaultValue": "値（制御・非制御）",
       "onValueChange": "値が変わったときに呼ばれる",
       "min / max / isDisabled / weekStart": "Calendar と同じ"
+    }
+  },
+  "DateRangePicker": {
+    "summary": "開始日と終了日を入れます。手で打っても、1 つのカレンダーで 2 回選んでもよく、「今月」「今年度」などの候補も出せます。",
+    "react": "const [period, setPeriod] = useState({ start: '2026-04-06', end: '2026-04-17' });\n\n<DateRangePicker\n  label=\"集計する期間\"\n  value={period}\n  onValueChange={setPeriod}\n  presets={['this-month', 'last-month', 'this-fiscal-year']}\n/>",
+    "element": "<tl-date-range-picker\n  label=\"集計する期間\"\n  start=\"2026-04-06\"\n  end=\"2026-04-17\"\n  start-name=\"from\"\n  end-name=\"to\"\n  presets=\"[&quot;this-month&quot;, &quot;last-month&quot;, &quot;this-fiscal-year&quot;]\"\n></tl-date-range-picker>",
+    "keys": [
+      [
+        "Alt + ↓",
+        "カレンダーを開く"
+      ],
+      [
+        "矢印 と Enter",
+        "開始日、終了日の順に選ぶ"
+      ],
+      [
+        "Esc",
+        "選びかけをやめて閉じる"
+      ]
+    ],
+    "props": {
+      "variant": "見た目",
+      "size": "大きさ",
+      "label": "見出し。入力欄と結び付く",
+      "description": "補足の説明",
+      "error": "エラー文。渡すと aria-invalid が付く",
+      "required": "必須の印を付ける",
+      "disabled": "操作できない状態にする",
+      "era": "和暦を添える",
+      "fiscalStart": "年度が始まる月",
+      "value / defaultValue": "開始日と終了日。{ start, end } で、両端の日を含む",
+      "onValueChange": "値が変わったときに呼ばれる",
+      "presets": "today / last-7-days / this-month / last-month / this-fiscal-year / last-fiscal-year か、{ label, start, end }",
+      "startName / endName": "フォームで送るときの名前",
+      "min / max / isDisabled / weekStart": "Calendar と同じ。期間の途中には、選べない日を含められる"
+    }
+  },
+  "TimeInput": {
+    "summary": "手で打つ時刻の欄です。「930」「9時半」「午後3時」も読み取り、刻みと範囲にそろえます。",
+    "react": "<TimeInput label=\"始業時刻\" name=\"start\" defaultValue=\"09:00\" step={15} />",
+    "element": "<tl-time-input label=\"始業時刻\" name=\"start\" value=\"09:00\" step=\"15\"></tl-time-input>",
+    "keys": [
+      [
+        "↑ / ↓",
+        "刻みの分だけ動かす"
+      ],
+      [
+        "Page Up / Down",
+        "1 時間動かす"
+      ],
+      [
+        "Enter",
+        "打った時刻を確定する"
+      ]
+    ],
+    "props": {
+      "variant": "見た目",
+      "size": "大きさ",
+      "label": "見出し。入力欄と結び付く",
+      "description": "補足の説明",
+      "error": "エラー文。渡すと aria-invalid が付く",
+      "required": "必須の印を付ける",
+      "disabled": "操作できない状態にする",
+      "step": "刻み（分）。打った時刻は、近い刻みにそろえる",
+      "over24": "翌日の時刻を 25:00 のように書ける",
+      "value / defaultValue": "値（制御・非制御）",
+      "onValueChange": "値が変わったときに呼ばれる",
+      "min / max": "範囲（HH:MM）。確定時に収める"
     }
   },
   "FileUpload": {

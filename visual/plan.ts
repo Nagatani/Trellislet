@@ -9,6 +9,7 @@ export const OPENERS: Readonly<Record<string, { target: string; action: 'click' 
   select: { target: '[role="combobox"]', action: 'click', opened: '[role="listbox"]' },
   combobox: { target: 'input', action: 'click', opened: '[role="listbox"]' },
   'date-picker': { target: 'button', action: 'click', opened: '[role="grid"]' },
+  'date-range-picker': { target: 'button', action: 'click', opened: '[role="grid"]' },
   menu: { target: 'button', action: 'click', opened: '[role="menu"]' },
   popover: { target: 'button', action: 'click', opened: '[role="dialog"]' },
   tooltip: { target: 'button', action: 'hover', opened: '[role="tooltip"]' },

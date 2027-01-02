@@ -59,7 +59,7 @@ export interface CheckOptions {
 type Report = (rule: RuleId, index: number, message: string, hint?: string, edits?: Edit[]) => void;
 
 const FIELDS = new Set([
-  'TextInput', 'Textarea', 'Select', 'Combobox', 'NumberInput', 'DatePicker', 'TagInput',
+  'TextInput', 'Textarea', 'Select', 'Combobox', 'NumberInput', 'DatePicker', 'DateRangePicker', 'TimeInput', 'TagInput',
   'Checkbox', 'Switch', 'Slider', 'FileUpload', 'RadioGroup', 'SegmentedControl', 'PinInput',
 ]);
 const ELEMENTS = new Map(Object.keys(USAGE).map((name) => [tagName(name), name]));
@@ -68,7 +68,7 @@ ELEMENTS.set('tl-button', 'Button'); // IconButton と同じ要素
 const LABELED_BY_CONTENT = new Set(['tl-checkbox', 'tl-switch']);
 
 const INPUTS: Readonly<Record<string, string | null>> = {
-  checkbox: 'Checkbox', radio: 'RadioGroup', range: 'Slider', file: 'FileUpload', number: 'NumberInput', date: 'DatePicker',
+  checkbox: 'Checkbox', radio: 'RadioGroup', range: 'Slider', file: 'FileUpload', number: 'NumberInput', date: 'DatePicker', time: 'TimeInput',
   submit: 'Button', button: 'Button', reset: 'Button', hidden: null, color: null, image: null,
 };
 const PASSIVE = new Set(['div', 'span', 'li', 'p', 'td', 'tr', 'section', 'article', 'img', 'dd', 'dt']);

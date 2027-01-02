@@ -9,7 +9,7 @@ const sheets = readdirSync(dir)
 const css = (name: string) => sheets.find((sheet) => sheet.name === name)!.css;
 
 describe('部品どうしの一貫性', () => {
-  it.each(['TextInput', 'Textarea', 'Select', 'Combobox', 'DatePicker', 'NumberInput', 'TagInput'])(
+  it.each(['TextInput', 'Textarea', 'Select', 'Combobox', 'DatePicker', 'DateRangePicker', 'NumberInput', 'TagInput'])(
     '%s の左右の余白は、共通のトークンから取る',
     (name) => {
       for (const size of ['sm', 'md', 'lg']) expect(css(name)).toContain(`--_pad: var(--tl-control-pad-${size});`);
