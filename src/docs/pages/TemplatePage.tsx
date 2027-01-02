@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { SegmentedControl, ToastProvider } from '../../components';
+import { ChatScreen } from '../../templates/ChatScreen';
 import { DashboardScreen } from '../../templates/DashboardScreen';
 import { DetailScreen } from '../../templates/DetailScreen';
 import { FormScreen } from '../../templates/FormScreen';
@@ -12,6 +13,12 @@ import { CodeBlock } from '../CodeBlock';
 const pending = () => new Promise<never>(() => {});
 const fail = () => new Promise<never>((_, reject) => setTimeout(() => reject(new Error('見本の失敗')), 400));
 const empty = async () => [];
+
+const turn = async (status: 'streaming' | 'stopped' | 'failed') => [
+  { id: '1', from: 'user' as const, text: '領収書をなくしたときは？' },
+  { id: '2', from: 'assistant' as const, text: status === 'failed' ? '' : '領収書がないときは、支払証明書を', status },
+];
+const [streaming, stopped, failedReply] = (['streaming', 'stopped', 'failed'] as const).map((status) => () => turn(status)) as [() => ReturnType<typeof turn>, () => ReturnType<typeof turn>, () => ReturnType<typeof turn>];
 
 /** 画面ごとに試せる状態。ひな形そのものには手を入れず、渡す処理だけを変える。 */
 export const STATES: Record<string, Array<{ value: string; label: string; screen: ReactNode }>> = {
@@ -42,6 +49,14 @@ export const STATES: Record<string, Array<{ value: string; label: string; screen
     { value: 'normal', label: '通常', screen: <DashboardScreen /> },
     { value: 'loading', label: '読み込み中', screen: <DashboardScreen load={pending} /> },
     { value: 'failed', label: '失敗', screen: <DashboardScreen load={fail} /> },
+  ],
+  chat: [
+    { value: 'normal', label: '通常', screen: <ChatScreen /> },
+    { value: 'loading', label: '読み込み中', screen: <ChatScreen load={pending} /> },
+    { value: 'empty', label: '空', screen: <ChatScreen load={empty} /> },
+    { value: 'streaming', label: '届いている途中', screen: <ChatScreen load={streaming} /> },
+    { value: 'stopped', label: '止めた', screen: <ChatScreen load={stopped} /> },
+    { value: 'failed', label: '失敗', screen: <ChatScreen load={failedReply} reply={fail} /> },
   ],
 };
 

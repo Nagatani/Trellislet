@@ -1349,6 +1349,79 @@ export const EXAMPLES: Readonly<Record<string, Example>> = {
       "categoryLabel": "表の 1 列目の見出し"
     }
   },
+  "ChatLog": {
+    "summary": "会話を古い順に並べます。下端を見ている間だけ新しい内容に付いていき、上を読んでいるときや文字を選んでいるときは動かしません。",
+    "react": "<ChatLog maxHeight=\"16rem\">\n  <ChatMessage from=\"user\" name=\"あなた\">送料はいくらですか？</ChatMessage>\n  <ChatMessage from=\"assistant\" name=\"案内\">\n    全国一律で 500 円です。5,000 円以上のお買い物では無料になります。\n  </ChatMessage>\n</ChatLog>",
+    "imports": [
+      "ChatMessage"
+    ],
+    "element": "<tl-chat-log max-height=\"16rem\">\n  <tl-chat-message from=\"user\" name=\"あなた\">送料はいくらですか？</tl-chat-message>\n  <tl-chat-message name=\"案内\">全国一律で 500 円です。5,000 円以上のお買い物では無料になります。</tl-chat-message>\n</tl-chat-log>",
+    "props": {
+      "label": "会話の名前。読み上げに使う",
+      "announcement": "読み上げだけで伝える今の状況。「回答が届きました」など",
+      "followKey": "変わると、いちばん新しい所へ動く。Web Components 版は scrollToLatest()",
+      "maxHeight": "高さの上限。省くと、置いた場所の高さに合わせる"
+    }
+  },
+  "ChatMessage": {
+    "summary": "会話の中の 1 つの発言です。Markdown などは変換してから、中に置いた Prose に渡します。",
+    "react": "<ChatMessage from=\"assistant\" name=\"案内\" time=\"10:24\">\n  全国一律で 500 円です。5,000 円以上のお買い物では無料になります。\n</ChatMessage>",
+    "element": "<tl-chat-message from=\"assistant\" name=\"案内\" time=\"10:24\">\n  全国一律で 500 円です。5,000 円以上のお買い物では無料になります。<tl-button slot=\"actions\" size=\"sm\" variant=\"ghost\">コピーする</tl-button>\n</tl-chat-message>",
+    "props": {
+      "from": "だれの発言か。user は画面を使っている人",
+      "status": "届いている途中、止めた、作れなかった",
+      "size": "大きさ",
+      "name": "発言した人や機能の名前",
+      "hideName": "名前を見た目から隠し、読み上げだけに残す",
+      "avatar / label / time": "名前の横に添えるもの",
+      "actions": "コピーなどの操作。届いている途中は出ない",
+      "statusText": "状態の文。省くと既定の文"
+    }
+  },
+  "ChatComposer": {
+    "summary": "会話の送信欄です。日本語の変換を確定する Enter では送信しません。指で操作する端末では、Enter は改行になります。",
+    "react": "<ChatComposer\n  accept=\".pdf,image/*\"\n  placeholder=\"質問を入力\"\n  note=\"AI の回答は誤ることがあります。\"\n  onSend={({ text, files }) => send(text, files)}\n/>",
+    "element": "<tl-chat-composer\n  accept=\".pdf,image/*\"\n  placeholder=\"質問を入力\"\n  note=\"AI の回答は誤ることがあります。\"\n></tl-chat-composer>",
+    "keys": [
+      [
+        "Enter",
+        "送信する（submitKey が mod-enter なら改行）"
+      ],
+      [
+        "Shift + Enter",
+        "改行する"
+      ],
+      [
+        "Ctrl / ⌘ + Enter",
+        "送信する"
+      ]
+    ],
+    "props": {
+      "size": "大きさ",
+      "busy": "回答を作っている間。送信の代わりに「止める」が出る",
+      "submitKey": "送信するキー",
+      "accept": "受け付けるファイル。空にすると、添付できない",
+      "placeholder": "入力の例",
+      "note": "欄の下の注意書き",
+      "disabled": "操作できない状態にする",
+      "onSend": "送信したとき（必須）",
+      "onStop": "「止める」を押したとき",
+      "value / files": "入力中の内容（省くと部品が持つ）",
+      "tools": "添付ボタンの横に置く操作"
+    }
+  },
+  "AiLabel": {
+    "summary": "AI が作った内容に付けます。押すと、何をもとに作ったかと、注意することを読めます。人が書き直したら「AI の案に戻す」に変えられます。",
+    "react": "<AiLabel>よくある質問をもとに、AI が作った回答です。大事なことは窓口で確かめてください。</AiLabel>",
+    "element": "<tl-ai-label>よくある質問をもとに、AI が作った回答です。大事なことは窓口で確かめてください。</tl-ai-label>",
+    "props": {
+      "size": "大きさ",
+      "label": "印の文字",
+      "edited": "人が書き直した",
+      "children": "根拠と注意（必須）",
+      "onRevert": "「AI の案に戻す」を押したとき"
+    }
+  },
   "DescriptionList": {
     "summary": "項目名と内容の組です。申請内容の確認や会社概要に使います。",
     "react": "<DescriptionList\n  columns={2}\n  items={[\n      { term: '申請番号', description: 'GA-2026-0412' },\n      { term: '件名', description: 'パソコンの更新', wide: true },\n    ]}\n/>",

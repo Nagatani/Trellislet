@@ -12,6 +12,7 @@ export const OPENERS: Readonly<Record<string, { target: string; action: 'click' 
   'date-range-picker': { target: 'button', action: 'click', opened: '[role="grid"]' },
   'bar-chart': { target: '[role="slider"]', action: 'hover', opened: '[role="slider"] strong' },
   'line-chart': { target: '[role="slider"]', action: 'hover', opened: '[role="slider"] strong' },
+  'ai-label': { target: 'button', action: 'click', opened: '[role="dialog"]' },
   menu: { target: 'button', action: 'click', opened: '[role="menu"]' },
   popover: { target: 'button', action: 'click', opened: '[role="dialog"]' },
   tooltip: { target: 'button', action: 'hover', opened: '[role="tooltip"]' },

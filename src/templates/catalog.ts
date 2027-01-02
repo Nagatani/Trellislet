@@ -14,4 +14,5 @@ export const TEMPLATES: readonly Template[] = [
   { name: 'form', file: 'FormScreen', label: '入力と確認', summary: '入力、確認、完了の順に進みます。誤りがあれば、最初の欄へ移ります。' },
   { name: 'settings', file: 'SettingsScreen', label: '設定', summary: '保存ボタンで確定する項目と、すぐに反映される項目を分けています。' },
   { name: 'dashboard', file: 'DashboardScreen', label: 'ダッシュボード', summary: '大事な数値を先に、対応が要るものを次に、推移と内訳を最後に置きます。' },
+  { name: 'chat', file: 'ChatScreen', label: 'AI との対話', summary: '回答が少しずつ届きます。途中で止める、失敗したら作り直す、という流れを備えます。' },
 ];

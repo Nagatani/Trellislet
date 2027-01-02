@@ -1,0 +1,157 @@
+/* src/components から `npm run generate` で生成。直接編集しない。 */
+@layer trellislet {
+  .tl-chat-message {
+    display: flex;
+    gap: var(--tl-space-3);
+    box-sizing: border-box;
+    min-width: 0;
+    color: var(--tl-text);
+    font-family: var(--tl-font);
+    font-size: var(--tl-text-lg);
+    line-height: var(--tl-leading-relaxed);
+  }
+
+  .tl-chat-message[data-size='sm'] {
+    font-size: var(--tl-text-md);
+  }
+
+  .tl-chat-message[data-size='lg'] {
+    font-size: var(--tl-text-xl);
+  }
+
+  .tl-chat-message[data-from='user'] {
+    flex-direction: row-reverse;
+  }
+
+  .tl-chat-message__avatar {
+    flex: none;
+  }
+
+  .tl-chat-message__main {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tl-space-2);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .tl-chat-message[data-from='user'] .tl-chat-message__main {
+    flex: 0 1 auto;
+    justify-items: end;
+    max-width: min(85%, 36rem);
+  }
+
+  .tl-chat-message__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tl-space-2);
+    font-size: var(--tl-text-sm);
+    line-height: var(--tl-leading-snug);
+  }
+
+  /* 名前を隠し、ほかに何も添えないときは、行を作らない */
+  .tl-chat-message__head:not(:has(> :not([data-hidden]))) {
+    display: contents;
+  }
+
+  .tl-chat-message__name {
+    font-weight: var(--tl-weight-bold);
+  }
+
+  /* 見た目からは隠し、読み上げには残す */
+  .tl-chat-message__name[data-hidden] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tl-chat-message__time {
+    color: var(--tl-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tl-chat-message__body {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tl-chat-message[data-from='user'] .tl-chat-message__body {
+    padding: var(--tl-space-2) var(--tl-space-4);
+    border: var(--tl-border-width) solid var(--tl-border);
+    border-radius: var(--tl-radius-lg);
+    background: var(--tl-accent-soft);
+    white-space: pre-wrap;
+  }
+
+  .tl-chat-message__dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    height: 1.5em;
+    vertical-align: bottom;
+  }
+
+  .tl-chat-message__dots i {
+    width: 0.375em;
+    height: 0.375em;
+    border-radius: var(--tl-radius-full);
+    background: var(--tl-text-muted);
+    animation: tl-chat-pulse 1.2s infinite ease-in-out;
+  }
+
+  .tl-chat-message__dots i:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+
+  .tl-chat-message__dots i:nth-child(3) {
+    animation-delay: 0.32s;
+  }
+
+  .tl-chat-message__status {
+    display: flex;
+    align-items: center;
+    gap: var(--tl-space-2);
+    margin: 0;
+    color: var(--tl-text-muted);
+    font-size: var(--tl-text-sm);
+  }
+
+  .tl-chat-message[data-status='failed'] .tl-chat-message__status {
+    color: var(--tl-danger-text);
+  }
+
+  .tl-chat-message__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tl-space-1);
+  }
+
+  @keyframes tl-chat-pulse {
+    0%,
+    70%,
+    100% {
+      opacity: 0.25;
+    }
+
+    35% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tl-chat-message__dots i {
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .tl-chat-message__dots i {
+      background: CanvasText;
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 外部の UI ライブラリや CSS フレームワークに頼らない UI 部品集です。必要なファイルだけを自分のプロジェクトにコピーして使います。
 
-- **69 種の部品**を、React（2 形式）と Web Components の **3 つの形式すべて**で使える。見積書や稟議書を組める帳票の部品も含む
+- **73 種の部品**を、React（2 形式）と Web Components の **3 つの形式すべて**で使える。見積書や稟議書を組める帳票の部品も含む
 - どの形式でも同じ見た目
 - **8 テーマ × ライト / ダーク**を属性だけで切り替え
 - 部品が使うアイコンを、**6 種のセット**からまとめて切り替え
@@ -450,7 +450,7 @@ setIcons(retroIcons);
 
 ## ガイドラインの検査
 
-`src/guidelines/` に、部品を使って画面を作るときの規則 22 種と、69 種の部品の使い分けをまとめています。`check()` は、利用側のコードが規則に沿っているかを調べます。部品を使うだけなら不要です。
+`src/guidelines/` に、部品を使って画面を作るときの規則 22 種と、73 種の部品の使い分けをまとめています。`check()` は、利用側のコードが規則に沿っているかを調べます。部品を使うだけなら不要です。
 
 ```ts
 import { check, renderGuide } from 'trellislet/guidelines';
@@ -513,7 +513,7 @@ if (import.meta.env.DEV) {
 
 [使い分けガイド](https://nagatani.github.io/Trellislet/#/guide)では、「1 つを選んでもらう」「結果を知らせる」のような、したいことから部品を選べます。実物を並べて見比べられます。
 
-[画面のひな形](https://nagatani.github.io/Trellislet/#/templates/list)は、よくある 6 つの画面を部品だけで組んだものです（React 版だけ）。
+[画面のひな形](https://nagatani.github.io/Trellislet/#/templates/list)は、よくある 7 つの画面を部品だけで組んだものです（React 版だけ）。
 
 | 名前 | 画面 | 内容 |
 | --- | --- | --- |
@@ -523,6 +523,7 @@ if (import.meta.env.DEV) {
 | `form` | 入力と確認 | 入力、確認、完了の順に進む |
 | `settings` | 設定 | 保存で確定する項目と、すぐに反映される項目を分ける |
 | `dashboard` | ダッシュボード | 数値、対応が要ること、推移、内訳の順に置く |
+| `chat` | AI との対話 | 回答が少しずつ届く。途中で止める、失敗したら作り直す |
 
 どの画面も、読み込み中・空・失敗のうち起こりうる状態まで作ってあります。`src/templates/` のファイルをコピーするか、[Letforge の CLI](https://github.com/Nagatani/Letforge/blob/main/packages/cli/README.md#画面のひな形から始める) で置けます。見本のデータと処理は、props で差し替えられます。
 
@@ -539,6 +540,7 @@ if (import.meta.env.DEV) {
 | フィードバック | Modal、Drawer、Toast、Tooltip、Alert、Skeleton、ProgressBar（`<tl-progress>`）、Banner、ConfirmDialog、Popover、EmptyState、Spinner |
 | ナビゲーション・データ | Tabs、Accordion、Card、DataTable、Pagination、CommandPalette、Breadcrumb、Stepper、Timeline、TreeView、SideNav、PageHeader、Stat |
 | グラフ | Sparkline（軸のない小さな線）、BarChart（棒）、LineChart（折れ線） |
+| 対話 | ChatLog（会話の枠）、ChatMessage（発言）、ChatComposer（送信欄）、AiLabel（AI が作った内容の印） |
 | 帳票・書類 | DescriptionList、LedgerTable（明細表）、ApprovalStamps（押印欄）、ClauseList（条文）、DocumentSheet（紙面） |
 
 対応ブラウザは、Popover API、`:has()`、`@layer` が使える現行の Chrome、Edge、Firefox、Safari です。

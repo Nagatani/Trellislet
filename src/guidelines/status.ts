@@ -10,7 +10,7 @@ export type Maturity = 'experimental' | 'stable' | 'deprecated';
 export const MATURITY_LABELS: Readonly<Record<Maturity, string>> = { experimental: '試験中', stable: '安定', deprecated: '廃止予定' };
 
 /** 試験中の部品（React 版の名前）。マイナー版を 1 つ以上はさみ、API を変えずに済んだら外す。 */
-export const EXPERIMENTAL: readonly string[] = ['ErrorSummary', 'DateRangePicker', 'TimeInput', 'Stack', 'Inline', 'Grid', 'Container', 'Sparkline', 'BarChart', 'LineChart'];
+export const EXPERIMENTAL: readonly string[] = ['ErrorSummary', 'DateRangePicker', 'TimeInput', 'Stack', 'Inline', 'Grid', 'Container', 'Sparkline', 'BarChart', 'LineChart', 'ChatLog', 'ChatMessage', 'ChatComposer', 'AiLabel'];
 
 /**
  * 廃止する予定のもの。`component` だけなら部品、`prop` まであれば props、`value` まであればその値、`token` ならトークンを指す。

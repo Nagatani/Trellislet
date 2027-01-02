@@ -7,6 +7,7 @@ export const PARITY_STATES = { theme: 'minimal', mode: 'light', states: true } a
 export const DIFFERENT: Readonly<Record<string, string>> = {
   // どれも部品は同じで、ショーケースの見本の中身や幅が違うもの
   calendar: '見本の囲みの有無',
+  'chat-log': '見本の「発言を足す」ボタンの有無',
   'command-palette': '見本のボタンのアイコンの有無',
   divider: '見本の幅',
   'radio-group': '見本の幅',

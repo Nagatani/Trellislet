@@ -321,7 +321,7 @@
   width: min(22rem, 100%);
 }
 
-.dx-element-preview > :is(tl-bar-chart, tl-line-chart, tl-inline, tl-grid, tl-container, tl-tabs, tl-accordion, tl-alert, tl-form-section, tl-data-table, tl-timeline, tl-page-header, tl-description-list, tl-ledger-table, tl-heading, tl-text:not([inline]), tl-clause-list, tl-document-sheet, [full-width]) {
+.dx-element-preview > :is(tl-chat-log, tl-chat-message, tl-chat-composer, tl-bar-chart, tl-line-chart, tl-inline, tl-grid, tl-container, tl-tabs, tl-accordion, tl-alert, tl-form-section, tl-data-table, tl-timeline, tl-page-header, tl-description-list, tl-ledger-table, tl-heading, tl-text:not([inline]), tl-clause-list, tl-document-sheet, [full-width]) {
   width: 100%;
 }
 
