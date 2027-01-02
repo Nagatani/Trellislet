@@ -460,6 +460,7 @@ if (import.meta.env.DEV) {
 | `npm run dev` | 生成してからショーケースを起動 |
 | `npm run generate` | `src/components/` から残り 2 形式の CSS と TSX を作り直す |
 | `npm test` | ユニットテスト（操作、変換、コントラスト比、依存の有無） |
+| `npm run test:visual` | 部品の見た目を、`main` から分かれた所と実際の Chrome で描き比べる。`-- --only button,card` で絞れる |
 | `npm run typecheck` | 型検査 |
 | `npm run build` | 生成物の鮮度確認、型検査、ビルド |
 
@@ -475,6 +476,8 @@ if (import.meta.env.DEV) {
 4. `src/web-components/tl-name.ts` に Web Components 版を書き、`index.ts` に加える。CSS は `// #region styles: Name` の区間に生成される
 5. `src/docs/entries-elements.ts` か、ページの定義の `element` に例を加える
 6. `npm run generate && npm test`（Web Components 版の書き忘れも検査する）
+
+PR では、部品の見た目の変化も検査します。意図した変更なら、CI の「見た目の検査」に付く画像を確かめ、PR に「見た目の変更」ラベルを付けてください（[仕組み](DESIGN.md#見た目の検査)）。
 
 `main` に入った変更は、テストとビルドを通ると GitHub Pages に自動で公開されます。
 
