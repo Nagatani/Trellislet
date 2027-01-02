@@ -1,5 +1,6 @@
 /** コードを書く人と AI に渡す、守り方の指示書（Markdown）。 */
 import { TEMPLATES } from '../templates/catalog.ts';
+import { PATTERNS } from '../templates/patterns.ts';
 import { PRINCIPLES, RULES } from './rules.ts';
 import { MATURITY_LABELS, maturityOf } from './status.ts';
 import { tagName, USAGE } from './usage.ts';
@@ -82,9 +83,19 @@ export function renderGuide({ installed, elements, dir, theme, checkCommand, add
           '',
           `新しい画面は、近いものから始める。\`${addCommand} --templates <名前>\` で置き、見本のデータと処理を置き換える。`,
           '',
-          ...TEMPLATES.map(({ name, label, summary }) => `- \`${name}\`（${label}）：${summary}`),
+          ...TEMPLATES.filter(({ kind }) => kind === 'screen').map(({ name, label, summary }) => `- \`${name}\`（${label}）：${summary}`),
           '',
         ]),
+    '### 個人や法人の情報の尋ね方',
+    '',
+    '全角と半角、ハイフンや空白の違いを誤りにしない。受け取ってから直す。欄には、合った `autocomplete` を付ける。',
+    ...(elements ? [] : [`次の型は \`${addCommand} --templates <名前>\` で置ける。`]),
+    '',
+    ...PATTERNS.map(({ name, avoid }) => {
+      const { label, summary } = TEMPLATES.find((item) => item.name === name)!;
+      return `- ${elements ? label : `\`${name}\`（${label}）`}：${summary}避ける例：${avoid.join('。')}。`;
+    }),
+    '',
     '### トークン',
     '',
     '| 用途 | 名前 |',

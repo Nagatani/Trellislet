@@ -215,7 +215,7 @@ const styles = /* css */ `
  */
 export class TlDatePicker extends TlFormElement {
   static override props = {
-    value: '', min: '', max: '', weekStart: 0, era: false, label: '', description: '', error: '', placeholder: '2026/04/01', name: '',
+    value: '', min: '', max: '', weekStart: 0, era: false, label: '', description: '', error: '', placeholder: '2026/04/01', name: '', autocomplete: '',
     variant: 'outline', size: 'md', disabled: false, required: false,
   };
   static override data = { blockedDates: [], isBlocked: undefined };
@@ -305,7 +305,7 @@ export class TlDatePicker extends TlFormElement {
       },
       h('input', {
         ...fieldAria(this, this),
-        id: 'input', type: 'text', autocomplete: 'off', class: 'tl-date-picker__input',
+        id: 'input', type: 'text', autocomplete: this.getAttribute('autocomplete') || 'off', class: 'tl-date-picker__input',
         placeholder: this.placeholder, value: this.draft ?? value.replaceAll('-', '/'), required, disabled,
         oninput: (event: Event) => {
           this.draft = (event.target as HTMLInputElement).value;

@@ -27,6 +27,8 @@ export interface DatePickerProps extends Pick<CalendarProps, 'min' | 'max' | 'is
   disabled?: boolean;
   required?: boolean;
   name?: string;
+  /** 本人の誕生日なら `bday` のように、自動入力の目的を渡す。 */
+  autoComplete?: string;
   id?: string;
   className?: string;
 }
@@ -46,6 +48,7 @@ export function DatePicker({
   disabled = false,
   required,
   name,
+  autoComplete = 'off',
   id: idProp,
   className,
   era = false,
@@ -86,7 +89,7 @@ export function DatePicker({
           {...fieldAria({ id, description, error })}
           id={id}
           type="text"
-          autoComplete="off"
+          autoComplete={autoComplete}
           className="tl-date-picker__input"
           aria-label={ariaLabel}
           placeholder={placeholder}
