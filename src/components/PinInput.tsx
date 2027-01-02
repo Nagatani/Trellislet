@@ -18,6 +18,8 @@ export interface PinInputProps {
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;
   name?: string;
+  /** まとまりの id。ErrorSummary からの移動先にする。 */
+  id?: string;
   className?: string;
 }
 
@@ -34,9 +36,11 @@ export function PinInput({
   size = 'md',
   disabled = false,
   name,
+  id: idProp,
   className,
 }: PinInputProps) {
-  const id = useId();
+  const autoId = useId();
+  const id = idProp ?? autoId;
   const rootRef = useRef<HTMLDivElement>(null);
   const [value, setValue] = useControllable(valueProp, defaultValue, onValueChange);
   const focus = (index: number) => {
@@ -67,6 +71,7 @@ export function PinInput({
   return (
     <div
       ref={rootRef}
+      id={id}
       className={cx(styles.root, className)}
       role="group"
       data-size={size}

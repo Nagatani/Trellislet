@@ -50,7 +50,7 @@ for (const file of readdirSync(elementDir).filter((name) => name.endsWith('.ts')
   output.set(join(elementDir, file), next);
 }
 
-for (const name of ['date.ts', 'motion.ts', 'position.ts', 'values.ts']) {
+for (const name of ['date.ts', 'focusField.ts', 'motion.ts', 'position.ts', 'values.ts']) {
   output.set(join(elementDir, 'lib', name), `// ${NOTICE}\n${read(join(from, 'lib', name))}`);
 }
 

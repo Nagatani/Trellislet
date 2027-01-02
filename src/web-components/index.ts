@@ -22,6 +22,7 @@ export * from './tl-divider';
 export * from './tl-document-sheet';
 export * from './tl-drawer';
 export * from './tl-empty-state';
+export * from './tl-error-summary';
 export * from './tl-field';
 export * from './tl-file-upload';
 export * from './tl-form-section';

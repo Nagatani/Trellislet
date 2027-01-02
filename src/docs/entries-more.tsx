@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { CopyIcon, DownloadIcon, GridIcon, InboxIcon, SearchIcon, SettingsIcon, TrashIcon, UserIcon } from '../components/lib/icons';
 import { cyberpunkIcons } from '../components/icon-sets/cyberpunk';
 import { modernIcons } from '../components/icon-sets/modern';
@@ -55,6 +55,25 @@ const valueProps = (type: string) => [
 ];
 
 const SETS = { standard: undefined, modern: modernIcons, organic: organicIcons, retro: retroIcons, cyberpunk: cyberpunkIcons, wa: waIcons, showa: showaIcons };
+
+const KINDS = ['備品', '交通費'].map((value) => ({ value, label: value }));
+
+function ErrorSummaryDemo({ lib, props }: { lib: Lib; props: Values }) {
+  const [count, setCount] = useState(0);
+  const id = useId();
+  const errors = { [`${id}-title`]: '件名を入力してください', [`${id}-kind`]: '種類を選んでください' };
+  return (
+    <div className="dx-wide dx-stack">
+      {/* ページを開いただけでは、フォーカスを奪わない */}
+      <lib.ErrorSummary {...props} heading={props.heading || undefined} errors={errors} focusKey={count} autoFocus={count > 0} />
+      <lib.TextInput id={`${id}-title`} label="件名" error={errors[`${id}-title`]} />
+      <lib.RadioGroup id={`${id}-kind`} label="種類" orientation="horizontal" options={KINDS} error={errors[`${id}-kind`]} />
+      <div>
+        <lib.Button onClick={() => setCount(count + 1)}>送信する</lib.Button>
+      </div>
+    </div>
+  );
+}
 
 const departments = [
   { value: 'general', label: '総務部', keywords: 'そうむぶ' },
@@ -369,6 +388,27 @@ ${jsx('Combobox', { label, options: raw('options'), ...omit(changed, 'label') })
     keys: [['矢印', '選択を移す']],
     render: (props, lib) => <lib.SegmentedControl {...props} label="期間" options={[{ value: 'month', label: '月次' }, { value: 'quarter', label: '四半期' }, { value: 'year', label: '年次' }]} />,
     code: (changed) => jsx('SegmentedControl', { label: '期間', options: raw("[\n    { value: 'month', label: '月次' },\n    { value: 'year', label: '年次' },\n  ]"), ...changed }),
+  },
+  {
+    id: 'error-summary', name: 'ErrorSummary', jp: '誤りのまとめ', category: FORMS,
+    summary: '送信したときの誤りを上部にまとめ、各欄へのリンクを並べます。現れると、フォーカスが移ります。',
+    controls: [size, text('heading', '', '見出し。省くと件数を入れた文になる')],
+    props: [
+      { name: 'errors', type: 'Record<string, ReactNode>', description: '欄の id → エラーの文。欄の error と同じものを渡す。文が空の欄は出さない' },
+      { name: 'headingLevel', type: '2 | 3 | 4 | 5 | 6', description: '見出しの階層（既定は 2）' },
+      { name: 'focusKey', type: 'string | number', description: '値が変わるたびに、まとめへフォーカスを移す。送信した回数を渡す' },
+      { name: 'autoFocus', type: 'boolean', description: 'フォーカスを移すか（既定は true）' },
+    ],
+    keys: [['Tab', 'リンクへ移る'], ['Enter', 'その欄へ移る。ラジオボタンなら、選んでいるものか最初のものへ']],
+    render: (props, lib) => <ErrorSummaryDemo lib={lib} props={props} />,
+    code: (changed) => `const errors = {
+  title: title ? undefined : '件名を入力してください',
+  kind: kind ? undefined : '種類を選んでください',
+};
+
+${jsx('ErrorSummary', { ...filled(changed), errors: raw('errors'), focusKey: raw('submitCount') })}
+<TextInput id="title" label="件名" error={errors.title} />
+<RadioGroup id="kind" label="種類" orientation="horizontal" options={kinds} error={errors.kind} />`,
   },
   {
     id: 'form-section', name: 'FormSection', jp: 'フォームの項目群', category: FORMS,
